@@ -115,3 +115,7 @@ JAVA_OPTS=-Darana.tour=/tmp/arana-shots ./arana ~/my-api
 
 The tour walks the app (send, headers, palette, go to request, Run All, light theme), saves a PNG at
 each step, and quits. It is a quick check that the real window works.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
