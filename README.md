@@ -1,0 +1,117 @@
+# Arana
+
+A keyboard-first desktop HTTP client for `.http` files, built with Java 25, JavaFX 27 and AtlantaFX.
+
+Arana gives you a form UI (method, URL, params, headers, body, auth) over plain `.http` files.
+It is 100% compatible with [Editora](https://editora-project.dev): both apps use the same engine,
+[`editora-http`](../editora-http). That engine handles parsing, environments, variables,
+`@assert`/`@capture`, JavaScript handlers, response files, cURL, and the CLI runner.
+Editora is text-first and Arana is form-first. The files are shared, and anything the form doesn't
+show (comments, scripts, spacing) is written back exactly as it was.
+
+## Run it
+
+```bash
+./arana ~/my-api            # the app, on a folder of .http/.rest files (default: the last one)
+./arana http -e dev api.http   # the command-line runner: same options, output and exit codes as `editora http`
+./arana http --help
+```
+
+`samples/demo` has a small workspace (two `.http` files and an env file) for trying it out.
+It expects a server on `127.0.0.1:8765`.
+
+`mvn javafx:run` starts the app too. `mvn verify` runs the tests.
+The engine must be installed first: `mvn install` in `../editora-http`.
+
+## Keyboard
+
+Everything is a command, every command is in the palette (**Ctrl+K**), and most have a key.
+
+| Key | Command |
+|---|---|
+| Ctrl+K / Ctrl+Shift+P | Command palette / commands only |
+| Ctrl+P | Go to request (fuzzy) |
+| Ctrl+E / Ctrl+Shift+E | Choose environment / edit `http-client.env.json` |
+| Ctrl+Enter / Esc | Send / cancel |
+| Ctrl+Shift+Enter | Run all requests in the file |
+| Alt+Up / Alt+Down | Previous / next request |
+| Alt+Shift+Up / Down | Move request up / down in the file |
+| Ctrl+N / Ctrl+D / F2 | New / duplicate / rename request |
+| Ctrl+Shift+Delete | Delete request |
+| Ctrl+L / Ctrl+M | Focus URL / next method |
+| Ctrl+1 … Ctrl+7 | Params, Headers, Body, Auth, Options, Scripts, Source |
+| Alt+1 … Alt+5 | Response Body, Headers, Tests, Request, Notes |
+| Ctrl+Shift+C / Ctrl+Shift+I | Copy as cURL / import cURL from clipboard |
+| Ctrl+Shift+S | Save response body |
+| Ctrl+Shift+N / Ctrl+O | New `.http` file / open folder |
+| Ctrl+S / Ctrl+R | Save (autosaves anyway) / reload from disk |
+| Ctrl+H | Response history of this file |
+| Ctrl+, | Settings |
+| Ctrl+B / Ctrl+0 | Toggle / focus sidebar |
+| Ctrl+Alt+T | Light / dark theme |
+| F1 | All shortcuts |
+
+In the sidebar, Enter opens a request, Space sends it, F2 renames it and Delete deletes it.
+In header and param rows, Enter moves to the next field, Ctrl+Space toggles a row and
+Ctrl+Delete removes it.
+
+## How the form maps to the file
+
+| Form | In the `.http` file |
+|---|---|
+| Title | `### Title`, or `# @name x` when the request has one |
+| Method / URL / Params | the request line; params are its query string |
+| Header switched off | `# Name: value` (a comment, which Editora skips) |
+| Auth | the `Authorization` header (`Bearer …`, `Basic user pass`, `Digest user pass`) |
+| Options | `# @no-redirect`, `# @no-cookie-jar`, `# @no-log`, `# @no-auto-encoding`, `# @timeout`, `# @connection-timeout`, `# @name` |
+| Scripts | the lines above the request line, and the handlers / `>>` lines after the body |
+| Source | the request's lines, verbatim |
+
+Only the lines a form edit touches are rewritten. A file that changes on disk (Editora, git) is
+reloaded unless you have unsaved edits; Arana never overwrites such a change silently.
+
+## History, shared with Editora
+
+Arana uses Editora's history files by default: `~/.editora/http-history/<hash>.json`, or
+`$EDITORA_CONFIG_DIR`. The reading and writing code is `com.editora.http.history` in the engine.
+- **What's shared:** the last 10 responses of each `.http` file and the environment chosen for it.
+  What you run in Arana shows up in Editora's History, and the other way round.
+- **Opening a request** shows its last saved response. **Ctrl+H** lists them all.
+- **What's never saved:** credential headers and `$env`/`$dotenv` values are masked first, and
+  `# @no-log` requests are never saved.
+- **Safe across apps:** saves take a file lock and merge with what is on disk, so neither app drops
+  the other's entries. A history file written by a newer Editora is read but never overwritten.
+- **Turning it off:** Settings → History, which moves history to Arana's own folder.
+
+## Response bodies
+
+JSON (and XML/HTML) responses are syntax-highlighted, with line numbers. The viewer is the
+RichTextFX fork Editora uses, vendored in `m2-repo/` the way Editora vendors it. Wrapping and line
+numbers are set in Settings.
+
+## Settings (Ctrl+,)
+
+| Section | What it sets |
+|---|---|
+| Appearance | Theme, code font size, response wrap, line numbers |
+| Requests & scripts | Node.js path (Browse / Detect), script timeout |
+| History | Share with Editora, where history is kept, clear this file's history |
+| Trusted folders | Folders whose secrets and scripts run without asking (remove with Delete) |
+| Keyboard | Every command and its shortcut, filterable |
+
+Settings apply immediately and are saved as you change them.
+
+## State
+
+Arana keeps its own state in `$XDG_CONFIG_HOME/arana/state.json`: the last folder, settings, the
+trusted folders, the window layout, and an environment choice for files that have no history yet.
+The `.http` files, `http-client*.env.json` and the shared history hold everything else.
+
+## Smoke tour
+
+```bash
+JAVA_OPTS=-Darana.tour=/tmp/arana-shots ./arana ~/my-api
+```
+
+The tour walks the app (send, headers, palette, go to request, Run All, light theme), saves a PNG at
+each step, and quits. It is a quick check that the real window works.

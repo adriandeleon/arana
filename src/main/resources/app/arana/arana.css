@@ -1,0 +1,224 @@
+/* Arana — on top of AtlantaFX Primer. Colours come from the theme's looked-up colours so light and dark both work. */
+
+.root {
+    -arana-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", "DejaVu Sans Mono", monospace;
+    -arana-purple: #a371f7;
+}
+.light {
+    -arana-purple: #8250df;
+}
+
+.mono, .mono .text, .mono .table-cell {
+    -fx-font-family: -arana-mono;
+    -fx-font-size: 12.5px;
+}
+
+/* ---- chrome ---------------------------------------------------------------------------------------- */
+.top-bar {
+    -fx-background-color: -color-bg-subtle;
+    -fx-border-color: transparent transparent -color-border-default transparent;
+}
+.brand {
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-text-fill: -color-accent-fg;
+}
+.status-bar {
+    -fx-background-color: -color-bg-subtle;
+    -fx-border-color: -color-border-default transparent transparent transparent;
+}
+.palette-launcher {
+    -fx-background-color: -color-bg-default;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-text-fill: -color-fg-muted;
+    -fx-alignment: center-left;
+    -fx-padding: 4 70 4 10;
+}
+.palette-launcher:hover {
+    -fx-border-color: -color-accent-emphasis;
+}
+.env-button {
+    -fx-text-fill: -color-fg-muted;
+}
+.env-button.env-active {
+    -fx-text-fill: -color-success-fg;
+}
+.kbd {
+    -fx-font-family: -arana-mono;
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+    -fx-background-color: -color-bg-subtle;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+    -fx-padding: 1 6 1 6;
+}
+
+/* ---- sidebar --------------------------------------------------------------------------------------- */
+.sidebar {
+    -fx-background-color: -color-bg-subtle;
+}
+.sidebar .tree-view {
+    -fx-background-color: transparent;
+}
+.sidebar .tree-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 3 6 3 4;
+}
+.sidebar .tree-cell:selected {
+    -fx-background-color: -color-accent-subtle;
+}
+.sidebar .tree-cell:selected .label {
+    -fx-text-fill: -color-fg-default;
+}
+.sidebar-header {
+    -fx-font-weight: bold;
+}
+.file-label {
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-muted;
+}
+.file-icon {
+    -fx-icon-color: -color-fg-subtle;
+    -fx-icon-size: 14px;
+}
+.dirty-mark {
+    -fx-text-fill: -color-warning-fg;
+    -fx-font-size: 10px;
+}
+
+/* ---- method badges --------------------------------------------------------------------------------- */
+.method-badge {
+    -fx-font-family: -arana-mono;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-min-width: 38px;
+}
+.method-get     { -fx-text-fill: -color-success-fg; }
+.method-post    { -fx-text-fill: -color-accent-fg; }
+.method-put     { -fx-text-fill: -color-warning-fg; }
+.method-patch   { -fx-text-fill: -arana-purple; }
+.method-delete  { -fx-text-fill: -color-danger-fg; }
+.method-head, .method-options, .method-other { -fx-text-fill: -color-fg-muted; }
+.method-combo {
+    -fx-pref-width: 110px;
+}
+
+/* ---- request & response ---------------------------------------------------------------------------- */
+.request-title {
+    -fx-font-weight: bold;
+}
+.title-editor {
+    -fx-font-size: 15px;
+    -fx-pref-width: 360px;
+}
+.url-field {
+    -fx-font-size: 13.5px;
+}
+.code-area .content {
+    -fx-background-color: -color-bg-inset;
+}
+.code-area {
+    -fx-font-family: -arana-mono;
+    -fx-font-size: 12.5px;
+}
+.empty-state {
+    -fx-padding: 24;
+}
+.response-pane {
+    -fx-border-color: transparent transparent transparent -color-border-default;
+}
+.status-pill {
+    -fx-font-family: -arana-mono;
+    -fx-font-weight: bold;
+    -fx-padding: 2 10 2 10;
+    -fx-background-radius: 10;
+}
+.status-pill.ok           { -fx-background-color: -color-success-subtle; -fx-text-fill: -color-success-fg; }
+.status-pill.redirect     { -fx-background-color: -color-accent-subtle;  -fx-text-fill: -color-accent-fg; }
+.status-pill.client-error { -fx-background-color: -color-warning-subtle; -fx-text-fill: -color-warning-fg; }
+.status-pill.server-error,
+.status-pill.failed       { -fx-background-color: -color-danger-subtle;  -fx-text-fill: -color-danger-fg; }
+
+/* ---- command palette -------------------------------------------------------------------------------- */
+.palette-layer {
+    -fx-background-color: rgba(0, 0, 0, 0.35);
+}
+.palette {
+    -fx-background-color: -color-bg-overlay;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 8;
+    -fx-spacing: 6;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.45), 30, 0.2, 0, 8);
+}
+.palette-search {
+    -fx-font-size: 15px;
+    -fx-padding: 8 10 8 10;
+}
+.palette-list {
+    -fx-background-color: transparent;
+    -fx-border-width: 0;
+}
+.palette-list .list-cell {
+    -fx-background-color: transparent;
+    -fx-background-radius: 6;
+    -fx-padding: 4 8 4 8;
+}
+.palette-list .list-cell:selected {
+    -fx-background-color: -color-accent-subtle;
+}
+.palette-kind {
+    -fx-font-size: 10.5px;
+    -fx-text-fill: -color-fg-subtle;
+    -fx-min-width: 82px;
+}
+.palette-title {
+    -fx-text-fill: -color-fg-default;
+}
+
+/* ---- run all ------------------------------------------------------------------------------------------ */
+.run-all-list .list-cell:filled:selected,
+.run-all-list:focused .list-cell:filled:selected {
+    -fx-background-color: -color-accent-subtle;
+}
+.run-all-list .list-cell:filled:selected .label {
+    -fx-text-fill: -color-fg-default;
+}
+.run-all-list .list-cell:filled:selected .label.success { -fx-text-fill: -color-success-fg; }
+.run-all-list .list-cell:filled:selected .label.danger  { -fx-text-fill: -color-danger-fg; }
+.run-all-list .list-cell:filled:selected .label.text-muted { -fx-text-fill: -color-fg-muted; }
+
+/* ---- response body (RichTextFX) ----------------------------------------------------------------------- */
+.response-body {
+    -fx-background-color: -color-bg-inset;
+    -fx-padding: 6 0 6 0;
+}
+.response-body .text {
+    -fx-fill: -color-fg-default;
+}
+.response-body .caret {
+    -fx-stroke: -color-accent-fg;
+}
+.response-body .selection {
+    -fx-fill: -color-accent-subtle;
+}
+.response-body .lineno {
+    -fx-background-color: -color-bg-inset;
+    -fx-text-fill: -color-fg-subtle;
+    -fx-padding: 0 10 0 8;
+    -fx-font-family: -arana-mono;
+}
+.response-body .text.hl-key     { -fx-fill: -color-accent-fg; }
+.response-body .text.hl-string  { -fx-fill: -color-success-fg; }
+.response-body .text.hl-number  { -fx-fill: -color-warning-fg; }
+.response-body .text.hl-boolean,
+.response-body .text.hl-null    { -fx-fill: -arana-purple; }
+.response-body .text.hl-punct   { -fx-fill: -color-fg-muted; }
+.response-body .text.hl-error   { -fx-fill: -color-danger-fg; }
+.response-body .text.hl-tag     { -fx-fill: -color-accent-fg; }
+.response-body .text.hl-attr    { -fx-fill: -color-warning-fg; }
+.response-body .text.hl-comment { -fx-fill: -color-fg-subtle; }

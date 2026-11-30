@@ -1,0 +1,6 @@
+### Health check
+GET {{base_url}}/health
+
+### Not found
+# @assert status == 404
+GET {{base_url}}/status/404

@@ -1,0 +1,36 @@
+@api = {{base_url}}/api
+
+### List users
+# @assert status == 200
+GET {{api}}/users?page=1&limit=20
+Accept: application/json
+
+### Create user
+# @name create
+# @assert status == 201
+# @capture userId = $.id
+POST {{api}}/users
+Content-Type: application/json
+Authorization: Bearer {{$uuid}}
+
+{
+  "name": "Ada",
+  "email": "ada@example.com"
+}
+
+> {%
+  client.test("has an id", () => client.assert(response.body.id === 42));
+%}
+
+### Get the created user
+GET {{api}}/users/{{userId}}
+Accept: application/json
+
+### Update user
+PATCH {{api}}/users/{{create.response.body.$.id}}
+Content-Type: application/json
+
+{"name": "Ada Lovelace"}
+
+### Delete user
+DELETE {{api}}/users/{{userId}}

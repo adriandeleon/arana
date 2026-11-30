@@ -1,0 +1,425 @@
+package app.arana.ui;
+
+import atlantafx.base.theme.Styles;
+
+import com.editora.http.HttpClientService;
+import com.editora.http.HttpExchange;
+import com.editora.http.HttpResponseFormat;
+import com.editora.http.HttpResult;
+import com.editora.http.HttpTests;
+
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.function.Consumer;
+
+import javafx.collections.FXCollections;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
+import javafx.scene.control.ListView;
+import javafx.scene.control.ProgressBar;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TabPane;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.Tooltip;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.input.KeyCode;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+
+import org.fxmisc.flowless.VirtualizedScrollPane;
+import org.fxmisc.richtext.CodeArea;
+import org.fxmisc.richtext.LineNumberFactory;
+import org.jspecify.annotations.Nullable;
+import org.kordamp.ikonli.javafx.FontIcon;
+import org.kordamp.ikonli.material2.Material2AL;
+import org.kordamp.ikonli.material2.Material2MZ;
+
+/** The response of the selected request, a Run All list, a run in progress, or the keyboard cheat sheet. */
+public final class ResponsePane extends StackPane {
+
+    public enum Section { BODY, HEADERS, TESTS, REQUEST, NOTES }
+
+    private static final int MAX_BODY_CHARS = 2_000_000;
+    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm:ss");
+
+    private final Label status = new Label();
+    private final Label stats = new Label();
+    private final Label when = new Label();
+    private final Button copyCurl = iconButton(Material2AL.CONTENT_COPY, "Copy as cURL (Ctrl+Shift+C)");
+    private final Button saveBody = iconButton(Material2MZ.SAVE_ALT, "Save response body… (Ctrl+Shift+S)");
+    private final CodeArea body = new CodeArea();
+    private final VirtualizedScrollPane<CodeArea> bodyScroll = new VirtualizedScrollPane<>(body);
+    private final TableView<HeaderRow> headers = new TableView<>();
+    private final ListView<String> tests = new ListView<>();
+    private final TextArea request = new TextArea();
+    private final TextArea notes = new TextArea();
+    private final TabPane tabs = new TabPane();
+    private final Tab bodyTab = new Tab("Body", bodyScroll);
+    private final Tab headersTab = new Tab("Headers", headers);
+    private final Tab testsTab = new Tab("Tests", tests);
+    private final Tab requestTab = new Tab("Request", request);
+    private final Tab notesTab = new Tab("Notes", notes);
+    private final VBox resultView;
+
+    private final Label runningLabel = new Label();
+    private final VBox runningView;
+
+    private final ListView<HttpExchange> runAllList = new ListView<>();
+    private final Label runAllTitle = new Label();
+    private final VBox runAllView;
+
+    private final StackPane emptyView = new StackPane();
+
+    private @Nullable HttpExchange shown;
+    private List<String> runAllTitles = List.of();
+    /** Whether the selected tab was chosen for the user (Tests or Notes, after a failure), not by them. */
+    private boolean autoSelected;
+
+    public record HeaderRow(String name, String value) {
+        public String getName() {
+            return name;
+        }
+
+        public String getValue() {
+            return value;
+        }
+    }
+
+    public ResponsePane() {
+        getStyleClass().add("response-pane");
+
+        status.getStyleClass().add("status-pill");
+        stats.getStyleClass().addAll(Styles.TEXT_MUTED, "mono");
+        when.getStyleClass().addAll(Styles.TEXT_MUTED, Styles.TEXT_SMALL);
+        var spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        var bar = new HBox(10, status, stats, spacer, when, copyCurl, saveBody);
+        bar.setAlignment(Pos.CENTER_LEFT);
+        bar.setPadding(new Insets(12, 12, 4, 12));
+
+        for (TextArea a : List.of(request, notes)) {
+            a.setEditable(false);
+            a.getStyleClass().addAll("mono", "code-area");
+        }
+        body.setEditable(false);
+        body.getStyleClass().addAll("mono", "response-body");
+        setLineNumbers(true);
+        notes.setWrapText(true);
+        var nameCol = new TableColumn<HeaderRow, String>("Name");
+        nameCol.setCellValueFactory(new PropertyValueFactory<>("name"));
+        nameCol.setPrefWidth(200);
+        var valueCol = new TableColumn<HeaderRow, String>("Value");
+        valueCol.setCellValueFactory(new PropertyValueFactory<>("value"));
+        valueCol.prefWidthProperty().bind(headers.widthProperty().subtract(nameCol.widthProperty()).subtract(4));
+        headers.getColumns().setAll(List.of(nameCol, valueCol));
+        headers.getStyleClass().addAll(Styles.DENSE, "mono");
+        headers.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
+        tests.getStyleClass().add(Styles.DENSE);
+
+        tabs.getTabs().setAll(bodyTab, headersTab, testsTab, requestTab, notesTab);
+        tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
+        tabs.getStyleClass().add(Styles.DENSE);
+        VBox.setVgrow(tabs, Priority.ALWAYS);
+        resultView = new VBox(bar, tabs);
+
+        var progress = new ProgressBar();
+        progress.setMaxWidth(320);
+        runningLabel.getStyleClass().add(Styles.TEXT_MUTED);
+        var esc = new Label("Esc to cancel");
+        esc.getStyleClass().add("kbd");
+        runningView = new VBox(14, runningLabel, progress, esc);
+        runningView.setAlignment(Pos.CENTER);
+
+        runAllTitle.getStyleClass().add(Styles.TITLE_4);
+        runAllList.setCellFactory(lv -> new ExchangeCell());
+        runAllList.getStyleClass().addAll(Styles.DENSE, "run-all-list");
+        VBox.setVgrow(runAllList, Priority.ALWAYS);
+        var back = new Label("Enter shows a response · Esc returns here from it");
+        back.getStyleClass().addAll(Styles.TEXT_MUTED, Styles.TEXT_SMALL);
+        runAllView = new VBox(8, runAllTitle, back, runAllList);
+        runAllView.setPadding(new Insets(12));
+
+        emptyView.getStyleClass().add("empty-state");
+        getChildren().addAll(emptyView, resultView, runningView, runAllView);
+        showOnly(emptyView);
+    }
+
+    public void setOnCopyCurl(Runnable r) {
+        copyCurl.setOnAction(e -> r.run());
+    }
+
+    public void setOnSaveBody(Runnable r) {
+        saveBody.setOnAction(e -> r.run());
+    }
+
+    public @Nullable HttpExchange shown() {
+        return shown;
+    }
+
+    public void select(Section s) {
+        tabs.getSelectionModel().select(switch (s) {
+            case BODY -> bodyTab;
+            case HEADERS -> headersTab;
+            case TESTS -> testsTab;
+            case REQUEST -> requestTab;
+            case NOTES -> notesTab;
+        });
+        Node content = tabs.getSelectionModel().getSelectedItem().getContent();
+        (content == bodyScroll ? body : content).requestFocus();
+    }
+
+    public void setWrap(boolean wrap) {
+        body.setWrapText(wrap);
+    }
+
+    public void setLineNumbers(boolean on) {
+        body.setParagraphGraphicFactory(on ? LineNumberFactory.get(body) : null);
+    }
+
+    private void setBody(String text, Highlight.Kind kind) {
+        body.replaceText(text);
+        if (!text.isEmpty()) {
+            body.setStyleSpans(0, Highlight.spans(kind, text));
+        }
+        body.moveTo(0);
+        body.showParagraphAtTop(0);
+    }
+
+    public void showEmpty(Node content) {
+        shown = null;
+        emptyView.getChildren().setAll(content);
+        showOnly(emptyView);
+    }
+
+    public void showRunning(String what) {
+        runningLabel.setText(what);
+        showOnly(runningView);
+    }
+
+    public void showRunAll(
+            String fileName,
+            List<HttpExchange> exchanges,
+            List<String> titles,
+            long millis,
+            boolean takeFocus,
+            Consumer<HttpExchange> open) {
+        runAllTitles = titles;
+        long failed = exchanges.stream().filter(ResponsePane::failed).count();
+        runAllTitle.setText("Run All · " + fileName + " · "
+                + (failed == 0 ? "all " + exchanges.size() + " passed" : failed + " of " + exchanges.size() + " failed")
+                + " · " + seconds(millis));
+        runAllList.setItems(FXCollections.observableArrayList(exchanges));
+        runAllList.setOnKeyPressed(e -> {
+            if (e.getCode() == KeyCode.ENTER && runAllList.getSelectionModel().getSelectedItem() != null) {
+                open.accept(runAllList.getSelectionModel().getSelectedItem());
+            }
+        });
+        runAllList.setOnMouseClicked(e -> {
+            if (e.getClickCount() == 2 && runAllList.getSelectionModel().getSelectedItem() != null) {
+                open.accept(runAllList.getSelectionModel().getSelectedItem());
+            }
+        });
+        showOnly(runAllView);
+        runAllList.getSelectionModel().selectFirst();
+        if (takeFocus) {
+            runAllList.requestFocus();
+        }
+    }
+
+    public boolean isShowingRunAll() {
+        return runAllView.isVisible();
+    }
+
+    public void backToRunAll() {
+        if (!runAllList.getItems().isEmpty()) {
+            showOnly(runAllView);
+            runAllList.requestFocus();
+        }
+    }
+
+    public void showExchange(HttpExchange ex, @Nullable LocalTime at) {
+        showExchange(ex, at, "");
+    }
+
+    /** {@code note} goes before the time ({@code "from history ·"}). */
+    public void showExchange(HttpExchange ex, @Nullable LocalTime at, String note) {
+        shown = ex;
+        HttpResult r = ex.result();
+        status.getStyleClass().removeAll("ok", "redirect", "client-error", "server-error", "failed");
+        if (r.failed()) {
+            status.setText(HttpClientService.CANCELLED.equals(r.error()) ? "Cancelled" : "Error");
+            status.getStyleClass().add("failed");
+        } else {
+            status.setText(r.status() + " " + reason(r.status()));
+            status.getStyleClass().add(r.status() < 300 ? "ok" : r.status() < 400 ? "redirect" : r.status() < 500 ? "client-error" : "server-error");
+        }
+        stats.setText(r.elapsedMs() + " ms  ·  " + HttpResponseFormat.humanSize(r.sizeBytes())
+                + (r.protocol() == null || r.protocol().isBlank() ? "" : "  ·  " + r.protocol()));
+        when.setText(at == null ? note : (note.isEmpty() ? "" : note + " ") + at.format(TIME));
+
+        if (r.failed()) {
+            setBody(r.shownError(), Highlight.Kind.PLAIN);
+        } else {
+            HttpResponseFormat.BodyView view = HttpResponseFormat.view(r, MAX_BODY_CHARS);
+            if (view.binary()) {
+                setBody("Binary response (" + HttpResponseFormat.humanSize(r.sizeBytes()) + ", " + r.contentType()
+                        + ").\nSave it with Ctrl+Shift+S.", Highlight.Kind.PLAIN);
+            } else {
+                String text = view.text() + (view.clipped()
+                        ? "\n\n… cut at " + MAX_BODY_CHARS + " of " + view.totalChars() + " characters; save the body to see all of it."
+                        : "");
+                setBody(text, Highlight.kindOf(r.contentType(), view.text()));
+            }
+        }
+
+        headers.setItems(FXCollections.observableArrayList(
+                r.headers().stream().map(h -> new HeaderRow(h[0], h[1])).toList()));
+        headersTab.setText(r.headers().isEmpty() ? "Headers" : "Headers  " + r.headers().size());
+
+        HttpTests t = r.tests();
+        var lines = FXCollections.<String>observableArrayList();
+        if (t != null && !t.isEmpty()) {
+            for (HttpTests.Test test : t.tests()) {
+                lines.add((test.passed() ? "✓  " : "✗  ") + test.name()
+                        + (test.message() == null || test.message().isBlank() ? "" : "   — " + test.message()));
+            }
+            if (t.error() != null && !t.error().isBlank()) {
+                lines.add("⚠  " + t.error());
+            }
+            t.log().forEach(l -> lines.add("   " + l));
+            testsTab.setText("Tests  " + t.passed() + "/" + (t.passed() + t.failed()));
+        } else {
+            lines.add("No tests. Add # @assert lines or client.test(…) in a handler (Scripts tab).");
+            testsTab.setText("Tests");
+        }
+        tests.setItems(lines);
+
+        var sent = new StringBuilder(ex.method()).append(' ').append(ex.url()).append('\n');
+        ex.headers().forEach(h -> sent.append(h[0]).append(": ").append(h[1]).append('\n'));
+        if (ex.requestBody() != null && !ex.requestBody().isEmpty()) {
+            sent.append('\n').append(ex.requestBody());
+        }
+        request.setText(sent.toString());
+
+        var n = new StringBuilder();
+        if (r.failed()) {
+            n.append(r.shownError()).append("\n\n");
+        }
+        r.warnings().forEach(w -> n.append("⚠ ").append(w).append('\n'));
+        if (r.written() != null) {
+            r.written().forEach(w -> n.append("Saved ").append(w).append('\n'));
+        }
+        if (r.truncated()) {
+            n.append("The response was cut at the size limit.\n");
+        }
+        notes.setText(n.isEmpty() ? "Nothing to note." : n.toString());
+        notesTab.setText(r.warnings().isEmpty() && !r.failed() ? "Notes" : "Notes  " + Math.max(1, r.warnings().size()));
+
+        showOnly(resultView);
+        boolean testFailed = t != null && t.hasFailures();
+        if (testFailed) {
+            tabs.getSelectionModel().select(testsTab); // as Editora does: jump to Tests only when one failed
+        } else if (r.failed()) {
+            tabs.getSelectionModel().select(notesTab);
+        } else if (autoSelected) {
+            tabs.getSelectionModel().select(bodyTab); // undo a jump made for an earlier failure
+        }
+        autoSelected = testFailed || r.failed();
+    }
+
+    private void showOnly(Node view) {
+        for (Node n : getChildren()) {
+            n.setVisible(n == view);
+            n.setManaged(n == view);
+        }
+    }
+
+    static boolean failed(HttpExchange ex) {
+        HttpResult r = ex.result();
+        return r.failed() || (r.tests() != null && r.tests().hasFailures());
+    }
+
+    private static String seconds(long millis) {
+        return millis < 1000 ? millis + " ms" : String.format("%.1f s", millis / 1000.0);
+    }
+
+    private static Button iconButton(org.kordamp.ikonli.Ikon icon, String tip) {
+        var b = new Button(null, new FontIcon(icon));
+        b.getStyleClass().addAll(Styles.BUTTON_ICON, Styles.FLAT);
+        b.setTooltip(new Tooltip(tip));
+        b.setFocusTraversable(false);
+        return b;
+    }
+
+    static String reason(int status) {
+        return switch (status) {
+            case 200 -> "OK";
+            case 201 -> "Created";
+            case 202 -> "Accepted";
+            case 204 -> "No Content";
+            case 301 -> "Moved Permanently";
+            case 302 -> "Found";
+            case 304 -> "Not Modified";
+            case 307 -> "Temporary Redirect";
+            case 308 -> "Permanent Redirect";
+            case 400 -> "Bad Request";
+            case 401 -> "Unauthorized";
+            case 403 -> "Forbidden";
+            case 404 -> "Not Found";
+            case 405 -> "Method Not Allowed";
+            case 409 -> "Conflict";
+            case 415 -> "Unsupported Media Type";
+            case 422 -> "Unprocessable Content";
+            case 429 -> "Too Many Requests";
+            case 500 -> "Internal Server Error";
+            case 502 -> "Bad Gateway";
+            case 503 -> "Service Unavailable";
+            case 504 -> "Gateway Timeout";
+            default -> "";
+        };
+    }
+
+    private final class ExchangeCell extends ListCell<HttpExchange> {
+        @Override
+        protected void updateItem(HttpExchange ex, boolean empty) {
+            super.updateItem(ex, empty);
+            if (empty || ex == null) {
+                setGraphic(null);
+                setText(null);
+                return;
+            }
+            HttpResult r = ex.result();
+            var mark = new Label(failed(ex) ? "✗" : "✓");
+            mark.getStyleClass().add(failed(ex) ? Styles.DANGER : Styles.SUCCESS);
+            var code = new Label(r.failed() ? "ERR" : String.valueOf(r.status()));
+            code.getStyleClass().add("mono");
+            int i = getIndex();
+            var name = new Label(i >= 0 && i < runAllTitles.size() ? runAllTitles.get(i) : ex.label());
+            name.setMinWidth(Region.USE_PREF_SIZE);
+            var path = new Label(ex.method() + " " + ex.url());
+            path.getStyleClass().addAll(Styles.TEXT_MUTED, Styles.TEXT_SMALL, "mono");
+            path.setMinWidth(0);
+            var spacer = new Region();
+            HBox.setHgrow(spacer, Priority.ALWAYS);
+            HttpTests t = r.tests();
+            var tl = new Label(t == null || t.isEmpty() ? "" : t.passed() + "/" + (t.passed() + t.failed()) + " tests");
+            tl.getStyleClass().addAll(Styles.TEXT_MUTED, Styles.TEXT_SMALL);
+            var ms = new Label(r.elapsedMs() + " ms");
+            ms.getStyleClass().addAll(Styles.TEXT_MUTED, Styles.TEXT_SMALL, "mono");
+            var row = new HBox(10, mark, code, name, path, spacer, tl, ms);
+            row.setAlignment(Pos.CENTER_LEFT);
+            setText(null);
+            setGraphic(row);
+        }
+    }
+}

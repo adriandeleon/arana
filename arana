@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Runs Arana from this checkout:
+#   ./arana [FOLDER]                 the desktop app on a folder of .http files
+#   ./arana http [options] FILE...   the command-line runner (same as `editora http`)
+set -euo pipefail
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cp_file="$here/target/classpath.txt"
+if [[ ! -f "$cp_file" || ! -d "$here/target/classes" || -n "$(find "$here/src" -newer "$cp_file" -print -quit)" ]]; then
+  (cd "$here" && mvn -q ${ARANA_MVN_FLAGS:-} compile dependency:build-classpath -Dmdep.outputFile=target/classpath.txt) >&2
+fi
+exec java ${JAVA_OPTS:-} --enable-native-access=javafx.graphics -p "$here/target/classes:$(cat "$cp_file")" -m app.arana/app.arana.Main "$@"
