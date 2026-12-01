@@ -71,4 +71,86 @@ final class FxTestSupport {
         }
         return result.get();
     }
+
+    /** Starts {@code task} on the FX thread and returns at once: for a command that opens a modal dialog. */
+    static void later(Runnable task) {
+        Platform.runLater(task);
+    }
+
+    /** Waits until {@code condition} holds on the FX thread, or fails after ten seconds. */
+    static void waitFor(Callable<Boolean> condition, String what) throws Exception {
+        long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+        while (!call(condition)) {
+            if (System.nanoTime() > until) {
+                throw new AssertionError("timed out waiting for " + what);
+            }
+            Thread.sleep(15);
+        }
+    }
+
+    /**
+     * Answers the modal dialog that is open (one a command opened through {@link #later}) by pressing its button
+     * named {@code button}, after {@code before} has done its part (typing, ticking) on the dialog's pane.
+     */
+    static void answer(String button, java.util.function.Consumer<javafx.scene.control.DialogPane> before)
+            throws Exception {
+        waitFor(() -> dialogPane() != null, "a dialog");
+        run(() -> {
+            var pane = java.util.Objects.requireNonNull(dialogPane());
+            before.accept(pane);
+            pane.getButtonTypes().stream()
+                    .filter(t -> t.getText().equals(button))
+                    .findFirst()
+                    .map(t -> (javafx.scene.control.Button) pane.lookupButton(t))
+                    .orElseThrow(() -> new AssertionError("no button " + button + " in "
+                            + pane.getButtonTypes().stream()
+                                    .map(t -> t.getText())
+                                    .toList()))
+                    .fire();
+        });
+        waitFor(() -> dialogPane() == null, "the dialog to close");
+    }
+
+    static void answer(String button) throws Exception {
+        answer(button, pane -> {});
+    }
+
+    /** The pane of the modal dialog showing, or null. */
+    static javafx.scene.control.@org.jspecify.annotations.Nullable DialogPane dialogPane() {
+        for (javafx.stage.Window w : javafx.stage.Window.getWindows()) {
+            if (w.isShowing()
+                    && w.getScene() != null
+                    && w.getScene().getRoot() instanceof javafx.scene.control.DialogPane p) {
+                return p;
+            }
+        }
+        return null;
+    }
+
+    /** Answers the open dialog with its main action (the OK_DONE or YES button), after {@code before}. */
+    static void accept(java.util.function.Consumer<javafx.scene.control.DialogPane> before) throws Exception {
+        waitFor(() -> dialogPane() != null, "a dialog");
+        String name = call(() -> java.util.Objects.requireNonNull(dialogPane()).getButtonTypes().stream()
+                .filter(t -> t.getButtonData() == javafx.scene.control.ButtonBar.ButtonData.OK_DONE
+                        || t.getButtonData() == javafx.scene.control.ButtonBar.ButtonData.YES)
+                .findFirst()
+                .orElseThrow()
+                .getText());
+        answer(name, before);
+    }
+
+    static void accept() throws Exception {
+        accept(pane -> {});
+    }
+
+    /** Cancels the open dialog. */
+    static void cancel() throws Exception {
+        waitFor(() -> dialogPane() != null, "a dialog");
+        String name = call(() -> java.util.Objects.requireNonNull(dialogPane()).getButtonTypes().stream()
+                .filter(t -> t.getButtonData() == javafx.scene.control.ButtonBar.ButtonData.CANCEL_CLOSE)
+                .findFirst()
+                .orElseThrow()
+                .getText());
+        answer(name);
+    }
 }

@@ -15,16 +15,28 @@ import javafx.application.Platform;
  */
 public final class Io {
 
-    private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(r -> {
-        Thread t = new Thread(r, "arana-io");
-        t.setDaemon(true);
-        return t;
-    });
+    /** The worker; a new one starts if work comes after {@link #shutdown} (a window opened again, in the tests). */
+    private static ExecutorService worker = newWorker();
+
+    private static ExecutorService newWorker() {
+        return Executors.newSingleThreadExecutor(r -> {
+            Thread t = new Thread(r, "arana-io");
+            t.setDaemon(true);
+            return t;
+        });
+    }
+
+    private static synchronized ExecutorService worker() {
+        if (worker.isShutdown()) {
+            worker = newWorker();
+        }
+        return worker;
+    }
 
     private Io() {}
 
     public static void run(Runnable work) {
-        WORKER.execute(() -> {
+        worker().execute(() -> {
             try {
                 work.run();
             } catch (RuntimeException e) {
@@ -36,7 +48,7 @@ public final class Io {
 
     /** Runs {@code work} off the FX thread, then hands its result (or failure) to {@code onFx} on the FX thread. */
     public static <T> void then(Callable<T> work, Consumer<T> onFx, Consumer<Exception> onError) {
-        WORKER.execute(() -> {
+        worker().execute(() -> {
             try {
                 T result = work.call();
                 Platform.runLater(() -> onFx.accept(result));
@@ -48,9 +60,13 @@ public final class Io {
 
     /** Waits briefly for queued work (the last writes as the app quits), then stops the thread. */
     public static void shutdown() {
-        WORKER.shutdown();
+        ExecutorService w;
+        synchronized (Io.class) {
+            w = worker;
+        }
+        w.shutdown();
         try {
-            WORKER.awaitTermination(3, TimeUnit.SECONDS);
+            w.awaitTermination(3, TimeUnit.SECONDS);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }

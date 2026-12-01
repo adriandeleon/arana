@@ -104,12 +104,4 @@ final class ReportProblemWindow {
     TextArea report() {
         return report;
     }
-
-    Dialog<ButtonType> dialog() {
-        return dialog;
-    }
-
-    ButtonType submitButton() {
-        return submit;
-    }
 }

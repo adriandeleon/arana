@@ -155,7 +155,7 @@ final class DebugLogWindow {
         var chooser = new FileChooser();
         chooser.setTitle("Export the Debug Log");
         chooser.setInitialFileName("arana-debug-log.txt");
-        var file = chooser.showSaveDialog(stage);
+        var file = Choosers.save(chooser, stage);
         if (file == null) {
             return;
         }
@@ -164,13 +164,5 @@ final class DebugLogWindow {
                 () -> Files.writeString(file.toPath(), log, StandardCharsets.UTF_8),
                 done -> echo.accept("Exported the Debug Log to " + file.getName(), MessageLog.Severity.INFO),
                 e -> echo.accept("⚠ Could not export the Debug Log: " + e.getMessage(), MessageLog.Severity.ERROR));
-    }
-
-    Stage stage() {
-        return stage;
-    }
-
-    TextArea text() {
-        return text;
     }
 }

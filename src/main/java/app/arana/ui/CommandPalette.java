@@ -100,6 +100,32 @@ public final class CommandPalette extends StackPane {
 
     private static final javafx.css.PseudoClass UNAVAILABLE = javafx.css.PseudoClass.getPseudoClass("unavailable");
 
+    /** Runs the first row listed, as Enter on it would: for the tests. */
+    void runFirst() {
+        if (filterPending) {
+            filterPending = false;
+            filter();
+        }
+        list.getSelectionModel().select(0);
+        runSelected();
+    }
+
+    /** Runs the row titled {@code title}, as clicking it would: for the tests. */
+    void runTitled(String title) {
+        if (filterPending) {
+            filterPending = false;
+            filter();
+        }
+        for (Scored s : list.getItems()) {
+            if (s.item().title().equals(title)) {
+                list.getSelectionModel().select(s);
+                runSelected();
+                return;
+            }
+        }
+        throw new IllegalStateException("no row titled " + title);
+    }
+
     /** The text of the line under the list: for the tests. */
     String about() {
         return about.getText();

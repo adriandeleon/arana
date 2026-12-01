@@ -125,6 +125,8 @@ Arana has had no release yet; the first will be 0.1.0 (the pom says `0.1.0-SNAPS
 
 ### Fixed
 
+- Opening a file or folder from a chooser, and quitting, are now covered by tests that drive the real
+  window; the build fails below 90% of lines and methods covered.
 - **Large `.http` files no longer make typing or sending stutter.** An edit lays out only the requests it
   touched instead of re-reading the whole file. Sending, Run All, a file changed on disk, a saved response
   shown again, Copy as cURL and Save Response Body now do their parsing and encoding in the background.

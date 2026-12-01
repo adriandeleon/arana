@@ -2,9 +2,9 @@
 
 <!-- Generated from src/main/resources/com/arana/pauta.json by PautaConformanceTest (mvn test -Dpauta.write=true). Do not edit by hand. -->
 
-Arana works toward [Pauta 6.2.0](https://pauta-project.dev/6.2.0/), the adl desktop apps guidelines. Its conformance is **Partial**: Arana does not meet every MUST yet: 28 are pending.
+Arana works toward [Pauta 6.2.0](https://pauta-project.dev/6.2.0/), the adl desktop apps guidelines. Its conformance is **Partial**: Arana does not meet every MUST yet: 27 are pending.
 
-110 pending.
+109 pending.
 
 Every rule Arana does not meet yet is listed below, as the app's Pauta window lists it (Help → Pauta Conformance). The pending ones are tracked in their linked issue.
 
@@ -25,7 +25,6 @@ Every rule Arana does not meet yet is listed below, as the app's Pauta window li
 | [INTL-14](https://pauta-project.dev/6.2.0/i18n/#intl-14) | MUST | Messages from the bundled HTTP engine stay in English even when your system uses Spanish, French or German. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [PAUTA-13](https://pauta-project.dev/6.2.0/conformance/#pauta-13) | MUST | There is no website yet, so there is no conformance page in the user docs. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [PAUTA-15](https://pauta-project.dev/6.2.0/conformance/#pauta-15) | MUST | The read-me's conformance badge and line link a page in the repository, not one on the website. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [PLAT-12](https://pauta-project.dev/6.2.0/platform/#plat-12) | MUST | Test coverage is measured and the build fails if it drops, but it is not yet at the 90% the guidelines ask for. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [REL-01](https://pauta-project.dev/6.2.0/release/#rel-01) | MUST | There are no installers for Linux, macOS or Windows yet; the app is built from source. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [REL-03](https://pauta-project.dev/6.2.0/release/#rel-03) | MUST | There are no GitHub releases with attached downloads and checksums yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [REL-05](https://pauta-project.dev/6.2.0/release/#rel-05) | MUST | Versions aren't tied to release tags yet, since there is no release process. | [#1](https://github.com/adriandeleon/arana/issues/1) |

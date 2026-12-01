@@ -361,6 +361,14 @@ public final class ResponsePane extends StackPane {
         return bodyFind;
     }
 
+    /** Opens Run All's row {@code i}, as Enter on it would: for the tests. */
+    void openRunAllRow(int i) {
+        runAllList.getSelectionModel().select(i);
+        runAllList.requestFocus();
+        runAllList.fireEvent(new javafx.scene.input.KeyEvent(
+                javafx.scene.input.KeyEvent.KEY_PRESSED, "", "", KeyCode.ENTER, false, false, false, false));
+    }
+
     public boolean isShowingRunAll() {
         return runAllView.isVisible();
     }

@@ -235,6 +235,16 @@
                             </annotationProcessorPaths>
                         </configuration>
                     </execution>
+                    <!-- The tests run a server on loopback (EchoServer): they alone read jdk.httpserver. -->
+                    <execution>
+                        <id>default-testCompile</id>
+                        <configuration>
+                            <compilerArgs>
+                                <arg>--add-modules=jdk.httpserver</arg>
+                                <arg>--add-reads=app.arana=jdk.httpserver</arg>
+                            </compilerArgs>
+                        </configuration>
+                    </execution>
                 </executions>
             </plugin>
             <plugin>
@@ -245,7 +255,7 @@
                     <!-- Tests run on the classpath (unnamed module), so they reach package-private members. -->
                     <useModulePath>false</useModulePath>
                     <!-- @{argLine} keeps JaCoCo's agent; keep the token first. -->
-                    <argLine>@{argLine} --enable-native-access=ALL-UNNAMED</argLine>
+                    <argLine>@{argLine} --enable-native-access=ALL-UNNAMED --add-modules=jdk.httpserver --add-reads=app.arana=jdk.httpserver</argLine>
                     <systemPropertyVariables>
                         <!-- Headless JavaFX (PLAT-11): no display, no xvfb, no Monocle. -->
                         <glass.platform>Headless</glass.platform>
@@ -273,9 +283,9 @@
                         <phase>test</phase>
                         <goals><goal>report</goal></goals>
                     </execution>
-                    <!-- A regression net (QUAL-03): build-wide floors a few points below the measured level,
-                         ratcheted up as coverage rises, never down. PLAT-12's 0.90 lines and methods is pending
-                         (pauta.json) until the suite reaches it. docs/testing.md points here. -->
+                    <!-- PLAT-12: 0.90 lines and 0.90 methods build-wide, and no profile lowers them. The branch floor
+                         and each package's (QUAL-03) are a regression net a few points below the measured level,
+                         ratcheted up as coverage rises, never down. docs/testing.md points here. -->
                     <execution>
                         <id>jacoco-check</id>
                         <phase>verify</phase>
@@ -289,17 +299,17 @@
                                         <limit>
                                             <counter>LINE</counter>
                                             <value>COVEREDRATIO</value>
-                                            <minimum>0.33</minimum>
+                                            <minimum>0.90</minimum>
                                         </limit>
                                         <limit>
                                             <counter>METHOD</counter>
                                             <value>COVEREDRATIO</value>
-                                            <minimum>0.26</minimum>
+                                            <minimum>0.90</minimum>
                                         </limit>
                                         <limit>
                                             <counter>BRANCH</counter>
                                             <value>COVEREDRATIO</value>
-                                            <minimum>0.19</minimum>
+                                            <minimum>0.65</minimum>
                                         </limit>
                                     </limits>
                                 </rule>
@@ -310,7 +320,7 @@
                                         <limit>
                                             <counter>LINE</counter>
                                             <value>COVEREDRATIO</value>
-                                            <minimum>0.68</minimum>
+                                            <minimum>0.78</minimum>
                                         </limit>
                                     </limits>
                                 </rule>
@@ -321,7 +331,7 @@
                                         <limit>
                                             <counter>LINE</counter>
                                             <value>COVEREDRATIO</value>
-                                            <minimum>0.46</minimum>
+                                            <minimum>0.82</minimum>
                                         </limit>
                                     </limits>
                                 </rule>
@@ -332,7 +342,7 @@
                                         <limit>
                                             <counter>LINE</counter>
                                             <value>COVEREDRATIO</value>
-                                            <minimum>0.25</minimum>
+                                            <minimum>0.85</minimum>
                                         </limit>
                                     </limits>
                                 </rule>
@@ -343,7 +353,7 @@
                                         <limit>
                                             <counter>LINE</counter>
                                             <value>COVEREDRATIO</value>
-                                            <minimum>0.28</minimum>
+                                            <minimum>0.88</minimum>
                                         </limit>
                                     </limits>
                                 </rule>

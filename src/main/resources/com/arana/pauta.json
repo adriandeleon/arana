@@ -42,14 +42,6 @@
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
-      "rule": "PLAT-12",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/platform/#plat-12",
-      "kind": "pending",
-      "reason": "Test coverage is measured and the build fails if it drops, but it is not yet at the 90% the guidelines ask for.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "REPO-01",
       "level": "MUST",
       "url": "https://pauta-project.dev/6.2.0/repository/#repo-01",

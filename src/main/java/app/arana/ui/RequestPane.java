@@ -213,6 +213,45 @@ public final class RequestPane extends VBox {
         return index;
     }
 
+    // ------------------------------------------------------------------------------------------ for the tests
+
+    /** The document shown; the tests drive edits through it. */
+    HttpDocument shownDocument() {
+        return java.util.Objects.requireNonNull(doc, "no request is shown");
+    }
+
+    /** Leaves the title field without renaming, as Esc does. */
+    void cancelRenameForTest() {
+        finishRename(false);
+    }
+
+    /** Puts the keyboard in the first header row, as Tab would. */
+    void focusFirstHeader() {
+        headers.focusFirst();
+    }
+
+    /** Fills the Auth tab as a user would: {@code kind} by name, {@code value} its token, or user:password. */
+    void setAuthForTest(String kind, String value) {
+        authKind.setValue(RequestForm.AuthKind.valueOf(kind.toUpperCase(java.util.Locale.ROOT)));
+        switch (authKind.getValue()) {
+            case BEARER -> authToken.setText(value);
+            case BASIC, DIGEST -> {
+                String[] parts = value.split(":", 2);
+                authUser.setText(parts[0]);
+                authSecret.setText(parts.length > 1 ? parts[1] : "");
+            }
+            case OTHER -> authRaw.setText(value);
+            case NONE -> {}
+        }
+    }
+
+    /** Fills the Options tab's three fields as a user would. */
+    void setOptionsForTest(String requestTimeout, String connectionTimeout, String name) {
+        timeout.setText(requestTimeout);
+        connectTimeout.setText(connectionTimeout);
+        referenceName.setText(name);
+    }
+
     public void setRunning(boolean running) {
         send.setText(running ? "Cancel" : "Send");
         send.setGraphic(new FontIcon(running ? Material2MZ.STOP : Material2MZ.SEND));
@@ -490,11 +529,6 @@ public final class RequestPane extends VBox {
         write(() -> edits.forEach(Runnable::run));
     }
 
-    /** Whether typed edits are waiting to be written. */
-    public boolean hasPendingEdits() {
-        return !pending.isEmpty();
-    }
-
     private void write(Runnable edit) {
         writing = true;
         try {
@@ -739,8 +773,9 @@ public final class RequestPane extends VBox {
             return;
         }
         var chooser = new FileChooser();
+        chooser.setTitle("Send a file as the body");
         chooser.setInitialDirectory(doc.folder().toFile());
-        var chosen = chooser.showOpenDialog(getScene().getWindow());
+        var chosen = Choosers.open(chooser, getScene().getWindow());
         if (chosen == null) {
             return;
         }

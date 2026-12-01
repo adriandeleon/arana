@@ -399,6 +399,62 @@ public final class MainWindow {
         return commands;
     }
 
+    // ------------------------------------------------------------------------------------------ for the tests
+
+    /** Opens request {@code index} of the workspace's file {@code file}, as the sidebar would. */
+    void openRequest(Path file, int index) {
+        Workspace ws = java.util.Objects.requireNonNull(workspace, "no folder is open");
+        HttpDocument doc = java.util.Objects.requireNonNull(ws.get(file), "no " + file);
+        open(doc, index);
+        sidebar.select(doc, index);
+    }
+
+    /** Runs the palette's first row. */
+    void paletteRunFirst() {
+        palette().runFirst();
+    }
+
+    /** Runs the palette's row titled {@code title}. */
+    void paletteRunTitled(String title) {
+        palette().runTitled(title);
+    }
+
+    /** The environment chosen for the open file. */
+    String chosenEnvironment() {
+        HttpDocument doc = currentDoc();
+        return doc == null ? "" : runner.environment(doc);
+    }
+
+    /** Fills the environment button's menu, as opening it does. */
+    void fillEnvironmentMenu() {
+        fillEnvMenu();
+    }
+
+    /** What the folder watcher hands over when files change on disk. */
+    void onDiskChangesForTest(List<Path> changed) {
+        onDiskChanges(changed);
+    }
+
+    boolean paletteOpenForTest() {
+        return paletteOpen();
+    }
+
+    void paletteHideForTest() {
+        palette().hide();
+    }
+
+    /** Whether the workspace has a document for {@code path}. */
+    boolean workspaceHas(Path path) {
+        Workspace ws = workspace;
+        return ws != null && ws.get(path) != null;
+    }
+
+    /** The workspace's document for {@code path}. */
+    HttpDocument workspaceDocument(Path path) {
+        Workspace ws = java.util.Objects.requireNonNull(workspace, "no folder is open");
+        return java.util.Objects.requireNonNull(ws.get(path), "no " + path);
+    }
+
     RequestPane requestPane() {
         return requestPane;
     }
@@ -473,6 +529,9 @@ public final class MainWindow {
      * A scripted walk through the app that saves a screenshot at each step to {@code dir}, then quits: a smoke
      * test of the real window ({@code -Darana.tour=DIR}). It drives the app through its commands, as keys would.
      */
+    /** The time between the tour's steps: long enough for a send and a screenshot; the test runs it faster. */
+    long tourStepMillis = 1100;
+
     public void runTour(Path dir) {
         List<Runnable> steps = List.of(
                 () -> shot(dir, "1-request"),
@@ -571,7 +630,7 @@ public final class MainWindow {
         var timeline = new Timeline();
         for (int i = 0; i < steps.size(); i++) {
             Runnable step = steps.get(i);
-            timeline.getKeyFrames().add(new KeyFrame(Duration.millis(1500 + i * 1100L), e -> step.run()));
+            timeline.getKeyFrames().add(new KeyFrame(Duration.millis(1500 + i * tourStepMillis), e -> step.run()));
         }
         timeline.play();
     }
@@ -679,6 +738,13 @@ public final class MainWindow {
     private java.util.function.Consumer<String> openUrl = url -> {};
 
     /** How links to the web are opened (the application's host services). */
+    /** What the end of the quit runs: the toolkit's exit; a test that quits a window keeps the toolkit up. */
+    private Runnable onExit = Platform::exit;
+
+    void setOnExit(Runnable onExit) {
+        this.onExit = onExit;
+    }
+
     public void setUrlOpener(java.util.function.Consumer<String> openUrl) {
         this.openUrl = openUrl;
     }
@@ -1428,14 +1494,10 @@ public final class MainWindow {
         if (workspace != null) {
             chooser.setInitialDirectory(workspace.root().toFile());
         }
-        var dir = chooser.showDialog(stage);
+        var dir = Choosers.folder(chooser, stage);
         if (dir != null) {
             openFolder(dir.toPath());
         }
-    }
-
-    private @Nullable Path projectRoot() {
-        return projectRoot;
     }
 
     // --------------------------------------------------------------------------------------------- requests
@@ -1872,13 +1934,14 @@ public final class MainWindow {
             return;
         }
         var chooser = new FileChooser();
+        chooser.setTitle("Save response body");
         chooser.setInitialFileName("response"
                 + com.editora.http.HttpResponseFormat.extensionFor(ex.result().contentType()));
         HttpDocument doc = currentDoc();
         if (doc != null) {
             chooser.setInitialDirectory(doc.folder().toFile());
         }
-        var file = chooser.showSaveDialog(stage);
+        var file = Choosers.save(chooser, stage);
         if (file == null) {
             return;
         }
@@ -2131,7 +2194,7 @@ public final class MainWindow {
         chooser.setTitle("Export settings");
         chooser.setInitialFileName(app.arana.run.ConfigBackup.defaultName(java.time.LocalDateTime.now()));
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Zip archive", "*.zip"));
-        var file = chooser.showSaveDialog(focusedWindow());
+        var file = Choosers.save(chooser, focusedWindow());
         if (file == null) {
             return;
         }
@@ -2150,7 +2213,7 @@ public final class MainWindow {
         var chooser = new FileChooser();
         chooser.setTitle("Import settings");
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Zip archive", "*.zip"));
-        var file = chooser.showOpenDialog(focusedWindow());
+        var file = Choosers.open(chooser, focusedWindow());
         if (file != null) {
             importSettings(file.toPath());
         }
@@ -2545,7 +2608,7 @@ public final class MainWindow {
         state.windowHeight = stage.getHeight();
         dispose();
         state.save();
-        Platform.exit();
+        onExit.run();
     }
 
     /** Releases what the window holds: timers, the watcher, workers and the listeners on the files (PERF-13). */
@@ -2601,7 +2664,7 @@ public final class MainWindow {
                 .filter(javafx.stage.Window::isFocused)
                 .findFirst()
                 .orElse(stage);
-        var f = chooser.showOpenDialog(owner);
+        var f = Choosers.open(chooser, owner);
         if (f != null) {
             state.nodePath = f.getAbsolutePath();
             state.saveSoon();

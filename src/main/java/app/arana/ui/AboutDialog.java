@@ -107,8 +107,4 @@ final class AboutDialog {
     void show() {
         dialog.show();
     }
-
-    Dialog<Void> dialog() {
-        return dialog;
-    }
 }

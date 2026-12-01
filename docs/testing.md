@@ -42,14 +42,23 @@ The surefire configuration runs the tests on the class path (`useModulePath=fals
 | `StartupDeferralFxTest` | PERF-14: the first window builds no palette, Message Log, unselected request tab, response result view, Settings or other window |
 | `CommandCatalogFxTest` | KBD-03, PAL-02: every registered command has its title and description in the catalog and the catalog holds no stale one; the palette lists a command that can't run, greyed, with why, and describes the selected one |
 | `KeymapTest` | KBD-09, KBD-11, KBD-21: the keymaps parse; CUA and its macOS variant bind the same commands; the user's bindings win and the displaced one is reported; Esc keeps both its commands; Emacs two-key chords |
+| `WorkflowFxTest` | The app end to end through its commands: sending, Run All, cancelling, environments, editing requests, files, settings, help, the secrets prompt, and quitting with a file changed on disk |
+| `TourFxTest` | The smoke tour runs to its end and leaves its screenshots |
 | `HighlightTest` | JSON and XML highlighting covers the whole text, unterminated input included |
 | `PautaConformanceTest` | `pauta.json` against the edition's `rules.json` (`src/test/resources/pauta-rules.json`); the conformance computed from it; the README's badge and "Working toward" line; `docs/pauta.md` generated from it; `AGENTS.md`'s Pauta section names the edition and links its `llms.txt` files |
 
 ## Coverage
 
-JaCoCo measures coverage at `verify` and fails the build below the floors set in `pom.xml` (see the
-`jacoco-maven-plugin` configuration there for the numbers). Floors are a regression net, not a target:
-ratchet a floor up as coverage rises, never down. The HTML report is `target/site/jacoco/index.html`.
+JaCoCo measures coverage at `verify` and fails the build below the floors set in `pom.xml`: 0.90 lines and
+0.90 methods build-wide (PLAT-12), and a branch floor and one per package a few points below the measured
+level (QUAL-03), ratcheted up as coverage rises, never down. The HTML report is
+`target/site/jacoco/index.html`.
+
+The UI is covered end to end by driving the real window through its commands (`WorkflowFxTest`, against
+`EchoServer` on loopback), the smoke tour (`TourFxTest`), every Settings control
+(`SettingsWindowFxTest`) and the app's own start-up and hand-off (`AranaAppFxTest`). Two hooks make that
+possible headless: `Choosers.answer` answers a file chooser by its title, and `FxTestSupport.later` /
+`answer` / `accept` / `cancel` open a command's modal dialog and press its button.
 
 ## CI
 

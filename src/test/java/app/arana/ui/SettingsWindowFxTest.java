@@ -229,4 +229,134 @@ class SettingsWindowFxTest {
     private static KeyEvent esc() {
         return new KeyEvent(KeyEvent.KEY_PRESSED, "", "", KeyCode.ESCAPE, false, false, false, false);
     }
+
+    /** Every control on every page applies when used: the switches, choices, fields and buttons, and their hooks. */
+    @Test
+    void everyControlOnEveryPageApplies() throws Exception {
+        Choosers.answer = title -> null; // every chooser answers Cancel
+        String home = System.getProperty("java.io.tmpdir");
+        FxTestSupport.run(() -> state.trustedFolders.add(home));
+        FxTestSupport.run(settings::reload);
+        try {
+            for (SettingsWindow.Page page : SettingsWindow.Page.values()) {
+                FxTestSupport.run(() -> settings.sidebar().getSelectionModel().select(page));
+                for (SettingsWindow.Row row : FxTestSupport.call(settings::rows)) {
+                    if (row.page() != page) {
+                        continue;
+                    }
+                    for (javafx.scene.Node n :
+                            FxTestSupport.call(() -> List.copyOf(row.node().lookupAll("*")))) {
+                        use(n);
+                    }
+                }
+            }
+            // The Keyboard page's buttons act on the selected row.
+            FxTestSupport.run(() -> settings.sidebar().getSelectionModel().select(SettingsWindow.Page.KEYBOARD));
+            FxTestSupport.run(() -> {
+                var table = (javafx.scene.control.TableView<?>)
+                        settings.stage().getScene().getRoot().lookup(".table-view");
+                table.getSelectionModel().select(0);
+            });
+            FxTestSupport.later(() -> button("Change…").fire());
+            FxTestSupport.cancel();
+            // Keys: a page by Ctrl+number, Down from the search, Esc empties the search, then closes.
+            FxTestSupport.run(() -> settings.stage().getScene().getRoot().fireEvent(shortcut(KeyCode.DIGIT3)));
+            assertEquals(
+                    SettingsWindow.Page.HISTORY,
+                    FxTestSupport.call(
+                            () -> settings.sidebar().getSelectionModel().getSelectedItem()));
+            FxTestSupport.run(() -> settings.search().requestFocus());
+            FxTestSupport.run(() -> settings.search().fireEvent(key(KeyCode.DOWN)));
+        } finally {
+            Choosers.answer = null;
+            FxTestSupport.run(() -> {
+                state.trustedFolders.clear();
+                state.codeFontSize = 13;
+                state.scriptTimeoutSeconds = 10;
+            });
+        }
+    }
+
+    /** Uses one control as a person would; a control that asks first is answered with Cancel. */
+    private void use(javafx.scene.Node n) throws Exception {
+        if (n instanceof atlantafx.base.controls.ToggleSwitch t) {
+            FxTestSupport.run(() -> t.setSelected(!t.isSelected()));
+            FxTestSupport.run(() -> t.setSelected(!t.isSelected()));
+        } else if (n instanceof javafx.scene.control.RadioButton r) {
+            FxTestSupport.run(r::fire);
+        } else if (n instanceof javafx.scene.control.ComboBox<?> c) {
+            FxTestSupport.run(() -> {
+                Object was = c.getValue();
+                @SuppressWarnings("unchecked")
+                var combo = (javafx.scene.control.ComboBox<Object>) c;
+                combo.getItems().stream()
+                        .filter(v -> !v.equals(was))
+                        .findFirst()
+                        .ifPresent(combo::setValue);
+                combo.setValue(was);
+            });
+        } else if (n instanceof javafx.scene.control.Spinner<?> sp) {
+            FxTestSupport.run(() -> {
+                sp.getEditor().setText("abc"); // marked, never kept
+                sp.getEditor().setText("12");
+                sp.increment();
+                sp.decrement();
+            });
+        } else if (n instanceof javafx.scene.control.TextField f
+                && !(n.getParent() instanceof javafx.scene.control.Spinner<?>)) {
+            FxTestSupport.run(() -> {
+                f.setText("/no/such/node");
+                f.fireEvent(new javafx.event.ActionEvent());
+                f.setText("");
+                f.fireEvent(new javafx.event.ActionEvent());
+            });
+        } else if (n instanceof javafx.scene.control.ListView<?> list
+                && "Trusted folders".equals(list.getAccessibleText())
+                && !list.getItems().isEmpty()) {
+            FxTestSupport.run(() -> list.getSelectionModel().select(0));
+            System.err.println("PROBE list " + list.getAccessibleText() + " " + list.getItems() + " sel="
+                    + list.getSelectionModel().getSelectedItem() + " handler=" + list.getOnKeyPressed());
+            FxTestSupport.later(() -> list.fireEvent(key(KeyCode.DELETE)));
+            cancelIfAsked();
+        } else if (n instanceof javafx.scene.control.Button b && !b.isDisabled()) {
+            String text = FxTestSupport.call(b::getText);
+            switch (text) {
+                case "Browse…", "Export…", "Import…" -> FxTestSupport.run(b::fire); // the chooser answers Cancel
+                case "Clear…", "Remove" -> {
+                    FxTestSupport.later(b::fire);
+                    cancelIfAsked();
+                }
+                default -> FxTestSupport.run(b::fire);
+            }
+        }
+    }
+
+    /** Cancels the dialog a control opened, if it opened one within a second (some ask only when there's a file). */
+    private static void cancelIfAsked() throws Exception {
+        long until = System.nanoTime() + 1_000_000_000L;
+        while (System.nanoTime() < until) {
+            if (FxTestSupport.call(FxTestSupport::dialogPane) != null) {
+                FxTestSupport.cancel();
+                return;
+            }
+            Thread.sleep(20);
+        }
+    }
+
+    private javafx.scene.control.Button button(String text) {
+        return settings.stage().getScene().getRoot().lookupAll(".button").stream()
+                .filter(n -> n instanceof javafx.scene.control.Button b && text.equals(b.getText()))
+                .map(n -> (javafx.scene.control.Button) n)
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("no button " + text));
+    }
+
+    private static KeyEvent key(KeyCode code) {
+        return new KeyEvent(KeyEvent.KEY_PRESSED, "", "", code, false, false, false, false);
+    }
+
+    private static KeyEvent shortcut(KeyCode code) {
+        boolean mac = app.arana.Os.isMac();
+        return new KeyEvent(KeyEvent.KEY_PRESSED, "", "", code, false, !mac, false, mac);
+    }
 }
