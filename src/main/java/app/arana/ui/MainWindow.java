@@ -446,6 +446,13 @@ public final class MainWindow {
         return statusLeft;
     }
 
+    /** Brings the window up: a second launch handed its folder here (CLI-07). */
+    public void bringToFront() {
+        stage.setIconified(false);
+        stage.toFront();
+        stage.requestFocus();
+    }
+
     public void show() {
         app.arana.DebugLog.onUncaught(this::uncaught);
         stage.show();

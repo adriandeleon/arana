@@ -82,4 +82,12 @@ class CommandLineTest {
         assertFalse(CommandLine.parse(new String[] {"~/api"}).report());
         assertTrue(CommandLine.usage().contains("--report"));
     }
+
+    /** CLI-07: --new-instance asks for a second process instead of a hand-off. */
+    @Test
+    void newInstanceAsksForASecondProcess() {
+        assertTrue(CommandLine.parse(new String[] {"--new-instance", "~/api"}).newInstance());
+        assertFalse(CommandLine.parse(new String[] {"~/api"}).newInstance());
+        assertTrue(CommandLine.usage().contains("--new-instance"));
+    }
 }

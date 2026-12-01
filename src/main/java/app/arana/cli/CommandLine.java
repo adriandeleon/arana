@@ -17,6 +17,7 @@ import org.jspecify.annotations.Nullable;
  * @param folders   the folders or .http files named, to open (a lone {@code -} and everything after {@code --} is one)
  * @param configDir the folder {@code --config-dir} named, or null (CLI-02)
  * @param dev       whether {@code --dev} asked for {@code ~/.arana-dev} (CLI-02)
+ * @param newInstance whether {@code --new-instance} asked for a second process instead of a hand-off (CLI-07)
  * @param error     why the arguments were rejected, or null
  */
 public record CommandLine(
@@ -26,10 +27,11 @@ public record CommandLine(
         List<String> folders,
         @Nullable String configDir,
         boolean dev,
+        boolean newInstance,
         @Nullable String error) {
 
     private static CommandLine refused(String why) {
-        return new CommandLine(false, false, false, List.of(), null, false, why);
+        return new CommandLine(false, false, false, List.of(), null, false, false, why);
     }
 
     public static CommandLine parse(String[] args) {
@@ -38,6 +40,7 @@ public record CommandLine(
         boolean report = false;
         String configDir = null;
         boolean dev = false;
+        boolean newInstance = false;
         List<String> folders = new ArrayList<>();
         boolean onlyFiles = false;
         for (int i = 0; i < args.length; i++) {
@@ -52,6 +55,7 @@ public record CommandLine(
                 case "-v", "-V", "--version" -> version = true;
                 case "--dev" -> dev = true;
                 case "--report" -> report = true;
+                case "--new-instance" -> newInstance = true;
                 case "--config-dir" -> {
                     if (i + 1 >= args.length || args[i + 1].isBlank()) {
                         return refused("--config-dir needs a folder");
@@ -76,7 +80,7 @@ public record CommandLine(
                 }
             }
         }
-        return new CommandLine(help, version, report, List.copyOf(folders), configDir, dev, null);
+        return new CommandLine(help, version, report, List.copyOf(folders), configDir, dev, newInstance, null);
     }
 
     /** The {@code --help} text. Plain English, not translated. */
@@ -92,6 +96,8 @@ public record CommandLine(
                   -v, -V, --version Show the version and exit
                   --config-dir DIR  Keep settings in DIR instead of ~/.arana
                   --dev             Keep settings in ~/.arana-dev
+                  --new-instance    Start a second Arana instead of handing the folder to the one
+                                    already running
                   --report          Write a problem report to this folder and open a GitHub issue,
                                     without starting the app
                   --                Treat every following argument as a folder or file

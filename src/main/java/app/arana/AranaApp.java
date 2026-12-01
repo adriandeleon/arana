@@ -14,10 +14,49 @@ import org.jspecify.annotations.Nullable;
 /** The desktop app. {@code arana [folder]} opens a folder of .http files; with none, the last one. */
 public final class AranaApp extends Application {
 
-    /** Off the FX thread, before the window: the stylesheets at the saved UI zoom (WIN-12, PERF-01). */
+    /** The running app's end of the hand-off (CLI-07), or null with --new-instance or where it can't bind. */
+    private app.arana.instance.@Nullable SingleInstance instance;
+
+    /** The window hand-offs go to, once it exists; what arrives before waits in {@link #pending}. */
+    private @Nullable MainWindow window;
+
+    private final List<List<String>> pending = new java.util.ArrayList<>();
+
+    /**
+     * Off the FX thread, before the window: the stylesheets at the saved UI zoom (WIN-12, PERF-01), and the
+     * single-instance endpoint, which a later launch hands its folders to (CLI-07). Binding a socket is I/O, so it
+     * happens here, not in start().
+     */
     @Override
     public void init() {
         MainWindow.prepare(Main.state);
+        if (!Main.newInstance) {
+            instance = app.arana.instance.SingleInstance.listen(
+                    app.arana.run.AppState.configDir(),
+                    args -> javafx.application.Platform.runLater(() -> handOff(args)));
+        }
+    }
+
+    /** A later launch's folders: the running window opens the first one there is and comes to the front. */
+    private void handOff(List<String> args) {
+        MainWindow w = window;
+        if (w == null) {
+            pending.add(args);
+            return;
+        }
+        w.bringToFront();
+        // Which of them is a folder or a file is a look at the disk: made off the FX thread (PERF-01).
+        app.arana.run.Io.then(
+                () -> java.util.Optional.ofNullable(folderFrom(args, null)),
+                folder -> folder.ifPresent(w::openFolder),
+                e -> {});
+    }
+
+    @Override
+    public void stop() {
+        if (instance != null) {
+            instance.close();
+        }
     }
 
     @Override
@@ -29,6 +68,10 @@ public final class AranaApp extends Application {
         var window = new MainWindow(stage, state);
         window.setUrlOpener(getHostServices()::showDocument);
         window.show();
+        this.window = window;
+        List<List<String>> waiting = List.copyOf(pending);
+        pending.clear();
+        waiting.forEach(this::handOff);
         // Which folder to open is a look at the disk: made off the FX thread (PERF-01).
         app.arana.run.Io.then(
                 () -> java.util.Optional.ofNullable(folderFrom(Main.folders, state)),
@@ -40,7 +83,8 @@ public final class AranaApp extends Application {
         }
     }
 
-    private static @Nullable Path folderFrom(List<String> args, AppState state) {
+    /** The folder {@code args} name (a folder, or a file's folder), else {@code state}'s last one when given. */
+    private static @Nullable Path folderFrom(List<String> args, @Nullable AppState state) {
         for (String a : args) {
             Path p = Path.of(a).toAbsolutePath().normalize();
             if (Files.isDirectory(p)) {
@@ -50,7 +94,7 @@ public final class AranaApp extends Application {
                 return p.getParent();
             }
         }
-        if (state.lastFolder != null && Files.isDirectory(Path.of(state.lastFolder))) {
+        if (state != null && state.lastFolder != null && Files.isDirectory(Path.of(state.lastFolder))) {
             return Path.of(state.lastFolder);
         }
         return null;

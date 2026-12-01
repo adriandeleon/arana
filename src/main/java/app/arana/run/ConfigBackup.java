@@ -121,7 +121,8 @@ public final class ConfigBackup {
                 && !name.endsWith(".log")
                 && !name.endsWith(".bak")
                 && !name.endsWith(".tmp")
-                && !name.endsWith(".lock");
+                && !name.endsWith(".lock")
+                && !name.endsWith(".sock"); // the running app's hand-off endpoint
     }
 
     /** Writes the config folder {@code dir} to {@code zip}; returns how many files went in. Blocking. */

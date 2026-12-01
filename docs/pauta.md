@@ -14,7 +14,7 @@ Every rule Arana does not meet yet is listed below, as the app's Pauta window li
 |---|---|---|---|
 | [ABOUT-01](https://pauta-project.dev/6.2.0/templates/about/#about-01) | MUST | On macOS, About isn't in the application menu yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [ABOUT-05](https://pauta-project.dev/6.2.0/templates/about/#about-05) | MUST | About's guidelines edition link is English only; there are no translations yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [CLI-07](https://pauta-project.dev/6.2.0/command-line/#cli-07) | MUST | Launching again starts a second copy instead of handing off to the one already running. | [#1](https://github.com/adriandeleon/arana/issues/1) |
+| [CLI-07](https://pauta-project.dev/6.2.0/command-line/#cli-07) | MUST | A second launch hands its folder to the running Arana, but on macOS a file opened from Finder doesn't reach it yet: that comes with the macOS app bundle, which isn't built yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [CLI-11](https://pauta-project.dev/6.2.0/command-line/#cli-11) | MUST | On Windows there is no console launcher, so --help output may not appear in the terminal. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [CONF-14](https://pauta-project.dev/6.2.0/templates/confirm-dialog/#conf-14) | MUST | Dialog buttons include stock OK and Cancel labels and fixed English words that can't be translated. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [DOCS-01](https://pauta-project.dev/6.2.0/documentation/#docs-01) | MUST | There is no user documentation yet; the app has no website. | [#1](https://github.com/adriandeleon/arana/issues/1) |

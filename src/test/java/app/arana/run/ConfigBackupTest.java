@@ -43,6 +43,7 @@ class ConfigBackupTest {
     void exportZipsTheSettingsButNotLogsBackupsCacheOrHistory(@TempDir Path dir, @TempDir Path out) throws IOException {
         Files.writeString(dir.resolve("state.json"), STATE);
         Files.writeString(dir.resolve("arana-session.log"), "log");
+        Files.writeString(dir.resolve("instance.sock"), "");
         Files.writeString(dir.resolve("state.json.corrupt.bak"), "old");
         Files.createDirectories(dir.resolve("cache"));
         Files.writeString(dir.resolve("cache/x.bin"), "cache");

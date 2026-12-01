@@ -502,7 +502,7 @@
       "level": "MUST",
       "url": "https://pauta-project.dev/6.2.0/command-line/#cli-07",
       "kind": "pending",
-      "reason": "Launching again starts a second copy instead of handing off to the one already running.",
+      "reason": "A second launch hands its folder to the running Arana, but on macOS a file opened from Finder doesn't reach it yet: that comes with the macOS app bundle, which isn't built yet.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {

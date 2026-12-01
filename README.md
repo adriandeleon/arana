@@ -23,7 +23,10 @@ show (comments, scripts, spacing) is written back exactly as it was.
 ./arana http --help
 ./arana --version
 ./arana --report               # a redacted problem report in this folder, and a prefilled GitHub issue
+./arana --new-instance ~/other # a second Arana, instead of handing the folder to the one running
 ```
+
+With Arana already open, `./arana ~/my-api` hands the folder to the open window and exits.
 
 `samples/demo` has a small workspace (two `.http` files and an env file) for trying it out.
 Start its echo server with `python3 samples/demo/server.py`, then open the folder:

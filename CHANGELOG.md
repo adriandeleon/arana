@@ -42,6 +42,9 @@ Arana has had no release yet; the first will be 0.1.0 (the pom says `0.1.0-SNAPS
 - **Files changed by another program are picked up as they change** (Editora, git), unless you have unsaved
   edits there; Reload (`Ctrl+R`) reads every file again.
 - **The Inter typeface,** bundled and used across the window, dialogs and tooltips.
+- **One Arana per config folder.** Running `arana some/folder` while Arana is open hands the folder to the
+  open window, which opens it and comes to the front, instead of starting a second copy. `--new-instance`
+  starts a second one anyway.
 - **Zoom the whole interface** (View → Zoom In / Zoom Out / Reset Zoom, `Ctrl+Alt+=`, `Ctrl+Alt+-`,
   `Ctrl+Alt+0`, or Settings → Appearance → Zoom), from 80% to 200%, menus included. It is kept between runs.
 - **A theme that follows the system.** Settings → Appearance → Theme now offers System, Light and Dark;

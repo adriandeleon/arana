@@ -10,6 +10,7 @@ import javafx.application.Application;
 
 import app.arana.cli.CommandLine;
 import app.arana.config.ConfigDir;
+import app.arana.instance.SingleInstance;
 import app.arana.report.Browser;
 import app.arana.report.ReportCommand;
 import app.arana.run.AppState;
@@ -34,6 +35,17 @@ public final class Main {
 
     /** The saved state, read before launch so the FX thread reads no file (PERF-01). */
     static volatile AppState state = new AppState();
+
+    /** Whether {@code --new-instance} asked for a second process: it then neither hands off nor listens. */
+    static volatile boolean newInstance;
+
+    private static List<String> absolute(List<String> args) {
+        return args.stream()
+                .map(a -> a.equals("-")
+                        ? a
+                        : Path.of(a).toAbsolutePath().normalize().toString())
+                .toList();
+    }
 
     private Main() {}
 
@@ -84,6 +96,13 @@ public final class Main {
             return ReportCommand.run(AppState.configDir(), Path.of("").toAbsolutePath(), out, Browser::open);
         }
         folders = cli.folders();
+        newInstance = cli.newInstance();
+        // CLI-07: one Arana per config folder. A second launch hands its folders to the running one and exits;
+        // the paths go absolute, since the running app has a working folder of its own.
+        if (!newInstance && SingleInstance.handOff(AppState.configDir(), absolute(folders))) {
+            out.println(AppInfo.NAME + " is already running: it has the folder.");
+            return 0;
+        }
         return LAUNCH;
     }
 }
