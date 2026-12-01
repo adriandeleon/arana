@@ -13,7 +13,7 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.release>25</maven.compiler.release>
-        <javafx.version>27.0.1</javafx.version>
+        <javafx.version>27.0.1.1</javafx.version>
         <atlantafx.version>3.0.0</atlantafx.version>
         <ikonli.version>12.4.0</ikonli.version>
         <jackson.version>2.23.0</jackson.version>
