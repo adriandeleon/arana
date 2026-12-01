@@ -5,8 +5,8 @@
     reserved for the focal element.
 
     Arana is Spanish for spider (araña), so the icon is one, dropping on its thread: the thread and
-    the legs are the periwinkle frame, the body the teal focus. Three legs a side, each bent once at
-    the knee, so the shape still reads as a spider at 16px; more legs became a blur there.
+    the legs are the periwinkle frame, the body the teal focus. Eight legs, four a side, each bent
+    once at the knee; at 16px they blur into a fringe, but the body on its thread still reads.
   -->
   <defs>
     <linearGradient id="caretF" x1="256" y1="248" x2="256" y2="364" gradientUnits="userSpaceOnUse">
@@ -18,8 +18,8 @@
   <rect x="16" y="16" width="480" height="480" rx="108" fill="#1B1E2A"/>
 
   <!-- The thread, from the top of the tile, and the legs. -->
-  <path d="M256 92 L256 252 M204 284 L166 248 L138 266 M196 308 L148 302 L126 326 M206 330 L172 354 L162 384 M308 284 L346 248 L374 266 M316 308 L364 302 L386 326 M306 330 L340 354 L350 384"
-        fill="none" stroke="#9AA2D4" stroke-width="22"
+  <path d="M256 92 L256 252 M212 276 L174 234 L148 246 M200 294 L152 272 L124 290 M200 318 L150 326 L126 352 M212 336 L180 366 L172 396 M300 276 L338 234 L364 246 M312 294 L360 272 L388 290 M312 318 L362 326 L386 352 M300 336 L332 366 L340 396"
+        fill="none" stroke="#9AA2D4" stroke-width="20"
         stroke-linecap="round" stroke-linejoin="round"/>
 
   <!-- The body. -->

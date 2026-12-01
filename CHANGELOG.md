@@ -42,8 +42,8 @@ Arana has had no release yet; the first will be 0.1.0 (the pom says `0.1.0-SNAPS
 - **Files changed by another program are picked up as they change** (Editora, git), unless you have unsaved
   edits there; Reload (`Ctrl+R`) reads every file again.
 - **The Inter typeface,** bundled and used across the window, dialogs and tooltips.
-- **An app icon:** a spider (araña) dropping on its thread, in the Pauta family's colors, on every window,
-  in About and in the task bar.
+- **An app icon:** an eight-legged spider (araña) dropping on its thread, in the Pauta family's colors, on
+  every window, in About and in the task bar.
 - **Settings search, page icons and backup.** A search field above the Settings pages finds a setting by
   its name, description or a related word, opens its page and hides the rest. Each page has an icon. A new
   Backup page exports your settings to a timestamped `.zip` and imports them back, asking which parts to take
