@@ -73,6 +73,12 @@ class FindBarFxTest {
         });
     }
 
+    /** {@code code} with the platform's Shortcut key: Cmd on macOS, Ctrl elsewhere. */
+    private static KeyEvent shortcut(KeyCode code) {
+        boolean mac = app.arana.Os.isMac();
+        return new KeyEvent(KeyEvent.KEY_PRESSED, "", "", code, false, !mac, false, mac);
+    }
+
     private static KeyEvent key(KeyCode code, boolean shift) {
         return new KeyEvent(KeyEvent.KEY_PRESSED, "", "", code, shift, false, false, false);
     }
@@ -304,11 +310,11 @@ class FindBarFxTest {
                 "no request and no response: nothing to find");
         // FIND-09: the field's editing chords are the field's own; no window command takes one.
         for (KeyCode code : List.of(KeyCode.A, KeyCode.C, KeyCode.V, KeyCode.X, KeyCode.Z, KeyCode.Y)) {
-            var chord = new KeyEvent(KeyEvent.KEY_PRESSED, "", "", code, false, true, false, false);
+            var chord = shortcut(code);
             assertTrue(
                     FxTestSupport.call(() -> commands.all().stream()
                             .noneMatch(c -> c.key() != null && c.key().match(chord))),
-                    "Ctrl+" + code);
+                    "Shortcut+" + code);
         }
 
         FxTestSupport.run(() -> commands.run("help.debugLog"));
@@ -325,9 +331,7 @@ class FindBarFxTest {
         FxTestSupport.run(() -> logBar.field().fireEvent(key(KeyCode.ESCAPE, false)));
         assertFalse(FxTestSupport.call(logBar::isOpen));
         assertTrue(FxTestSupport.call(log::isShowing), "Esc in the bar closes the bar, not the window");
-        FxTestSupport.run(() -> log.getScene()
-                .getRoot()
-                .fireEvent(new KeyEvent(KeyEvent.KEY_PRESSED, "", "", KeyCode.F, false, true, false, false)));
+        FxTestSupport.run(() -> log.getScene().getRoot().fireEvent(shortcut(KeyCode.F)));
         assertTrue(FxTestSupport.call(logBar::isOpen), "Ctrl+F in the window opens it");
         FxTestSupport.run(log::close);
     }
