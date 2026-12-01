@@ -86,6 +86,11 @@ Arana has had no release yet; the first will be 0.1.0 (the pom says `0.1.0-SNAPS
   says in the status bar and in About when a newer one is out. Help → Check for Updates asks now, and
   Settings → Updates turns the automatic check off. Arana never downloads or installs anything itself.
 - **Help → Documentation** opens the read-me.
+- **Installers, built by a release workflow.** A version tag builds a `.dmg` (Apple Silicon and Intel), an
+  `.msi`, and a `.deb`, `.rpm`, `.AppImage` and `.tar.gz` (x64 and arm64), each with its own Java runtime
+  and a start-up cache, launches every one before publishing, and attaches checksums, signatures and build
+  provenance to the GitHub release. On Windows, `arana-cli` runs `--help`, `--version` and `arana-cli http`
+  in the console; on macOS, a `.http` file opened from Finder opens in the running Arana.
 - **Arana in six languages:** English, Spanish, Portuguese, French, Italian and German. It starts in your
   system's language when it has it, else in English; Settings → Appearance → Language (or the palette's
   "Language…" command) picks one, from the next start. Dates and numbers keep your system's region, and every

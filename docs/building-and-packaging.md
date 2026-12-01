@@ -64,8 +64,46 @@ bump `editora-http.version`.
 
 ## Packaging
 
-**Not built yet.** There are no jpackage installers, no bundled Java runtime and no signed downloads;
-those are pending Pauta rules tracked in [issue #1](https://github.com/adriandeleon/arana/issues/1). The
-pom's `javafx-maven-plugin` carries a `jlink` configuration (launcher `arana`), but no release uses it.
-When packaging lands, the installers must carry `LICENSE` and `NOTICE` (Pauta REPO-04), and this page
-describes the commands. See [release.md](release.md) for the intended release flow.
+```bash
+./mvnw clean -Pdist package                            # the app image: target/dist/Arana (Arana.app on macOS)
+./mvnw clean -Pdist -Dskip.installers=false package    # and this OS's installers: target/installers/
+bash scripts/smoke-test.sh target/dist/Arana/bin/Arana /tmp/smoke   # launch it once (Linux path)
+```
+
+`clean` is not optional: an incremental compile can leave synthetic classes out of `target/classes`, and
+jlink then ships an app that fails at its first keypress. jpackage builds only for the OS it runs on, so
+each platform builds its own; `release.yml` runs all five targets.
+
+The `dist` profile, in order, all at `package`:
+
+1. **The module path.** The runtime dependencies are copied to `target/mods`. The RichTextFX fork,
+   Flowless, ReactFX, UndoFX and WellBehavedFX are automatic modules, which jlink refuses: moditect writes
+   each a module descriptor (Editora's), and the patched jars replace the plain ones. JavaFX's stub jars
+   are dropped, its platform jars kept.
+2. **The app image** (jpackage `app-image`): a jlinked Java runtime with only the modules Arana needs, and
+   the launcher `Arana`, which starts `app.arana/app.arana.Main` with the options in the pom (the Prism
+   pipeline per OS, a heap ceiling, the AOT cache, and the export of `com.sun.glass.ui` that
+   `MacOpenFiles` reads). On Windows a second launcher, `arana-cli`, runs the same main class with a
+   console, so `arana-cli --help`, `--version` and `arana-cli http …` print where they were typed (CLI-11).
+3. **`scripts/add-notices.sh`** copies `LICENSE` and `NOTICE` beside the app's jars (REPO-04).
+4. **`scripts/aot-train.sh`** starts the packaged app once (`-Darana.aotTrain=1`), lets the window settle
+   and records a JDK 25 AOT cache, `arana.aot`, into the image (REL-10). It trains with the launcher's own
+   module options, which the JVM checks; a missing or stale cache is a warning and a normal, slower start.
+   It needs a display (Linux: `xvfb-run`).
+5. **macOS:** `scripts/fix-mac-bundle-version.sh` writes the real version into `Info.plist` (jpackage
+   refuses a 0.x version there, so it builds 0.1.0 as 1.1.0), declares `.http` as a document type so
+   Finder can open one with Arana (CLI-07), and re-seals the bundle; `scripts/sign-mac-app.sh` signs it with
+   a Developer ID when `ARANA_MAC_SIGN_IDENTITY` is set.
+6. **`scripts/build-installers.sh`** (with `-Dskip.installers=false`) wraps the image: a `.dmg` on macOS,
+   an `.msi` on Windows (per-user, with a Start-menu entry), and on Linux a `.deb` and an `.rpm` (with the
+   desktop entry, whose `StartupWMClass` groups the window under its launcher, REL-08; the deb also owns
+   the AppStream metainfo and the theme icon, REL-09), a `.tar.gz` of the image, and an `.AppImage`.
+   Linux needs `fakeroot`, `rpm` and `appstream`; Windows needs WiX 3.14.
+
+The installers carry the icon from `packaging/icons/` (REPO-10) and the files in `packaging/`: the Linux
+desktop entry, metainfo, `AppRun` and the family's public signing key, the macOS entitlements, and the
+Windows console launcher's properties.
+
+The packaged app's two hooks, both system properties: `-Darana.smokeTest=<file>` writes `window-shown` to
+the file once the window is up, then exits (`scripts/smoke-test.sh`, REL-29); `-Darana.aotTrain=1` exits
+once the window has settled. See [release.md](release.md) for the release workflow, signing and secrets.

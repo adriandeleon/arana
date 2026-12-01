@@ -74,6 +74,91 @@ class AranaAppFxTest {
         }
     }
 
+    /** REL-29: the packaged-app check writes its marker once the window is up, then exits. */
+    @Test
+    void theSmokeTestHookWritesItsMarkerThenExits() throws Exception {
+        boot();
+        Path marker = Files.createTempDirectory("arana-smoke").resolve("smoke.txt");
+        var exited = new CountDownLatch(1);
+        call(() -> {
+            AranaApp.smokeTest(null, exited::countDown);
+            AranaApp.smokeTest(" ", exited::countDown);
+            AranaApp.smokeTest(marker.toString(), exited::countDown);
+            return null;
+        });
+        assertTrue(exited.await(10, TimeUnit.SECONDS), "the smoke test never exited");
+        assertEquals("window-shown\n", Files.readString(marker));
+    }
+
+    /** REL-10: the AOT training run lets the window settle, then exits. */
+    @Test
+    void theAotTrainingHookExitsOnceTheWindowSettled() throws Exception {
+        boot();
+        var exited = new CountDownLatch(1);
+        call(() -> {
+            AranaApp.aotTrain(null, exited::countDown);
+            AranaApp.aotTrain("", exited::countDown);
+            AranaApp.aotTrain("1", exited::countDown);
+            return null;
+        });
+        assertTrue(exited.await(10, TimeUnit.SECONDS), "the training run never exited");
+    }
+
+    /**
+     * CLI-07 on macOS: the files Finder opens reach the window, blank ones dropped, and every other Glass event still
+     * reaches JavaFX's own handler. Glass's handler is driven directly, so this runs on every OS.
+     */
+    @Test
+    void finderOpenFilesReachTheWindowAndOtherEventsPassThrough() throws Exception {
+        boot();
+        var calls = new java.util.ArrayList<String>();
+        var delegate = new com.sun.glass.ui.Application.EventHandler() {
+            @Override
+            public void handleOpenFilesAction(com.sun.glass.ui.Application app, long time, String[] files) {
+                calls.add("openFiles");
+            }
+
+            @Override
+            public void handleQuitAction(com.sun.glass.ui.Application app, long time) {
+                calls.add("quit");
+            }
+
+            @Override
+            public void handleDidBecomeActiveAction(com.sun.glass.ui.Application app, long time) {
+                calls.add("active");
+            }
+        };
+        var opened = new AtomicReference<List<String>>();
+        var done = new CountDownLatch(1);
+        for (var handler : List.of(
+                new MacOpenFiles.Handler(delegate, files -> {
+                    opened.set(files);
+                    done.countDown();
+                }),
+                new MacOpenFiles.Handler(null, files -> {}))) {
+            handler.handleWillFinishLaunchingAction(null, 0);
+            handler.handleDidFinishLaunchingAction(null, 0);
+            handler.handleWillBecomeActiveAction(null, 0);
+            handler.handleDidBecomeActiveAction(null, 0);
+            handler.handleWillResignActiveAction(null, 0);
+            handler.handleDidResignActiveAction(null, 0);
+            handler.handleDidReceiveMemoryWarning(null, 0);
+            handler.handleWillHideAction(null, 0);
+            handler.handleDidHideAction(null, 0);
+            handler.handleWillUnhideAction(null, 0);
+            handler.handleDidUnhideAction(null, 0);
+            handler.handleQuitAction(null, 0);
+            handler.handlePreferencesChanged(java.util.Map.of());
+            handler.handleOpenFilesAction(null, 0, null);
+            handler.handleOpenFilesAction(null, 0, new String[] {});
+            handler.handleOpenFilesAction(null, 0, new String[] {null, " ", "/tmp/a.http"});
+        }
+        assertTrue(done.await(10, TimeUnit.SECONDS));
+        assertEquals(List.of("/tmp/a.http"), opened.get());
+        assertEquals(List.of("active", "quit", "openFiles", "openFiles", "openFiles"), calls);
+        MacOpenFiles.install(files -> {}); // wraps whatever handler this platform has, or logs and does nothing
+    }
+
     private static void boot() throws Exception {
         var started = new CountDownLatch(1);
         try {

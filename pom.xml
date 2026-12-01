@@ -38,6 +38,22 @@
         <argLine></argLine>
         <main.module>app.arana</main.module>
         <main.class>app.arana.Main</main.class>
+
+        <!-- Packaging (the dist profile; docs/building-and-packaging.md). -->
+        <jpackage.plugin.version>1.8.0</jpackage.plugin.version>
+        <moditect.version>1.3.0.Final</moditect.version>
+        <!-- The RichTextFX fork's own dependencies, automatic modules moditect gives a descriptor for jlink. -->
+        <reactfx.version>2.0-M5</reactfx.version>
+        <undofx.version>2.1.1</undofx.version>
+        <wellbehavedfx.version>0.3.3</wellbehavedfx.version>
+        <!-- Prism pipeline per OS (the os-* profiles); this default covers Linux. -->
+        <prism.pipeline>es2,sw</prism.pipeline>
+        <!-- jpackage wants .icns on macOS, .ico on Windows and .png on Linux (os-* profiles). -->
+        <jpackage.icon>${project.basedir}/packaging/icons/arana.png</jpackage.icon>
+        <jpackage.imageName>Arana</jpackage.imageName>
+        <skip.mac.steps>true</skip.mac.steps>
+        <!-- Installers take minutes the dev loop never wants; the release turns them on. -->
+        <skip.installers>true</skip.installers>
     </properties>
 
     <!-- In-project Maven repository with Editora's RichTextFX and Flowless forks, vendored the way Editora
@@ -161,7 +177,9 @@
         </resources>
         <plugins>
             <!-- The commit the build was made from, for About's environment block (ABOUT-05), as the app
-                 template stamps it: `git rev-parse`, or "unknown" outside a checkout. -->
+                 template stamps it: `git rev-parse`, or "unknown" outside a checkout. And the version as
+                 plain numbers for jpackage: no -SNAPSHOT, and macOS refuses a leading 0, so a 0.x version
+                 is built as 1.x there and scripts/fix-mac-bundle-version.sh writes the real one back. -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-antrun-plugin</artifactId>
@@ -174,6 +192,17 @@
                         <configuration>
                             <exportAntProperties>true</exportAntProperties>
                             <target>
+                                <loadresource property="jpackage.numericVersion">
+                                    <string value="${project.version}"/>
+                                    <filterchain><tokenfilter><replaceregex pattern="-.*$" replace=""/></tokenfilter></filterchain>
+                                </loadresource>
+                                <loadresource property="jpackage.macVersion">
+                                    <string value="${jpackage.numericVersion}"/>
+                                    <filterchain><tokenfilter><replaceregex pattern="^0\." replace="1."/></tokenfilter></filterchain>
+                                </loadresource>
+                                <condition property="jpackage.appVersion" value="${jpackage.macVersion}" else="${jpackage.numericVersion}">
+                                    <os family="mac"/>
+                                </condition>
                                 <exec executable="git" outputproperty="git.commit" failifexecutionfails="false"
                                       resultproperty="git.result" errorproperty="git.error">
                                     <arg value="rev-parse"/>
@@ -220,6 +249,8 @@
                                 <arg>-XDcompilePolicy=simple</arg>
                                 <arg>--should-stop=ifError=FLOW</arg>
                                 <arg>-Xplugin:ErrorProne -XepDisableAllChecks -Xep:NullAway:ERROR -XepOpt:NullAway:OnlyNullMarked=true -XepOpt:NullAway:JSpecifyMode=true</arg>
+                                <!-- MacOpenFiles: Glass's open-files hook, for a file opened from Finder (CLI-07). -->
+                                <arg>--add-exports=javafx.graphics/com.sun.glass.ui=app.arana</arg>
                             </compilerArgs>
                             <annotationProcessorPaths>
                                 <path>
@@ -242,6 +273,7 @@
                             <compilerArgs>
                                 <arg>--add-modules=jdk.httpserver</arg>
                                 <arg>--add-reads=app.arana=jdk.httpserver</arg>
+                                <arg>--add-exports=javafx.graphics/com.sun.glass.ui=app.arana</arg>
                             </compilerArgs>
                         </configuration>
                     </execution>
@@ -395,6 +427,7 @@
                     <mainClass>${main.module}/${main.class}</mainClass>
                     <options>
                         <option>--enable-native-access=javafx.graphics</option>
+                        <option>--add-exports=javafx.graphics/com.sun.glass.ui=app.arana</option>
                     </options>
                     <launcher>arana</launcher>
                     <jlinkImageName>arana</jlinkImageName>
@@ -405,4 +438,353 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <profile>
+            <id>os-mac</id>
+            <activation><os><family>mac</family></os></activation>
+            <properties>
+                <prism.pipeline>mtl,es2,sw</prism.pipeline>
+                <jpackage.icon>${project.basedir}/packaging/icons/arana.icns</jpackage.icon>
+                <jpackage.imageName>Arana.app</jpackage.imageName>
+                <skip.mac.steps>false</skip.mac.steps>
+            </properties>
+        </profile>
+        <profile>
+            <id>os-windows</id>
+            <activation><os><family>windows</family></os></activation>
+            <properties>
+                <prism.pipeline>d3d,es2,sw</prism.pipeline>
+                <jpackage.icon>${project.basedir}/packaging/icons/arana.ico</jpackage.icon>
+            </properties>
+            <build>
+                <plugins>
+                    <!-- CLI-11: beside the GUI launcher, a console launcher of the same main class, so
+                         arana-cli's help, its version and `arana-cli http` print in the console they were
+                         typed in. Merged into the dist profile's app-image execution. -->
+                    <plugin>
+                        <groupId>org.panteleyev</groupId>
+                        <artifactId>jpackage-maven-plugin</artifactId>
+                        <version>${jpackage.plugin.version}</version>
+                        <executions>
+                            <execution>
+                                <id>app-image</id>
+                                <configuration>
+                                    <launchers>
+                                        <launcher>
+                                            <name>arana-cli</name>
+                                            <file>${project.basedir}/packaging/windows/arana-cli.properties</file>
+                                        </launcher>
+                                    </launchers>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+
+        <!--
+            Native app image:  ./mvnw clean -Pdist package  =>  target/dist/Arana{.app}
+            Installers too:    ./mvnw clean -Pdist -Dskip.installers=false package  =>  target/installers/
+
+            `clean` is mandatory: an incremental compile can leave synthetic enum-switch classes out of
+            target/classes, and jlink then ships an app whose keyboard fails on the first keypress.
+
+            The RichTextFX fork and its four dependencies are automatic modules, which jlink refuses:
+            moditect writes each a module descriptor (the ones Editora ships with), and they replace the
+            plain jars in the module path jpackage links.
+        -->
+        <profile>
+            <id>dist</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-dependency-plugin</artifactId>
+                        <version>3.11.0</version>
+                        <executions>
+                            <execution>
+                                <id>collect-modules</id>
+                                <phase>package</phase>
+                                <goals><goal>copy-dependencies</goal></goals>
+                                <configuration>
+                                    <outputDirectory>${project.build.directory}/mods</outputDirectory>
+                                    <includeScope>runtime</includeScope>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.moditect</groupId>
+                        <artifactId>moditect-maven-plugin</artifactId>
+                        <version>${moditect.version}</version>
+                        <executions>
+                            <execution>
+                                <id>patch-automatic-modules</id>
+                                <phase>package</phase>
+                                <goals><goal>add-module-info</goal></goals>
+                                <configuration>
+                                    <outputDirectory>${project.build.directory}/modules</outputDirectory>
+                                    <overwriteExistingFiles>true</overwriteExistingFiles>
+                                    <modules>
+                                        <module>
+                                            <artifact>
+                                                <groupId>org.reactfx</groupId>
+                                                <artifactId>reactfx</artifactId>
+                                                <version>${reactfx.version}</version>
+                                            </artifact>
+                                            <moduleInfoSource>
+                                                module reactfx {
+                                                    requires javafx.base;
+                                                    requires javafx.graphics;
+                                                    requires javafx.controls;
+                                                    exports org.reactfx;
+                                                    exports org.reactfx.collection;
+                                                    exports org.reactfx.inhibeans;
+                                                    exports org.reactfx.inhibeans.binding;
+                                                    exports org.reactfx.inhibeans.collection;
+                                                    exports org.reactfx.inhibeans.property;
+                                                    exports org.reactfx.inhibeans.value;
+                                                    exports org.reactfx.util;
+                                                    exports org.reactfx.value;
+                                                }
+                                            </moduleInfoSource>
+                                        </module>
+                                        <module>
+                                            <artifact>
+                                                <groupId>org.fxmisc.wellbehaved</groupId>
+                                                <artifactId>wellbehavedfx</artifactId>
+                                                <version>${wellbehavedfx.version}</version>
+                                            </artifact>
+                                            <moduleInfoSource>
+                                                module wellbehavedfx {
+                                                    requires javafx.base;
+                                                    requires javafx.graphics;
+                                                    requires javafx.controls;
+                                                    exports org.fxmisc.wellbehaved.event;
+                                                    exports org.fxmisc.wellbehaved.event.template;
+                                                    exports org.fxmisc.wellbehaved.event.internal;
+                                                }
+                                            </moduleInfoSource>
+                                        </module>
+                                        <module>
+                                            <artifact>
+                                                <groupId>org.fxmisc.undo</groupId>
+                                                <artifactId>undofx</artifactId>
+                                                <version>${undofx.version}</version>
+                                            </artifact>
+                                            <moduleInfoSource>
+                                                module org.fxmisc.undo {
+                                                    requires javafx.base;
+                                                    requires reactfx;
+                                                    exports org.fxmisc.undo;
+                                                    exports org.fxmisc.undo.impl;
+                                                }
+                                            </moduleInfoSource>
+                                        </module>
+                                        <module>
+                                            <artifact>
+                                                <groupId>io.github.adriandeleon</groupId>
+                                                <artifactId>flowless</artifactId>
+                                                <version>${flowless.version}</version>
+                                            </artifact>
+                                            <moduleInfoSource>
+                                                module org.fxmisc.flowless {
+                                                    requires javafx.base;
+                                                    requires javafx.graphics;
+                                                    requires javafx.controls;
+                                                    requires reactfx;
+                                                    exports org.fxmisc.flowless;
+                                                }
+                                            </moduleInfoSource>
+                                        </module>
+                                        <module>
+                                            <artifact>
+                                                <groupId>io.github.adriandeleon</groupId>
+                                                <artifactId>richtextfx</artifactId>
+                                                <version>${richtextfx.version}</version>
+                                            </artifact>
+                                            <moduleInfoSource>
+                                                module org.fxmisc.richtext {
+                                                    requires javafx.base;
+                                                    requires javafx.graphics;
+                                                    requires javafx.controls;
+                                                    requires reactfx;
+                                                    requires org.fxmisc.flowless;
+                                                    requires org.fxmisc.undo;
+                                                    requires wellbehavedfx;
+                                                    exports org.fxmisc.richtext;
+                                                    exports org.fxmisc.richtext.event;
+                                                    exports org.fxmisc.richtext.model;
+                                                    exports org.fxmisc.richtext.util;
+                                                    exports org.fxmisc.richtext.multi;
+                                                }
+                                            </moduleInfoSource>
+                                        </module>
+                                    </modules>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-antrun-plugin</artifactId>
+                        <version>3.2.0</version>
+                        <executions>
+                            <execution>
+                                <id>assemble-module-path</id>
+                                <phase>package</phase>
+                                <goals><goal>run</goal></goals>
+                                <configuration>
+                                    <target>
+                                        <!-- The patched modules over the plain automatic jars. -->
+                                        <copy todir="${project.build.directory}/mods" overwrite="true">
+                                            <fileset dir="${project.build.directory}/modules"/>
+                                        </copy>
+                                        <copy todir="${project.build.directory}/mods"
+                                              file="${project.build.directory}/${project.build.finalName}.jar"/>
+                                        <!-- JavaFX ships a stub jar and a platform jar that declare the
+                                             same module; keep only the platform one. -->
+                                        <delete>
+                                            <fileset dir="${project.build.directory}/mods" includes="javafx-*-${javafx.version}.jar"/>
+                                        </delete>
+                                    </target>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.panteleyev</groupId>
+                        <artifactId>jpackage-maven-plugin</artifactId>
+                        <version>${jpackage.plugin.version}</version>
+                        <executions>
+                            <execution>
+                                <id>app-image</id>
+                                <phase>package</phase>
+                                <goals><goal>jpackage</goal></goals>
+                                <configuration>
+                                    <type>APP_IMAGE</type>
+                                    <name>Arana</name>
+                                    <appVersion>${jpackage.appVersion}</appVersion>
+                                    <vendor>Adrián Arturo De León Saldivar</vendor>
+                                    <icon>${jpackage.icon}</icon>
+                                    <destination>${project.build.directory}/dist</destination>
+                                    <module>app.arana/app.arana.Main</module>
+                                    <modulePaths>
+                                        <modulePath>${project.build.directory}/mods</modulePath>
+                                    </modulePaths>
+                                    <javaOptions>
+                                        <javaOption>--enable-native-access=javafx.graphics</javaOption>
+                                        <javaOption>-Dprism.order=${prism.pipeline}</javaOption>
+                                        <javaOption>--add-exports=javafx.graphics/com.sun.glass.ui=app.arana</javaOption>
+                                        <!-- The AOT cache scripts/aot-train.sh records into the image ($APPDIR is
+                                             the installed app directory, REL-10). Under the default AOTMode=auto
+                                             a missing or stale cache is a warning and a normal, slower start. -->
+                                        <javaOption>-XX:AOTCache=$APPDIR/arana.aot</javaOption>
+                                        <!-- A ceiling, not tuning: without it the JVM may take a quarter of RAM. -->
+                                        <javaOption>-Xmx768m</javaOption>
+                                        <javaOption>-XX:G1PeriodicGCInterval=30000</javaOption>
+                                    </javaOptions>
+                                    <jLinkOptions>
+                                        <jLinkOption>--strip-debug</jLinkOption>
+                                        <jLinkOption>--no-man-pages</jLinkOption>
+                                        <jLinkOption>--no-header-files</jLinkOption>
+                                        <jLinkOption>--compress=zip-6</jLinkOption>
+                                    </jLinkOptions>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <version>3.7.0</version>
+                        <executions>
+                            <!-- In POM order, all bound to `package` after jpackage. Through bash, not as
+                                 the executable: Windows cannot run a .sh directly. -->
+                            <execution>
+                                <id>add-notices</id>
+                                <phase>package</phase>
+                                <goals><goal>exec</goal></goals>
+                                <configuration>
+                                    <executable>bash</executable>
+                                    <arguments>
+                                        <argument>${project.basedir}/scripts/add-notices.sh</argument>
+                                        <argument>${project.build.directory}/dist/${jpackage.imageName}</argument>
+                                        <argument>${project.basedir}/LICENSE</argument>
+                                        <argument>${project.basedir}/NOTICE</argument>
+                                    </arguments>
+                                </configuration>
+                            </execution>
+                            <!-- JDK 25's ahead-of-time cache (REL-10): a training run of the packaged app
+                                 records the classes a start loads, so the next start skips most loading and
+                                 verifying. After the notices and before the macOS version fix and signing,
+                                 which seal the bundle with the cache inside. Needs a display (Linux: xvfb-run). -->
+                            <execution>
+                                <id>aot-train</id>
+                                <phase>package</phase>
+                                <goals><goal>exec</goal></goals>
+                                <configuration>
+                                    <executable>bash</executable>
+                                    <arguments>
+                                        <argument>${project.basedir}/scripts/aot-train.sh</argument>
+                                        <argument>${project.build.directory}/dist/${jpackage.imageName}</argument>
+                                        <argument>arana.aot</argument>
+                                    </arguments>
+                                </configuration>
+                            </execution>
+                            <!-- macOS: write the real version back into Info.plist (jpackage was given a
+                                 1.x stand-in for a 0.x version) and re-seal the bundle after add-notices. -->
+                            <execution>
+                                <id>fix-mac-bundle-version</id>
+                                <phase>package</phase>
+                                <goals><goal>exec</goal></goals>
+                                <configuration>
+                                    <executable>bash</executable>
+                                    <arguments>
+                                        <argument>${project.basedir}/scripts/fix-mac-bundle-version.sh</argument>
+                                        <argument>${project.build.directory}/dist/Arana.app</argument>
+                                        <argument>${jpackage.numericVersion}</argument>
+                                    </arguments>
+                                    <skip>${skip.mac.steps}</skip>
+                                </configuration>
+                            </execution>
+                            <!-- Developer ID signing after every change to the bundle and before the
+                                 installers wrap it. A no-op unless ARANA_MAC_SIGN_IDENTITY is set. -->
+                            <execution>
+                                <id>sign-mac-app</id>
+                                <phase>package</phase>
+                                <goals><goal>exec</goal></goals>
+                                <configuration>
+                                    <executable>bash</executable>
+                                    <arguments>
+                                        <argument>${project.basedir}/scripts/sign-mac-app.sh</argument>
+                                        <argument>${project.build.directory}/dist/Arana.app</argument>
+                                    </arguments>
+                                    <skip>${skip.mac.steps}</skip>
+                                </configuration>
+                            </execution>
+                            <execution>
+                                <id>build-installers</id>
+                                <phase>package</phase>
+                                <goals><goal>exec</goal></goals>
+                                <configuration>
+                                    <executable>bash</executable>
+                                    <arguments>
+                                        <argument>${project.basedir}/scripts/build-installers.sh</argument>
+                                        <argument>${project.build.directory}/dist/${jpackage.imageName}</argument>
+                                        <argument>${jpackage.appVersion}</argument>
+                                        <argument>${project.build.directory}/installers</argument>
+                                        <argument>${jpackage.icon}</argument>
+                                    </arguments>
+                                    <skip>${skip.installers}</skip>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>

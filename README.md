@@ -15,6 +15,15 @@ It is 100% compatible with [Editora](https://editora-project.dev): both apps use
 Editora is text-first and Arana is form-first. The files are shared, and anything the form doesn't
 show (comments, scripts, spacing) is written back exactly as it was.
 
+## Install
+
+Arana has no release yet. From the first one, each
+[release](https://github.com/adriandeleon/arana/releases) carries installers with their own Java runtime:
+a `.dmg` for Apple Silicon and Intel Macs, an `.msi` for Windows, and a `.deb`, `.rpm`, `.AppImage` and
+`.tar.gz` for Linux on x64 and arm64, with `checksums_sha256.txt`, OpenPGP signatures for the Linux files
+and build provenance (`gh attestation verify <file> --repo adriandeleon/arana`). On Windows, `arana-cli`
+beside `Arana.exe` runs the command line in the console. Until then, run it from source:
+
 ## Run it
 
 ```bash

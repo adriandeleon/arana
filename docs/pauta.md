@@ -2,9 +2,9 @@
 
 <!-- Generated from src/main/resources/com/arana/pauta.json by PautaConformanceTest (mvn test -Dpauta.write=true). Do not edit by hand. -->
 
-Arana works toward [Pauta 6.2.0](https://pauta-project.dev/6.2.0/), the adl desktop apps guidelines. Its conformance is **Partial**: Arana does not meet every MUST yet: 22 are pending.
+Arana works toward [Pauta 6.2.0](https://pauta-project.dev/6.2.0/), the adl desktop apps guidelines. Its conformance is **Partial**: Arana does not meet every MUST yet: 7 are pending.
 
-97 pending.
+69 pending.
 
 Every rule Arana does not meet yet is listed below, as the app's Pauta window lists it (Help → Pauta Conformance). The pending ones are tracked in their linked issue.
 
@@ -13,27 +13,12 @@ Every rule Arana does not meet yet is listed below, as the app's Pauta window li
 | Rule | Level | What is different | Link |
 |---|---|---|---|
 | [ABOUT-01](https://pauta-project.dev/6.2.0/templates/about/#about-01) | MUST | On macOS, About isn't in the application menu yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [CLI-07](https://pauta-project.dev/6.2.0/command-line/#cli-07) | MUST | A second launch hands its folder to the running Arana, but on macOS a file opened from Finder doesn't reach it yet: that comes with the macOS app bundle, which isn't built yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [CLI-11](https://pauta-project.dev/6.2.0/command-line/#cli-11) | MUST | On Windows there is no console launcher, so --help output may not appear in the terminal. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [DOCS-01](https://pauta-project.dev/6.2.0/documentation/#docs-01) | MUST | There is no user documentation yet; the app has no website. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [DOCS-02](https://pauta-project.dev/6.2.0/documentation/#docs-02) | MUST | There is no website to hold the user documentation yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [DOCS-05](https://pauta-project.dev/6.2.0/documentation/#docs-05) | MUST | There are no releases yet, so there are no release notes for users. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [PAUTA-13](https://pauta-project.dev/6.2.0/conformance/#pauta-13) | MUST | There is no website yet, so there is no conformance page in the user docs. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [PAUTA-15](https://pauta-project.dev/6.2.0/conformance/#pauta-15) | MUST | The read-me's conformance badge and line link a page in the repository, not one on the website. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [REL-01](https://pauta-project.dev/6.2.0/release/#rel-01) | MUST | There are no installers for Linux, macOS or Windows yet; the app is built from source. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [REL-03](https://pauta-project.dev/6.2.0/release/#rel-03) | MUST | There are no GitHub releases with attached downloads and checksums yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [REL-05](https://pauta-project.dev/6.2.0/release/#rel-05) | MUST | Versions aren't tied to release tags yet, since there is no release process. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [REL-11](https://pauta-project.dev/6.2.0/release/#rel-11) | MUST | There are no .dmg, .msi, .deb, .rpm, AppImage or .tar.gz downloads yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [REL-15](https://pauta-project.dev/6.2.0/release/#rel-15) | MUST | There is no signed, notarized macOS download yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [REL-16](https://pauta-project.dev/6.2.0/release/#rel-16) | MUST | Linux downloads aren't signed yet, so their origin can't be verified. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [REL-18](https://pauta-project.dev/6.2.0/release/#rel-18) | MUST | Downloads have no build provenance attestation yet, so you can't verify where they were built. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [REL-19](https://pauta-project.dev/6.2.0/release/#rel-19) | MUST | CI has separate Format and Build & Test checks, but they aren't yet required before a change can merge. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [REL-21](https://pauta-project.dev/6.2.0/release/#rel-21) | MUST | There is no release workflow yet; nothing builds a release from a version tag. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [REL-28](https://pauta-project.dev/6.2.0/release/#rel-28) | MUST | There is no release signing yet, so builds without signing keys aren't handled specially. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [REL-29](https://pauta-project.dev/6.2.0/release/#rel-29) | MUST | Packaged builds aren't launched on each OS before a release yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [REL-30](https://pauta-project.dev/6.2.0/release/#rel-30) | MUST | There is no release process yet that waits for the tests to pass. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [REPO-01](https://pauta-project.dev/6.2.0/repository/#repo-01) | MUST | The read-me has no logo, screenshot, install steps or website link yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [REPO-10](https://pauta-project.dev/6.2.0/repository/#repo-10) | MUST | The icon's source is branding/arana.svg, with its PNG, ICO and ICNS in packaging/icons, but there are no jpackage installers yet to use them. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [ABOUT-10](https://pauta-project.dev/6.2.0/templates/about/#about-10) | SHOULD | About says when a newer version is available and links its page, but doesn't highlight the line yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [ACC-02](https://pauta-project.dev/6.2.0/accessibility/#acc-02) | SHOULD | The request title you rename by double-click isn't exposed to screen readers as a control. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [ACC-06](https://pauta-project.dev/6.2.0/accessibility/#acc-06) | SHOULD | There are no commands yet to move focus to the next or previous area of the window. | [#1](https://github.com/adriandeleon/arana/issues/1) |
@@ -79,7 +64,6 @@ Every rule Arana does not meet yet is listed below, as the app's Pauta window li
 | [PERF-17](https://pauta-project.dev/6.2.0/performance/#perf-17) | SHOULD | Stylesheets aren't precompiled yet, so start-up spends time parsing them. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [PERF-19](https://pauta-project.dev/6.2.0/performance/#perf-19) | SHOULD | Start-up time isn't measured yet, so slowdowns can go unnoticed. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [PERF-20](https://pauta-project.dev/6.2.0/performance/#perf-20) | SHOULD | There is no way yet to sample what the interface is doing when the app stalls. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [PLAT-02](https://pauta-project.dev/6.2.0/platform/#plat-02) | SHOULD | There is no installer with a bundled Java runtime yet; the app is built from source. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [PWIN-07](https://pauta-project.dev/6.2.0/templates/pauta-window/#pwin-07) | SHOULD | The conformance docs link opens a page in the repository, not the versioned user docs. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [QOPEN-02](https://pauta-project.dev/6.2.0/templates/quick-open/#qopen-02) | SHOULD | Pickers like Go to Request show no title above the field naming what you're choosing. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [QOPEN-03](https://pauta-project.dev/6.2.0/templates/quick-open/#qopen-03) | SHOULD | A picker's list is re-read on every keystroke, so it can shift while you type. | [#1](https://github.com/adriandeleon/arana/issues/1) |
@@ -89,18 +73,6 @@ Every rule Arana does not meet yet is listed below, as the app's Pauta window li
 | [QUAL-05](https://pauta-project.dev/6.2.0/quality/#qual-05) | SHOULD | The rules for when a command is enabled live inside the window code and aren't tested yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [QUAL-11](https://pauta-project.dev/6.2.0/quality/#qual-11) | SHOULD | No test yet runs every command in a real window, so a broken command can ship unnoticed. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [QUAL-13](https://pauta-project.dev/6.2.0/quality/#qual-13) | SHOULD | No test yet checks that every setting survives a restart. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [QUAL-15](https://pauta-project.dev/6.2.0/quality/#qual-15) | SHOULD | There are no release signing steps yet, so nothing tests that they stay in place. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [REL-02](https://pauta-project.dev/6.2.0/release/#rel-02) | SHOULD | There are no release downloads yet, so none follow a standard naming. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [REL-04](https://pauta-project.dev/6.2.0/release/#rel-04) | SHOULD | There are no releases yet, so no version's changelog section has been published as its notes. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [REL-06](https://pauta-project.dev/6.2.0/release/#rel-06) | SHOULD | After a release, nothing yet moves the version on to the next development build. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [REL-07](https://pauta-project.dev/6.2.0/release/#rel-07) | SHOULD | Nothing checks that every download is present before a release is published. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [REL-08](https://pauta-project.dev/6.2.0/release/#rel-08) | SHOULD | There is no Linux desktop entry yet, so the app's windows aren't grouped under its launcher. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [REL-09](https://pauta-project.dev/6.2.0/release/#rel-09) | SHOULD | There is no Linux AppStream metadata yet, so software centers can't list the app. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [REL-10](https://pauta-project.dev/6.2.0/release/#rel-10) | SHOULD | There is no ahead-of-time start-up cache yet, so launches are slower than they could be. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [REL-12](https://pauta-project.dev/6.2.0/release/#rel-12) | SHOULD | The app can't be installed with Homebrew yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [REL-13](https://pauta-project.dev/6.2.0/release/#rel-13) | SHOULD | The app can't be installed with winget yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [REL-14](https://pauta-project.dev/6.2.0/release/#rel-14) | SHOULD | There is no Homebrew or winget publishing yet, so no token is set up for it. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [REL-17](https://pauta-project.dev/6.2.0/release/#rel-17) | SHOULD | There is no signed Windows installer yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [SET-08](https://pauta-project.dev/6.2.0/settings/#set-08) | SHOULD | Preferences and window/session state share one file, so they can't be reset separately. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [TABS-10](https://pauta-project.dev/6.2.0/tabs-and-panels/#tabs-10) | SHOULD | The window title names the folder and the app but not the open file, and doesn't mark unsaved changes. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [TABS-15](https://pauta-project.dev/6.2.0/tabs-and-panels/#tabs-15) | SHOULD | Whether the sidebar was open isn't remembered; it always reopens shown. | [#1](https://github.com/adriandeleon/arana/issues/1) |

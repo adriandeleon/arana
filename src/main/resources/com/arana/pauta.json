@@ -34,27 +34,11 @@
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
-      "rule": "PLAT-02",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/platform/#plat-02",
-      "kind": "pending",
-      "reason": "There is no installer with a bundled Java runtime yet; the app is built from source.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "REPO-01",
       "level": "MUST",
       "url": "https://pauta-project.dev/6.2.0/repository/#repo-01",
       "kind": "pending",
       "reason": "The read-me has no logo, screenshot, install steps or website link yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "REPO-10",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/repository/#repo-10",
-      "kind": "pending",
-      "reason": "The icon's source is branding/arana.svg, with its PNG, ICO and ICNS in packaging/icons, but there are no jpackage installers yet to use them.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
@@ -87,14 +71,6 @@
       "url": "https://pauta-project.dev/6.2.0/documentation/#docs-04",
       "kind": "pending",
       "reason": "There is no website whose docs are generated from the app yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "DOCS-05",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/documentation/#docs-05",
-      "kind": "pending",
-      "reason": "There are no releases yet, so there are no release notes for users.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
@@ -151,14 +127,6 @@
       "url": "https://pauta-project.dev/6.2.0/quality/#qual-13",
       "kind": "pending",
       "reason": "No test yet checks that every setting survives a restart.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "QUAL-15",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/quality/#qual-15",
-      "kind": "pending",
-      "reason": "There are no release signing steps yet, so nothing tests that they stay in place.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
@@ -426,27 +394,11 @@
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
-      "rule": "CLI-11",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/command-line/#cli-11",
-      "kind": "pending",
-      "reason": "On Windows there is no console launcher, so --help output may not appear in the terminal.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "CLI-06",
       "level": "SHOULD",
       "url": "https://pauta-project.dev/6.2.0/command-line/#cli-06",
       "kind": "pending",
       "reason": "Only one folder opens from the command line; extra files you name are ignored.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "CLI-07",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/command-line/#cli-07",
-      "kind": "pending",
-      "reason": "A second launch hands its folder to the running Arana, but on macOS a file opened from Finder doesn't reach it yet: that comes with the macOS app bundle, which isn't built yet.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
@@ -594,187 +546,11 @@
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
-      "rule": "REL-01",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/release/#rel-01",
-      "kind": "pending",
-      "reason": "There are no installers for Linux, macOS or Windows yet; the app is built from source.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "REL-02",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/release/#rel-02",
-      "kind": "pending",
-      "reason": "There are no release downloads yet, so none follow a standard naming.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "REL-03",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/release/#rel-03",
-      "kind": "pending",
-      "reason": "There are no GitHub releases with attached downloads and checksums yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "REL-04",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/release/#rel-04",
-      "kind": "pending",
-      "reason": "There are no releases yet, so no version's changelog section has been published as its notes.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "REL-05",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/release/#rel-05",
-      "kind": "pending",
-      "reason": "Versions aren't tied to release tags yet, since there is no release process.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "REL-06",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/release/#rel-06",
-      "kind": "pending",
-      "reason": "After a release, nothing yet moves the version on to the next development build.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "REL-07",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/release/#rel-07",
-      "kind": "pending",
-      "reason": "Nothing checks that every download is present before a release is published.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "REL-08",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/release/#rel-08",
-      "kind": "pending",
-      "reason": "There is no Linux desktop entry yet, so the app's windows aren't grouped under its launcher.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "REL-09",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/release/#rel-09",
-      "kind": "pending",
-      "reason": "There is no Linux AppStream metadata yet, so software centers can't list the app.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "REL-10",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/release/#rel-10",
-      "kind": "pending",
-      "reason": "There is no ahead-of-time start-up cache yet, so launches are slower than they could be.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "REL-11",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/release/#rel-11",
-      "kind": "pending",
-      "reason": "There are no .dmg, .msi, .deb, .rpm, AppImage or .tar.gz downloads yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "REL-12",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/release/#rel-12",
-      "kind": "pending",
-      "reason": "The app can't be installed with Homebrew yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "REL-13",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/release/#rel-13",
-      "kind": "pending",
-      "reason": "The app can't be installed with winget yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "REL-14",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/release/#rel-14",
-      "kind": "pending",
-      "reason": "There is no Homebrew or winget publishing yet, so no token is set up for it.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "REL-15",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/release/#rel-15",
-      "kind": "pending",
-      "reason": "There is no signed, notarized macOS download yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "REL-16",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/release/#rel-16",
-      "kind": "pending",
-      "reason": "Linux downloads aren't signed yet, so their origin can't be verified.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "REL-17",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/release/#rel-17",
-      "kind": "pending",
-      "reason": "There is no signed Windows installer yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "REL-18",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/release/#rel-18",
-      "kind": "pending",
-      "reason": "Downloads have no build provenance attestation yet, so you can't verify where they were built.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "REL-19",
       "level": "MUST",
       "url": "https://pauta-project.dev/6.2.0/release/#rel-19",
       "kind": "pending",
       "reason": "CI has separate Format and Build & Test checks, but they aren't yet required before a change can merge.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "REL-21",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/release/#rel-21",
-      "kind": "pending",
-      "reason": "There is no release workflow yet; nothing builds a release from a version tag.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "REL-30",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/release/#rel-30",
-      "kind": "pending",
-      "reason": "There is no release process yet that waits for the tests to pass.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "REL-28",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/release/#rel-28",
-      "kind": "pending",
-      "reason": "There is no release signing yet, so builds without signing keys aren't handled specially.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "REL-29",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/release/#rel-29",
-      "kind": "pending",
-      "reason": "Packaged builds aren't launched on each OS before a release yet.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     }
   ]

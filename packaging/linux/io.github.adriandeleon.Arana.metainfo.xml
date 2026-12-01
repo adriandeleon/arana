@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.adriandeleon.Arana</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+
+  <name>Arana</name>
+  <summary>A keyboard-first HTTP client for .http files</summary>
+  <developer id="io.github.adriandeleon">
+    <name>Adrián Arturo De León Saldivar</name>
+  </developer>
+
+  <description>
+    <p>
+      Arana edits and runs the requests in .http files, the plain-text format Editora and other
+      editors share. Every request opens as a form, and only the lines you change are rewritten, so
+      the files stay what you would write by hand.
+    </p>
+    <p>
+      Send a request, run every request in a file with its tests, switch environments, and keep a
+      history of responses. Everything is a command in the palette, with a key of its own.
+    </p>
+  </description>
+
+  <!-- The id jpackage installs the menu entry under: <package name>-<launcher name>. The AppImage
+       build rewrites it to the app id. -->
+  <launchable type="desktop-id">arana-Arana.desktop</launchable>
+  <!-- Ties this listing to the deb of that name; a downloaded package has no catalogue to do it. -->
+  <pkgname>arana</pkgname>
+  <icon type="stock">io.github.adriandeleon.Arana</icon>
+
+  <categories>
+    <category>Development</category>
+    <category>Network</category>
+  </categories>
+
+  <provides>
+    <binary>arana</binary>
+  </provides>
+
+  <url type="homepage">https://github.com/adriandeleon/arana</url>
+  <url type="bugtracker">https://github.com/adriandeleon/arana/issues</url>
+  <url type="vcs-browser">https://github.com/adriandeleon/arana</url>
+
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+  </supports>
+
+  <content_rating type="oars-1.1"/>
+
+  <!-- Add each release here by hand (newest first) when you cut it, or software centres list the
+       previous one as the latest. 0.1.0's date is set when it is tagged (docs/release.md). -->
+  <releases>
+    <release version="0.1.0" date="2026-12-01">
+      <description>
+        <p>First release.</p>
+      </description>
+      <url type="details">https://github.com/adriandeleon/arana/releases/tag/v0.1.0</url>
+    </release>
+  </releases>
+</component>

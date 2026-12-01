@@ -11,14 +11,17 @@ on:
   pull_request:
     branches: [master]
   workflow_dispatch: {}
+  # release.yml runs it on the tagged commit before it builds anything (REL-30).
+  workflow_call: {}
 
 # Nothing here writes to the repository. Actions are pinned to full commit SHAs, with the version in a trailing
 # comment (Dependabot rewrites both), and no checkout leaves the token behind in .git/config.
 permissions:
   contents: read
 
+# The ref keeps a tag's run (called from release.yml) apart from master's run of the same commit.
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.sha }}
+  group: ci-${{ github.ref }}-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
