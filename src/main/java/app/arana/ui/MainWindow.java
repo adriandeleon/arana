@@ -146,13 +146,16 @@ public final class MainWindow {
         SplitPane.setResizableWithParent(sidebar, false);
 
         var main = new BorderPane(outer);
-        main.setTop(topBar());
+        topArea = new javafx.scene.layout.VBox(topBar());
+        main.setTop(topArea);
         main.setBottom(statusBar());
         var root = new StackPane(main, palette);
         scene = new Scene(root, state.windowWidth, state.windowHeight);
         scene.getStylesheets().add(Objects.requireNonNull(MainWindow.class.getResource("/app/arana/arana.css")).toExternalForm());
 
         registerCommands();
+        // The menu bar, built from the registry once every command exists (MENU-01).
+        topArea.getChildren().addFirst(AppMenus.build(commands, java.util.Arrays.asList(RequestPane.CONTENT_TYPES)));
         if (themeButton != null) {
             Icons.name(themeButton, Icons.commandName(commands, "view.theme"));
         }
@@ -224,6 +227,12 @@ public final class MainWindow {
                 () -> palette.hide(),
                 () -> commands.run("settings.open"),
                 () -> shot(dir, "7-settings"),
+                () -> closeOtherWindows(),
+                () -> commands.run("help.about"),
+                () -> shot(dir, "7b-about"),
+                () -> closeOtherWindows(),
+                () -> commands.run("help.pauta"),
+                () -> shot(dir, "7c-pauta"),
                 () -> {
                     for (var w : javafx.stage.Window.getWindows().stream().toList()) {
                         if (w != stage && w instanceof Stage s) {
@@ -242,6 +251,14 @@ public final class MainWindow {
             timeline.getKeyFrames().add(new KeyFrame(Duration.millis(1500 + i * 1100L), e -> step.run()));
         }
         timeline.play();
+    }
+
+    private void closeOtherWindows() {
+        for (var w : List.copyOf(javafx.stage.Window.getWindows())) {
+            if (w != stage) {
+                w.hide();
+            }
+        }
     }
 
     /** Takes a screenshot on the FX thread and writes it as PNG off it. */
@@ -326,6 +343,13 @@ public final class MainWindow {
     }
 
     private @Nullable Button themeButton;
+    private javafx.scene.layout.VBox topArea;
+    private java.util.function.Consumer<String> openUrl = url -> {};
+
+    /** How links to the web are opened (the application's host services). */
+    public void setUrlOpener(java.util.function.Consumer<String> openUrl) {
+        this.openUrl = openUrl;
+    }
 
     private Node statusBar() {
         statusLeft.getStyleClass().addAll(Styles.TEXT_SMALL);
@@ -455,6 +479,20 @@ public final class MainWindow {
                 () -> currentDoc() != null);
         c.add("settings.open", "General", "Settings", "Shortcut+COMMA", this::openSettings);
         c.add("help.shortcuts", "Help", "Keyboard shortcuts", "F1", () -> palette.show(CommandPalette.Mode.COMMANDS));
+        // About and the Pauta window (ABOUT-01, PWIN-01), and the pages their links open: each a command, so the
+        // palette reaches them (KBD-01, PWIN-04).
+        c.add("help.about", "Help", "About Arana", null, () -> new AboutDialog(commands, environment(), stage).show());
+        c.add("help.pauta", "Help", "Pauta conformance", null, () -> new PautaWindow(commands, openUrl, stage).show());
+        c.add("help.pautaRules", "Help", "Pauta " + app.arana.AppInfo.PAUTA_EDITION + " rules", null,
+                () -> openUrl.accept(app.arana.AppInfo.pautaUrl()));
+        c.add("help.pautaDocs", "Help", "Pauta conformance in the docs", null,
+                () -> openUrl.accept(app.arana.AppInfo.PAUTA_DOCS));
+        c.add("help.copyDetails", "Help", "Copy environment details", null, () -> copyText(environment(), "Copied the environment details"));
+        c.add("help.copyPauta", "Help", "Copy Pauta conformance as text", null, () -> copyText(
+                PautaWindow.markdown(app.arana.PautaConformance.exceptions()), "Copied the Pauta conformance"));
+        c.add("help.license", "Help", "License", null, () -> openUrl.accept(app.arana.AppInfo.LICENSE));
+        c.add("help.homepage", "Help", "Homepage", null, () -> openUrl.accept(app.arana.AppInfo.HOMEPAGE));
+        c.add("help.releases", "Help", "Source code and releases", null, () -> openUrl.accept(app.arana.AppInfo.RELEASES));
         // The Body tab's buttons and rows, the rows of the header and param tables, and the Settings buttons:
         // each is a command, so the keys and the palette reach what the mouse does (KBD-01).
         c.add("request.formatJson", "Request", "Format JSON body", "Shortcut+Shift+F", requestPane::formatJson,
@@ -1467,6 +1505,17 @@ public final class MainWindow {
     }
 
     // ------------------------------------------------------------------------------------- commands' work
+
+    private String environment() {
+        return app.arana.AppInfo.environment(AppState.configDir().toString());
+    }
+
+    private void copyText(String text, String done) {
+        var content = new ClipboardContent();
+        content.putString(text);
+        Clipboard.getSystemClipboard().setContent(content);
+        status(done);
+    }
 
     private void undo() {
         HttpDocument doc = currentDoc();

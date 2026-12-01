@@ -23,6 +23,11 @@
         <!-- Editora's fork of RichTextFX and Flowless (github.com/adriandeleon/RichTextFX), same versions. -->
         <richtextfx.version>0.11.7-inlay.4</richtextfx.version>
         <flowless.version>0.7.4-editora.1</flowless.version>
+        <!-- The Pauta edition Arana works toward (pauta-project.dev; ABOUT-08): its one source. Filtered into
+             build-info.properties for About, the Pauta window and the environment block. -->
+        <pauta.version>6.2.0</pauta.version>
+        <maven.build.timestamp.format>yyyy-MM-dd HH:mm:ss 'UTC'</maven.build.timestamp.format>
+        <build.timestamp>${maven.build.timestamp}</build.timestamp>
         <main.module>app.arana</main.module>
         <main.class>app.arana.Main</main.class>
     </properties>
@@ -137,6 +142,34 @@
             </resource>
         </resources>
         <plugins>
+            <!-- The commit the build was made from, for About's environment block (ABOUT-05), as the app
+                 template stamps it: `git rev-parse`, or "unknown" outside a checkout. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-antrun-plugin</artifactId>
+                <version>3.2.0</version>
+                <executions>
+                    <execution>
+                        <id>build-commit</id>
+                        <phase>initialize</phase>
+                        <goals><goal>run</goal></goals>
+                        <configuration>
+                            <exportAntProperties>true</exportAntProperties>
+                            <target>
+                                <exec executable="git" outputproperty="git.commit" failifexecutionfails="false"
+                                      resultproperty="git.result" errorproperty="git.error">
+                                    <arg value="rev-parse"/>
+                                    <arg value="--short=9"/>
+                                    <arg value="HEAD"/>
+                                </exec>
+                                <condition property="build.commit" value="${git.commit}" else="unknown">
+                                    <equals arg1="${git.result}" arg2="0"/>
+                                </condition>
+                            </target>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>

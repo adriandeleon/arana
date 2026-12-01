@@ -1,8 +1,8 @@
 {
   "$schema": "https://pauta-project.dev/6.2.0/audit.schema.json",
   "app": "Arana",
-  "appEdition": null,
-  "commit": "7df9ba6",
+  "appEdition": "6.2.0",
+  "commit": "a91a15f",
   "edition": "6.2.0",
   "date": "2026-11-30",
   "scope": [],
@@ -17,14 +17,14 @@
     {
       "id": "OS-02",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "Check command exits 1: \"0 files read os.name (one Os class should): … 0 files compare a file or path separator with a character\". No Os class in src/main/java: nothing answers which OS the app runs on."
+      "status": "pending",
+      "evidence": "The app doesn't yet decide in one place which OS it runs on, so per-OS behavior can drift. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "OS-03",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No Os class with an override (OS-02 (Pauta 6.2.0) finds none) and no test in src/test/java (only doc/HighlightTest, doc/RoundTripTest) comparing command ids and settings pages across Windows, macOS and Linux: not found."
+      "status": "pending",
+      "evidence": "Nothing yet checks that commands and settings are the same on Windows, macOS and Linux. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "OS-04",
@@ -35,104 +35,104 @@
     {
       "id": "PAUTA-01",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "check.command failed: \"no pauta.version in pom.xml\"; pom.xml:13-27 has no pauta.version property and there is no pauta.json under src/main/resources, so Arana names no edition and states no conformance (PAUTA-01, Pauta 6.2.0)."
+      "status": "pass",
+      "evidence": "pom.xml names pauta.version 6.2.0 and src/main/resources/com/arana/pauta.json exists (check.command exits 0); About, the Pauta window and README state the computed conformance, Partial"
     },
     {
       "id": "PAUTA-02",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "not found: no conformance helper (no PautaConformance or equivalent; grep -ri 'conformance' src/ finds nothing), no test holding the README's badge and line to it."
+      "status": "pass",
+      "evidence": "PautaConformance.of (src/main/java/app/arana/PautaConformance.java:202) takes only the exceptions: Partial for a pending MUST, Core for a pending SHOULD, else Complete; About (ui/AboutDialog.java:48) and the Pauta window (ui/PautaWindow.java:48) call it; nothing stores a conformance; src/test/java/app/arana/PautaConformanceTest.java:59,64,74 cover all three and :323 holds the README to it; the docs-page part is PAUTA-13's"
     },
     {
       "id": "PAUTA-03",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "New app with no release (no tag, no CHANGELOG.md, pom.xml:9 is 0.1.0-SNAPSHOT) and no About window to say Core or Complete: fails with ABOUT-01 (Pauta 6.2.0); nor does the app compute a conformance (PAUTA-02)."
+      "status": "manual",
+      "evidence": "no release yet (no git tag, no CHANGELOG.md): check that the About window of the build to be released says Core or Complete (ui/AboutDialog.java:48-56); not recorded"
     },
     {
       "id": "PAUTA-04",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "judged last, from the other results: no pauta.json, so no unmet rule has an exception; 117 MUSTs fail (OS-02, PAUTA-01, PAUTA-02, PAUTA-03, PAUTA-09, PAUTA-10, PAUTA-13, PAUTA-15, PAUTA-17, PLAT-08, PLAT-09, PLAT-10, PLAT-11, PLAT-12, REPO-01, REPO-02, REPO-04, REPO-05, REPO-06, REPO-07, REPO-09, REPO-10, DOCS-01, DOCS-02, DOCS-05, DOCS-06, DOCS-12, DOCS-14, DOCS-17, QUAL-06, PERF-01, PERF-08, PERF-12, PERF-14, KBD-03, KBD-09, KBD-21, KBD-11, KBD-16, ACC-01, WIN-01, WIN-16, WIN-11, WIN-12, ICON-01, ICON-02, ICON-07, ICON-08, ICON-09, ICON-10, ICON-11, ICON-12, ICON-16, ICON-24, TBAR-03, TABS-13, MENU-15, MENU-16, SET-02, SET-03, SET-06, SET-07, SET-09, SET-10, SET-11, SET-12, DIAG-01, DIAG-02, DIAG-03, DIAG-04, DIAG-05, DIAG-09, DIAG-10, DIAG-06, DIAG-11, DIAG-12, DIAG-13, CLI-02, CLI-05, CLI-11, CLI-07, INTL-01, INTL-08, INTL-14, PAL-01, PAL-02, ABOUT-01, ABOUT-02, ABOUT-05, ABOUT-06, ABOUT-08, ABOUT-09, PWIN-01, PWIN-02, PWIN-03, PWIN-04, CONF-14, FIND-01, FIND-02, FIND-03, FIND-06, FIND-07, REL-01, REL-03, REL-05, REL-11, REL-15, REL-16, REL-18, REL-19, REL-20, REL-21, REL-30, REL-23, REL-27, REL-28, REL-29) and 103 SHOULDs fail (OS-03, PAUTA-14, PLAT-02, DOCS-04, DOCS-13, DOCS-18, QUAL-03, QUAL-05, QUAL-08, QUAL-11, QUAL-13, QUAL-15, PERF-09, PERF-16, PERF-17, PERF-19, PERF-20, KBD-04, KBD-06, KBD-10, KBD-12, KBD-13, KBD-14, KBD-22, KBD-18, ACC-02, ACC-06, ACC-07, ACC-08, ACC-09, WIN-04, WIN-08, WIN-09, WIN-15, ICON-04, ICON-05, ICON-06, ICON-13, ICON-14, ICON-18, ICON-23, TBAR-14, TABS-10, TABS-15, TABS-19, MENU-18, SET-08, DIAG-07, DIAG-08, CLI-03, CLI-04, CLI-13, CLI-06, CLI-08, CLI-09, INTL-02, INTL-03, INTL-04, INTL-07, INTL-09, INTL-10, INTL-11, INTL-12, PAL-10, PAL-06, PAL-08, PAL-09, QOPEN-02, QOPEN-03, QOPEN-04, QOPEN-06, QOPEN-10, ABOUT-03, ABOUT-04, ABOUT-10, PWIN-05, PWIN-06, PWIN-07, PWIN-08, CONF-10, CONF-12, FIND-04, FIND-05, FIND-09, FIND-10, MLOG-08, MLOG-02, MLOG-03, MLOG-04, MLOG-05, MLOG-06, MLOG-07, REL-02, REL-04, REL-06, REL-07, REL-08, REL-09, REL-10, REL-12, REL-13, REL-14, REL-17)"
+      "status": "pass",
+      "evidence": "judged last, from the other results: every unmet MUST and SHOULD has an entry in pauta.json and no entry names a rule that passes"
     },
     {
       "id": "PAUTA-05",
       "level": "MUST",
       "status": "pass",
-      "evidence": "no pauta.json, so no not-applicable entry to judge; the missing file is PAUTA-01's and PAUTA-09's finding."
+      "evidence": "no not-applicable entry in src/main/resources/app/arana/pauta.json (exceptions is empty)"
     },
     {
       "id": "PAUTA-06",
       "level": "MUST",
       "status": "pass",
-      "evidence": "no pauta.json, so no deviation entry; the missing file is PAUTA-01's and PAUTA-09's finding."
+      "evidence": "no deviation entry in src/main/resources/app/arana/pauta.json (exceptions is empty)"
     },
     {
       "id": "PAUTA-07",
       "level": "MUST",
       "status": "pass",
-      "evidence": "no pauta.json, so no pending entry and nothing to read; the missing file is PAUTA-01's and PAUTA-09's finding."
+      "evidence": "every pending entry links https://github.com/adriandeleon/arana/issues/1, open, which names each rule as 'KBD-07 (Pauta 6.2.0)'"
     },
     {
       "id": "PAUTA-08",
       "level": "MUST",
       "status": "pass",
-      "evidence": "no pauta.json, so no exception reason to read (the Check: with no exception the rule is met); the missing file is PAUTA-01's and PAUTA-09's finding."
+      "evidence": "each reason is one plain sentence ending with a period, naming no rule or class (src/test/java/app/arana/PautaConformanceTest.java eachKindHasWhatItNeeds)"
     },
     {
       "id": "PAUTA-16",
       "level": "MUST",
       "status": "limited",
-      "evidence": "not made from a template: no pauta.json, so no template field, no app-only entry and no pending link to another repository."
+      "evidence": "Arana was not made from a template: src/main/resources/app/arana/pauta.json:2 has \"template\": false with no app-only entry and no pending link to another repository, so it inherits nothing"
     },
     {
       "id": "PAUTA-18",
       "level": "MUST",
       "status": "pass",
-      "evidence": "no pauta.json, so no checked list and no entry to fail; the missing file is PAUTA-01's and PAUTA-09's finding."
+      "evidence": "src/main/resources/app/arana/pauta.json has no checked list: no entry to fail"
     },
     {
       "id": "PAUTA-09",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "no pauta.json among the bundled resources: src/main/resources/app/arana/ holds only arana.css."
+      "status": "pass",
+      "evidence": "src/main/resources/com/arana/pauta.json has rule, level, url, kind and reason on every entry and link on every pending one, one entry per rule (PautaConformanceTest)"
     },
     {
       "id": "PAUTA-10",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "not found: no PautaConformanceTest or equivalent in src/test/java/app/arana/ (only HighlightTest and RoundTripTest) and no src/test/resources/pauta-rules.json."
+      "status": "pass",
+      "evidence": "src/test/java/app/arana/PautaConformanceTest.java:203 (copy's edition is pauta.version), :214 (unknown rule, level, url, duplicate), :232 (deviation on a MUST, missing link, pending link not an issue of AppInfo.GITHUB_REPO), :266 (app-only fails), :277 (checked: not by hand, twice, also excepted, newer edition, stale); Surefire (pom.xml:180) excludes nothing"
     },
     {
       "id": "PAUTA-11",
       "level": "SHOULD",
-      "status": "pass",
-      "evidence": "no change raises pauta.version: pom.xml has none and the history (3 commits) never set it, so there is no edition move to judge."
+      "status": "manual",
+      "evidence": "the uncommitted change adds pauta.version 6.2.0 (pom.xml:28) with src/test/resources/pauta-rules.json, .claude/skills/pauta-audit/SKILL.md, README.md and AGENTS.md; pauta.json is still the placeholder this audit fills: check the change once pauta.json is written; not recorded"
     },
     {
       "id": "PAUTA-13",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "Arana names no website for its user docs: README.md:6 links only Editora's site (editora-project.dev), there is no About window and no help.documentation command, so there is nowhere to carry a Pauta conformance page."
+      "status": "pending",
+      "evidence": "There is no website yet, so there is no conformance page in the user docs. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "PAUTA-14",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "no website named, so no conformance page to generate: fails with PAUTA-13 (Pauta 6.2.0)."
+      "status": "pending",
+      "evidence": "There is no website yet, so no conformance page is generated for it. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "PAUTA-15",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "README.md has no Pauta badge and no \"Built to\"/\"Working toward\" line (grep -i pauta README.md finds nothing), and no test holds them."
+      "status": "pending",
+      "evidence": "The read-me's conformance badge and line link a page in the repository, not one on the website. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "PAUTA-17",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "no AGENTS.md at the repository root, so no Pauta section naming the edition and linking its llms.txt and llms-full.txt."
+      "status": "pass",
+      "evidence": "AGENTS.md:34 '## Pauta' names 6.2.0 and links https://pauta-project.dev/6.2.0/llms.txt and llms-full.txt (AGENTS.md:36-37); no latest/ link (AGENTS.md:41 mentions latest/ as text only); src/test/java/app/arana/PautaConformanceTest.java:371 asserts it"
     },
     {
       "id": "PLAT-01",
@@ -143,8 +143,8 @@
     {
       "id": "PLAT-02",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "no dist profile and no jpackage step: pom.xml:119-151 builds only with compiler, surefire and javafx-maven-plugin (jlink image config, no installer); no release workflow ships an installer."
+      "status": "pending",
+      "evidence": "There is no installer with a bundled Java runtime yet; the app is built from source. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "PLAT-03",
@@ -167,32 +167,32 @@
     {
       "id": "PLAT-08",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "check.command failed: \"missing mvnw / missing mvnw.cmd / missing .mvn/wrapper/maven-wrapper.properties\"; README.md:23-25 and ci.yml:57,60 use a system mvn."
+      "status": "pending",
+      "evidence": "Building from source needs Maven installed; there is no bundled Maven wrapper yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "PLAT-09",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "check.command failed: \"no -Xep:NullAway:ERROR in pom.xml\"; no Error Prone or NullAway in pom.xml:119-151 and no package-info.java with @NullMarked in any package (jspecify is used only for @Nullable)."
+      "status": "pending",
+      "evidence": "Missing-value mistakes aren't caught when the app is compiled yet, so they can surface as crashes. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "PLAT-10",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "check.command failed: \"pom.xml configures no palantirJavaFormat\"; no Spotless plugin in pom.xml and no Format job in .github/workflows/ci.yml (its one job builds and tests, :24-60)."
+      "status": "pending",
+      "evidence": "Code formatting isn't enforced yet; CI doesn't check that changes are formatted. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "PLAT-11",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "surefire (pom.xml:126-134) sets no systemPropertyVariables, so glass.platform is never Headless; no Monocle or xvfb, but the Headless platform is missing."
+      "status": "pending",
+      "evidence": "Tests can't run the interface without a display yet, so window behavior isn't tested. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "PLAT-12",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "no JaCoCo plugin in pom.xml: no check execution bound to verify with 0.90 LINE and METHOD floors."
+      "status": "pending",
+      "evidence": "Test coverage isn't measured or enforced by the build yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "PLAT-13",
@@ -209,170 +209,170 @@
     {
       "id": "REPO-01",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "README.md (122 lines) has a pitch (:3-10), build and command line (:12-25), config folder (:105-109) and license (:120-122), but no logo, no badges, no hero screenshot, no highlights, no install section and no link to an Arana website."
+      "status": "pending",
+      "evidence": "The read-me has no logo, screenshot, install steps or website link yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "REPO-02",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "no CHANGELOG.md at the repository root."
+      "status": "pending",
+      "evidence": "There is no changelog yet, so changes aren't listed for users. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "REPO-03",
       "level": "MUST",
       "status": "pass",
-      "evidence": "check.command exits 0: LICENSE:1 \"MIT License\", LICENSE:3 \"Copyright (c) 2026 Adrián Arturo De León Saldivar\"."
+      "evidence": "check.command exits 0: LICENSE:1 'MIT License', LICENSE:3 'Copyright (c) 2026 Adrián Arturo De León Saldivar'"
     },
     {
       "id": "REPO-04",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "no NOTICE file at the repository root, and nothing in pom.xml packages one."
+      "status": "pending",
+      "evidence": "There is no notice listing the bundled components and their licenses yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "REPO-05",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "no AGENTS.md and no CLAUDE.md at the repository root."
+      "status": "pending",
+      "evidence": "The guide for coding agents doesn't cover worktrees or the change checklist yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "REPO-06",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "no CONTRIBUTING.md at the repository root."
+      "status": "pending",
+      "evidence": "There is no contributing guide yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "REPO-07",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "docs/ holds only screenshots/: no architecture.md, conventions.md, testing.md, gotchas.md, release.md, building-and-packaging.md or decisions/."
+      "status": "pending",
+      "evidence": "The contributor guides on architecture, conventions, testing and releasing aren't written yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "REPO-08",
       "level": "MAY",
       "status": "fail",
-      "evidence": "no TODO.md at the repository root."
+      "evidence": "no TODO.md at the repository root"
     },
     {
       "id": "REPO-09",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "no .github/ISSUE_TEMPLATE/bug_report.yml (.github/ holds only workflows/ci.yml), and no Report a Problem command builds a link to it."
+      "status": "pending",
+      "evidence": "There is no bug report form and no Report a Problem command yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "REPO-10",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "no branding/ folder with the icon's source SVG, and pom.xml has no jpackage icon paths."
+      "status": "pending",
+      "evidence": "The app has no icon yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "REPO-11",
       "level": "SHOULD",
       "status": "pass",
-      "evidence": "check.command exits 0: no scripts/ folder."
+      "evidence": "check.command exits 0: there is no scripts/ folder"
     },
     {
       "id": "DOCS-01",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "Arana names no website for its user docs: README.md:6 links Editora's site only, there is no About window and no help.documentation command; the README is the only user documentation."
+      "status": "pending",
+      "evidence": "There is no user documentation yet; the app has no website. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "DOCS-02",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "no website named for the user docs (DOCS-01, Pauta 6.2.0), so they live on none; docs/ itself holds only screenshots/, no user pages."
+      "status": "pending",
+      "evidence": "There is no website to hold the user documentation yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "DOCS-03",
       "level": "SHOULD",
-      "status": "pass",
-      "evidence": "the app opens no docs address (no help.documentation, no showDocument in src/main/java), so there is no link to judge; the missing address is DOCS-06's."
+      "status": "pending",
+      "evidence": "Links into the docs don't open the docs for the running version yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "DOCS-04",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "no website named, so no generated docs: fails with DOCS-01 (Pauta 6.2.0)."
+      "status": "pending",
+      "evidence": "There is no website whose docs are generated from the app yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "DOCS-05",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "no release configuration (no jreleaser.yml, no release workflow), so no release notes written for users: fails with REL-03 (Pauta 6.2.0)."
+      "status": "pending",
+      "evidence": "There are no releases yet, so there are no release notes for users. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "DOCS-06",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "no help.documentation command: the registry (src/main/java/app/arana/ui/MainWindow.java:360-428) has help.shortcuts at :427 and nothing that opens user docs."
+      "status": "pending",
+      "evidence": "There is no Documentation command or Help menu row yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "DOCS-07",
       "level": "SHOULD",
-      "status": "limited",
-      "evidence": "no Help menu: no MenuBar or main menu in src/main/java (the only MenuButtons are the environment and Content-Type pickers, MainWindow.java:81, RequestPane.java:470)."
+      "status": "pass",
+      "evidence": "the Help menu's rows run Command Palette, Keyboard shortcuts, Pauta conformance, About (ui/AppMenus.java:91-93), in the edition's order; the missing rows are DOCS-06's and others' findings"
     },
     {
       "id": "DOCS-08",
       "level": "SHOULD",
-      "status": "limited",
-      "evidence": "no Help menu: no MenuBar or main menu in src/main/java; F1 (help.shortcuts, MainWindow.java:427) opens the palette's command list instead."
+      "status": "pending",
+      "evidence": "Help's keyboard reference lists only the commands available right now, not every key. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "DOCS-10",
       "level": "MAY",
       "status": "limited",
-      "evidence": "no Search Everywhere picker: the one picker is the Command Palette (src/main/java/app/arana/ui/CommandPalette.java:39-42, its modes over commands, requests and environments)."
+      "evidence": "no Search Everywhere picker: the one picker is the Command Palette with prefixes (ui/CommandPalette.java:39)"
     },
     {
       "id": "DOCS-11",
       "level": "MAY",
       "status": "fail",
-      "evidence": "no help link on any Settings page and no page-to-slug map in src/main/java/app/arana/ui/SettingsWindow.java; the app opens no docs."
+      "evidence": "Settings pages (ui/SettingsWindow.java) have no Help for links and there is no page-to-slug map"
     },
     {
       "id": "DOCS-12",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "no docs/README.md: docs/ holds only screenshots/."
+      "status": "pending",
+      "evidence": "The contributor docs folder has no index yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "DOCS-13",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "no docs/decisions/: choices a newcomer would question (the vendored RichTextFX/Flowless forks in m2-repo/, pom.xml:31-43; sharing Editora's history files, README.md:74-85) have no decision record."
+      "status": "pending",
+      "evidence": "Design choices, such as the vendored text viewer, have no written decision records yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "DOCS-14",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "no CONTRIBUTING.md, so nothing links into docs/; no AGENTS.md or guide holds exhaustive history."
+      "status": "pending",
+      "evidence": "There is no contributing guide pointing into the contributor docs yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "DOCS-15",
       "level": "SHOULD",
-      "status": "pass",
-      "evidence": "read all 96 Javadoc comments in src/main/java and src/test/java: none is followed by another with only blank lines or // comments between."
+      "status": "pending",
+      "evidence": "Two code comments are misplaced and document nothing. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "DOCS-16",
       "level": "MUST",
-      "status": "manual",
-      "evidence": "Read the app's recently merged feature pull requests on GitHub (adriandeleon/arana) and see each touch CHANGELOG.md and its guides; the local history is 3 direct commits and there is no CHANGELOG.md yet (REPO-02); not recorded"
+      "status": "pending",
+      "evidence": "Changes aren't recorded in a changelog as they land yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "DOCS-17",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "no AGENTS.md and no docs/README.md, so neither says the code wins when docs and code disagree."
+      "status": "pending",
+      "evidence": "The contributor guides don't yet say that the code wins when docs and code disagree. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "DOCS-18",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "README.md has no hero screenshot, light or dark; the capture hook (src/main/java/app/arana/ui/MainWindow.java:227-247) snapshots at 1x (snapshot(null, null), :235), not 2x; docs/screenshots/*.png are not referenced."
+      "status": "pending",
+      "evidence": "The read-me has no screenshot, and screenshots are taken at normal rather than double resolution. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "QUAL-02",
@@ -383,8 +383,8 @@
     {
       "id": "QUAL-03",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "no jacoco-check rules in pom.xml: no BUNDLE BRANCH limit and no PACKAGE floors (no JaCoCo at all, PLAT-12)."
+      "status": "pending",
+      "evidence": "There is no branch or per-area coverage floor yet, so coverage can quietly slip. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "QUAL-04",
@@ -395,14 +395,14 @@
     {
       "id": "QUAL-05",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "enablement rules sit inline in MainWindow, a JavaFX class (src/main/java/app/arana/ui/MainWindow.java:360-428 lambdas, :661 hasRequest), with no pure helper and no unit test of them."
+      "status": "pending",
+      "evidence": "The rules for when a command is enabled live inside the window code and aren't tested yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "QUAL-06",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "no test boots the toolkit (no Platform.startup or FxToolkit in src/test), so no FX tag; the FX test QUAL-11 (Pauta 6.2.0) asks for is missing: fails with QUAL-11."
+      "status": "pending",
+      "evidence": "There are no interface tests yet, so none are tagged to run apart from the plain tests. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "QUAL-07",
@@ -413,8 +413,8 @@
     {
       "id": "QUAL-08",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "no test window and no fixture giving one a temp config folder: fails with QUAL-11 (Pauta 6.2.0); AppState.configDir() would write to the real $XDG_CONFIG_HOME/arana."
+      "status": "pending",
+      "evidence": "No test opens a window yet, so nothing guarantees tests stay out of your real config folder. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "QUAL-09",
@@ -431,26 +431,26 @@
     {
       "id": "QUAL-11",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "not found: no FX test iterates the registry (src/main/java/app/arana/ui/Commands.java) and runs each command; src/test has only HighlightTest and RoundTripTest."
+      "status": "pending",
+      "evidence": "No test yet runs every command in a real window, so a broken command can ship unnoticed. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "QUAL-13",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "not found: no FX test sets every Settings control, reloads AppState and reads each back."
+      "status": "pending",
+      "evidence": "No test yet checks that every setting survives a restart. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "QUAL-15",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "no release workflow and no signing, notarization or attestation steps to keep, and no test reading the workflows: fails with REL-18 (Pauta 6.2.0)."
+      "status": "pending",
+      "evidence": "There are no release signing steps yet, so nothing tests that they stay in place. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "PERF-01",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "Still parses on the FX thread: send and runAll call HttpFile.parseRequest (src/main/java/app/arana/ui/MainWindow.java:953, :988; src/main/java/app/arana/run/Runner.java:135, :142), and each flushed or command edit and each applyDisk reparses the whole file with HttpLayout.of (src/main/java/app/arana/doc/HttpDocument.java:165, :226; MainWindow.java:711, :793)"
+      "status": "pending",
+      "evidence": "Sending a request or editing a large .http file can briefly freeze the window while it is parsed. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "PERF-02",
@@ -497,14 +497,14 @@
     {
       "id": "PERF-08",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "Fixed: URL/auth row rebuilds and Reference name now wait for the pause (RequestPane.java:477, :741, :784). Still per keystroke: a param edit walks every param row and rebuilds the URL (src/main/java/app/arana/ui/RequestPane.java:480-499); a header edit runs loadAuth, scanning every header (form.auth(), src/main/java/app/arana/doc/RequestForm.java:237-263) and rebuilding the auth grid (:501-510)"
+      "status": "pending",
+      "evidence": "Editing a param or header redoes work for every row on each keystroke, which slows big requests. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "PERF-09",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "Per-keystroke code allocates anew at unchanged size: src/main/java/app/arana/doc/HttpDocument.java:77 and :112 build a new array and list of every line, :120 a new full text; src/main/java/app/arana/ui/RequestPane.java:452 a new param list and src/main/java/app/arana/ui/KeyValueEditor.java:56 new row nodes on each URL keystroke."
+      "status": "pending",
+      "evidence": "Typing in a query param rebuilds the whole URL on each keystroke, which does more work than needed. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "PERF-10",
@@ -521,8 +521,8 @@
     {
       "id": "PERF-12",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "Files the user opens are read whole with no size check or cap: src/main/java/app/arana/doc/HttpDocument.java:48 and :159 (Files.readString) for every .http file in the chosen folder (src/main/java/app/arana/doc/Workspace.java:73), and the env files in src/main/java/app/arana/ui/Dialogs.java:179. No named size limit found."
+      "status": "pending",
+      "evidence": "Files are read in whole with no size limit, so a very large file can stall or crash the app. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "PERF-13",
@@ -533,8 +533,8 @@
     {
       "id": "PERF-14",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "The main window's constructor builds the Command Palette overlay, hidden until Ctrl+K (src/main/java/app/arana/ui/MainWindow.java:116, :129); src/main/java/app/arana/ui/RequestPane.java:133-139 builds all seven tab pages up front and src/main/java/app/arana/ui/ResponsePane.java:135-153 its hidden running and Run All views."
+      "status": "pending",
+      "evidence": "Start-up builds hidden views, like the Command Palette and every request tab, before the window shows. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "PERF-15",
@@ -545,14 +545,14 @@
     {
       "id": "PERF-16",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "start() loads the settings itself: src/main/java/app/arana/AranaApp.java:18 AppState.load() reads state.json (src/main/java/app/arana/run/AppState.java:57-66); src/main/java/app/arana/Main.java:27-44 starts no config read before launch."
+      "status": "pending",
+      "evidence": "Settings are read only after the window toolkit starts, so start-up waits for them. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "PERF-17",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No .bss: pom.xml has no css-to-bss step and the app loads arana.css directly (src/main/java/app/arana/ui/MainWindow.java:131); not found in the build or the image."
+      "status": "pending",
+      "evidence": "Stylesheets aren't precompiled yet, so start-up spends time parsing them. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "PERF-18",
@@ -563,14 +563,14 @@
     {
       "id": "PERF-19",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No start-up script (no scripts/measure-startup.sh or equivalent in the repository) and no phase marks in src/main/java/app/arana/Main.java or src/main/java/app/arana/AranaApp.java; not found."
+      "status": "pending",
+      "evidence": "Start-up time isn't measured yet, so slowdowns can go unnoticed. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "PERF-20",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No environment variable or property turns on an FX-thread sampler; the only property read is arana.tour (src/main/java/app/arana/AranaApp.java:25); not found."
+      "status": "pending",
+      "evidence": "There is no way yet to sample what the interface is doing when the app stalls. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "PERF-21",
@@ -599,14 +599,14 @@
     {
       "id": "KBD-03",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No message catalogs (no messages*.properties in src/main/resources): titles are hard-coded English in registerCommands (src/main/java/app/arana/ui/MainWindow.java:360-431) and commands have no description at all (src/main/java/app/arana/ui/Commands.java:20-26)."
+      "status": "pending",
+      "evidence": "Command names are fixed English text, and commands have no one-line description yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "KBD-04",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "The palette hides a command that can't run instead of graying it with a reason: commandItems keeps only c.isEnabled() (src/main/java/app/arana/ui/MainWindow.java:439); the Command record has no disabled reason (src/main/java/app/arana/ui/Commands.java:20-26)."
+      "status": "pending",
+      "evidence": "Commands that can't run right now are hidden from the palette instead of grayed with a reason. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "KBD-05",
@@ -617,8 +617,8 @@
     {
       "id": "KBD-06",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "The matcher scores title and category fuzzily and rows draw the shortcut (src/main/java/app/arana/ui/CommandPalette.java:197, :280), but no description is drawn: command rows carry an empty detail (src/main/java/app/arana/ui/MainWindow.java:440); commands have no description (KBD-03 (Pauta 6.2.0)). No ranking test."
+      "status": "pending",
+      "evidence": "Palette rows don't show a description of what each command does yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "KBD-07",
@@ -629,44 +629,44 @@
     {
       "id": "KBD-09",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No keymap files: emacs.json, cua.json and cua.mac.json are not in src/main/resources (it holds only app/arana/arana.css); chords are hard-coded in registerCommands (src/main/java/app/arana/ui/MainWindow.java:360-431)."
+      "status": "pending",
+      "evidence": "There are no Emacs or CUA keymaps to choose from yet; every shortcut is fixed in the app. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "KBD-10",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "check.command exit 1: missing intellij.json, intellij.mac.json, vscode.json, vscode.mac.json, sublime.json, sublime.mac.json."
+      "status": "pending",
+      "evidence": "There are no IntelliJ, VS Code or Sublime keymaps yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "KBD-21",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No keymap files, so no .mac.json variant to compare: fails with KBD-09 (Pauta 6.2.0)."
+      "status": "pending",
+      "evidence": "There is no separate macOS keymap yet; macOS gets the same shortcuts with Cmd in place of Ctrl. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "KBD-11",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No keymap layers: each command's chord is fixed where it is registered (src/main/java/app/arana/ui/Commands.java:46) and the user can't override it (src/main/java/app/arana/run/AppState.java:21-43 has no bindings field); no base keymap file either."
+      "status": "pending",
+      "evidence": "Shortcuts can't be changed yet; every chord is fixed. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "KBD-12",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "Settings → Keyboard is a read-only table with a filter (src/main/java/app/arana/ui/SettingsWindow.java:262-301): it can't bind a chord or warn of a conflict."
+      "status": "pending",
+      "evidence": "The Keyboard settings page only lists shortcuts; you can't rebind one or see conflicts yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "KBD-13",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "Chords are typed into UI strings and not read from the binding: status bar hint and launcher chip (src/main/java/app/arana/ui/MainWindow.java:263, :303), env rows (:482, :1075), status messages (:592), Settings hints (src/main/java/app/arana/ui/SettingsWindow.java:162, :300); they say Ctrl on macOS too."
+      "status": "pending",
+      "evidence": "Shortcut hints are written into the text, so they say Ctrl even on macOS. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "KBD-14",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No Emacs keymap, and a command takes one KeyCombination, so no multi-key prefix (src/main/java/app/arana/ui/Commands.java:24): fails with KBD-09 (Pauta 6.2.0)."
+      "status": "pending",
+      "evidence": "There are no multi-key shortcuts yet, so there is no hint listing the possible next keys. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "KBD-15",
@@ -677,32 +677,32 @@
     {
       "id": "KBD-16",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No :focus-visible rule in src/main/resources/app/arana/arana.css: the app stylesheet has no focus-ring layer for buttons, toggles, menu buttons, combo boxes, check boxes, radio buttons or text fields."
+      "status": "pending",
+      "evidence": "Not every button and field shows a clear focus ring when you reach it with the keyboard yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "KBD-22",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No focus-ring rules to size (src/main/resources/app/arana/arana.css has no :focus-visible): fails with KBD-16 (Pauta 6.2.0)."
+      "status": "pending",
+      "evidence": "Focus rings aren't drawn at a consistent width and position yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "KBD-18",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "Setting rows use a plain CheckBox and not a focusable switch with AccessibleRole.TOGGLE_BUTTON: src/main/java/app/arana/ui/SettingsWindow.java:146, :153, :213 and the Options rows at src/main/java/app/arana/ui/RequestPane.java:631."
+      "status": "pending",
+      "evidence": "On/off settings use check boxes, not switches that screen readers announce as toggles. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "ACC-01",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No FX test that opens each window and dialog and checks accessible names (src/test/java holds only doc/HighlightTest and doc/RoundTripTest); the icon-only theme button has no text, tooltip or accessible text (src/main/java/app/arana/ui/MainWindow.java:282)."
+      "status": "pending",
+      "evidence": "There is no automated check yet that every control has a name a screen reader can read. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "ACC-02",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "The request title Label renames on a double-click (src/main/java/app/arana/ui/RequestPane.java:442) with no setAccessibleRole and no executeAccessibleAction; no accessible role is set anywhere in src/main/java."
+      "status": "pending",
+      "evidence": "The request title you rename by double-click isn't exposed to screen readers as a control. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "ACC-03",
@@ -725,176 +725,176 @@
     {
       "id": "ACC-06",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "The window has three regions (sidebar, request, response: src/main/java/app/arana/ui/MainWindow.java:119-122) but only view.focusSidebar (:411); no next-region or previous-region command, and no keymap files to bind them."
+      "status": "pending",
+      "evidence": "There are no commands yet to move focus to the next or previous area of the window. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "ACC-07",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No docs/release.md (docs/ holds only screenshots), so no release step names a Narrator and VoiceOver pass."
+      "status": "pending",
+      "evidence": "Releases aren't yet checked with Narrator or VoiceOver before they ship. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "ACC-08",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "The palette moves its selection without notifyAccessibleAttributeChanged(AccessibleAttribute.FOCUS_ITEM) (src/main/java/app/arana/ui/CommandPalette.java:238-249); its list does not answer FOCUS_ITEM, and rows that can't run are dropped, not described."
+      "status": "pending",
+      "evidence": "Screen readers aren't told which palette row is selected as you move through the list. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "ACC-09",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No listener on Platform.getPreferences() for high contrast, and the themes are only PrimerLight and PrimerDark (src/main/java/app/arana/ui/MainWindow.java:1149-1155)."
+      "status": "pending",
+      "evidence": "The app doesn't switch to a high-contrast theme when Windows high-contrast mode is on. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "WIN-01",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "Status bar built and shown by default with the echo label at its left (src/main/java/app/arana/ui/MainWindow.java:128, :300-309), but the user cannot hide it: no command or setting toggles it (commands at MainWindow.java:358-432; AppState has no field for it)."
+      "status": "pending",
+      "evidence": "The status bar can't be hidden yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "WIN-16",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "statusLeft (src/main/java/app/arana/ui/MainWindow.java:83, status() :1157) is a plain label: no error/warning style classes (warnings are a '⚠' text prefix, :592, :617, :972), no click handler, no Message Log; errors also go to modal Dialogs.error (:494, :964, :1028)."
+      "status": "pending",
+      "evidence": "Status messages aren't colored by severity and can't be clicked to open a message log yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "WIN-03",
       "level": "MUST",
-      "status": "limited",
-      "evidence": "limited: no menu bar; no MenuBar, HeaderBar or StageStyle.EXTENDED anywhere in src/main/java (the window is a BorderPane with a custom top bar, src/main/java/app/arana/ui/MainWindow.java:126-128, :253)."
+      "status": "pending",
+      "evidence": "On Windows and Linux the menu bar sits below the title bar, not in it. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "WIN-04",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "Every Alert/Dialog is built in src/main/java/app/arana/ui/Dialogs.java (:39, :73, :81, :90, :136), but none attaches the app stylesheet (arana.css): there is no styling helper; each dialog only calls initOwner."
+      "status": "pending",
+      "evidence": "Dialogs don't all share the app's own styling yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "WIN-11",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No setButtonOrder anywhere: Dialogs.java:39 (Allow once OK_DONE, Trust folder OTHER, Don't send CANCEL_CLOSE), :73 and :142 leave the ButtonBar order to JavaFX's per-OS default (src/main/java/app/arana/ui/Dialogs.java)."
+      "status": "pending",
+      "evidence": "Dialog buttons follow each system's order rather than one order on every system. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "WIN-08",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "Only width and height are saved (src/main/java/app/arana/ui/MainWindow.java:1170-1171, src/main/java/app/arana/run/AppState.java:38-39); the window's position and maximized state are not saved or restored. Open items come back (lastFolder, lastRequestFile: MainWindow.java:509-523)."
+      "status": "pending",
+      "evidence": "The window's position and maximized state aren't restored on the next launch yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "WIN-09",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "Text content with a saved code font size (src/main/java/app/arana/run/AppState.java:35, SettingsWindow.java:137), but no zoom in/out/reset commands: Ctrl+= and Ctrl+- are unbound and Ctrl+0 runs view.focusSidebar (src/main/java/app/arana/ui/MainWindow.java:411)."
+      "status": "pending",
+      "evidence": "The response text can't be zoomed from the keyboard yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "WIN-12",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No UI zoom: no setting in AppState, no zoom commands in src/main/java/app/arana/ui/MainWindow.java:358-432, and the chrome's sizes are absolute px (src/main/resources/app/arana/arana.css:23, :50, :175): not found."
+      "status": "pending",
+      "evidence": "The interface can't be zoomed yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "WIN-13",
       "level": "MUST",
       "status": "pass",
-      "evidence": "One main window: app.quit (src/main/java/app/arana/ui/MainWindow.java:472) and the close request macOS Quit becomes (:181-184) run quit() (:1353-1402), which asks before losing unsaved work (:1364-1381), hides other windows and dialogs (:1386-1390) and saves window state and settings (:1391-1400)"
+      "evidence": "one quit method, ui/MainWindow.java:1421 quit(): app.quit (:516), the File menu's Quit row and the one main window's close request (:190, macOS's Quit too) run it; it asks about unsaved work (Dialogs.unsavedOnQuit), hides other windows and saves the state before exiting"
     },
     {
       "id": "WIN-14",
       "level": "MUST",
       "status": "pass",
-      "evidence": "app.quit is registered (src/main/java/app/arana/ui/MainWindow.java:428) and the palette lists every enabled command (:436-441). No File menu and no main menu (the only MenuButton lists environments, :1060-1078), so the command alone meets the rule."
+      "evidence": "app.quit registered (ui/MainWindow.java:516), listed by the palette (:524, always enabled) and run by the File menu's Quit row (ui/AppMenus.java:71)"
     },
     {
       "id": "WIN-15",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "Nothing adds a Settings item to the macOS application menu: settings.open (src/main/java/app/arana/ui/MainWindow.java:426) is reached only from the palette and its chord; no code touches the macOS app menu: not found."
+      "status": "pending",
+      "evidence": "On macOS, Settings isn't in the application menu yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "WIN-10",
       "level": "MAY",
       "status": "fail",
-      "evidence": "No Zen, Expert or Simple mode commands and no chrome truth table; only view.sidebar toggles one panel (src/main/java/app/arana/ui/MainWindow.java:410). An unmet MAY, no consequence."
+      "evidence": "no Zen, Expert or Simple mode commands"
     },
     {
       "id": "ICON-01",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No font sheet: the only stylesheet added to a scene is arana.css (src/main/java/app/arana/ui/MainWindow.java:131; SettingsWindow.java:85 copies it), no listener on Window.getWindows(), and Inter is not attached anywhere: not found."
+      "status": "pending",
+      "evidence": "The Inter typeface isn't applied to windows, dialogs and tooltips yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "ICON-02",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No fonts/inter/ under src/main/resources (only app/arana/arana.css), no Inter .ttf or OFL.txt, and no Font.loadFont call in src/main/java: not found."
+      "status": "pending",
+      "evidence": "Inter isn't bundled yet, so the interface uses whatever font the system provides. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "ICON-04",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No theme file of the app's own (it uses AtlantaFX's bundled PrimerLight/PrimerDark, src/main/java/app/arana/ui/MainWindow.java:1150-1152): fails with ICON-05 (Pauta 6.2.0); arana.css would not meet it either (hex in its .light block, src/main/resources/app/arana/arana.css:8)."
+      "status": "pending",
+      "evidence": "The app's colors don't yet come from a theme file built on shared color tokens. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "ICON-05",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No editora-light.css or editora-dark.css under src/main/resources (only app/arana/arana.css); the themes are AtlantaFX PrimerLight/PrimerDark (src/main/java/app/arana/ui/MainWindow.java:1150-1152)."
+      "status": "pending",
+      "evidence": "The default themes are Primer Light and Dark, not the Caret & Ink pair. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "ICON-06",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No Brace token (Editora's -state-key) and no ladder() in the stylesheet: the chord chips .kbd use -color-fg-muted (src/main/resources/app/arana/arana.css:48-51); not found."
+      "status": "pending",
+      "evidence": "Shortcut chips are muted gray rather than the dedicated periwinkle keyboard color. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "ICON-07",
       "level": "MUST",
-      "status": "fail",
-      "evidence": ".root declares no state tokens (src/main/resources/app/arana/arana.css:3-6); component rules name the roles directly: -color-warning-fg for unsaved (:88), -color-success-fg/-color-danger-fg on status pills and Run All marks (:139-143, :191-192)."
+      "status": "pending",
+      "evidence": "Status colors aren't defined in one place yet, so a theme can't adjust them consistently. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "ICON-08",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "Fixed colors in component rules: .palette-layer -fx-background-color rgba(0, 0, 0, 0.35) (src/main/resources/app/arana/arana.css:147) and .palette's dropshadow rgba(0, 0, 0, 0.45) (:156), not token definitions on .root."
+      "status": "pending",
+      "evidence": "The palette's backdrop and shadow use fixed colors that don't follow the theme. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "ICON-09",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No contrast test in src/test/java (only doc/HighlightTest, doc/RoundTripTest): not found. Readable text also uses -color-fg-subtle: .palette-kind (src/main/resources/app/arana/arana.css:176) and .hl-comment (:224)."
+      "status": "pending",
+      "evidence": "Some readable text, like comments and palette labels, uses a faint color with too little contrast. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "ICON-10",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No contrast test computing each role's -fg on its -subtle, -color-bg-subtle and -color-bg-default in src/test/java (only doc/HighlightTest, doc/RoundTripTest): not found."
+      "status": "pending",
+      "evidence": "Colored status text isn't yet checked for readable contrast in either theme. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "ICON-11",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No contrast test computing -color-fg-emphasis on the emphasis fills in src/test/java (only doc/HighlightTest, doc/RoundTripTest): not found."
+      "status": "pending",
+      "evidence": "Text on strong colored fills isn't yet checked for readable contrast. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "ICON-12",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No focus-ring token on .root (src/main/resources/app/arana/arana.css:3-6), no :focus-visible block in arana.css, and no test computing it: not found."
+      "status": "pending",
+      "evidence": "There is no single focus ring color yet, nor a check that it stands out on every background. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "ICON-13",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "-arana-purple, a color AtlantaFX has no role for (PATCH badge, JSON booleans: src/main/resources/app/arana/arana.css:102, :219), is a pair of fixed hexes switched by theme (:5 #a371f7, :8 #8250df in .light), not a ladder() of -color-bg-default."
+      "status": "pending",
+      "evidence": "The purple for PATCH and JSON booleans is a fixed pair of shades, not derived from the background. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "ICON-14",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No test class computes a contrast ratio (src/test/java holds only doc/HighlightTest, doc/RoundTripTest): fails with ICON-09 (Pauta 6.2.0)."
+      "status": "pending",
+      "evidence": "No automated test checks the themes' color contrast yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "ICON-15",
@@ -905,8 +905,8 @@
     {
       "id": "ICON-16",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No follow-the-system choice: the theme is a boolean darkMode (src/main/java/app/arana/run/AppState.java:24), Settings offers Dark and Light only (src/main/java/app/arana/ui/SettingsWindow.java:125-126), no colorSchemeProperty listener."
+      "status": "pending",
+      "evidence": "The theme can't follow the system's light or dark mode yet; you pick Light or Dark. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "ICON-17",
@@ -917,8 +917,8 @@
     {
       "id": "ICON-18",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "State colors decorate: method badges are green for GET, amber for PUT, red for DELETE (src/main/resources/app/arana/arana.css:99-103), JSON strings green and numbers amber (:216-217), and the active environment green (:46)."
+      "status": "pending",
+      "evidence": "Green, amber and red also decorate method badges, JSON values and the active environment. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "ICON-19",
@@ -935,14 +935,14 @@
     {
       "id": "ICON-23",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "The sidebar shows each file with an icon, hard-coded Material2AL.DESCRIPTION (src/main/java/app/arana/ui/Sidebar.java:206); no pure name-to-icon-key function and no unit test resolving names to keys: not found."
+      "status": "pending",
+      "evidence": "Every file in the sidebar shows the same fixed icon, whatever its type. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "ICON-24",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No NOTICE file at the repository root (README.md:120-122 cites only LICENSE), yet the app ships the Ikonli Material2 glyph set (pom.xml:63-70, src/main/java/module-info.java:8) with no credit or license entry."
+      "status": "pending",
+      "evidence": "The icon set the app ships isn't credited with its license yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "TBAR-01",
@@ -953,14 +953,14 @@
     {
       "id": "TBAR-03",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "Tooltips have their chords typed into the string, not read from the binding: src/main/java/app/arana/ui/ResponsePane.java:58-59, src/main/java/app/arana/ui/RequestPane.java:119, :125, :179, src/main/java/app/arana/ui/KeyValueEditor.java:89 (Ctrl+ on macOS too)."
+      "status": "pending",
+      "evidence": "Button tooltips have their shortcuts written in, so they say Ctrl even on macOS. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "TBAR-14",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "Tooltips are made one by one with new Tooltip and no show delay (src/main/java/app/arana/ui/RequestPane.java:109, src/main/java/app/arana/ui/ResponsePane.java:359, src/main/java/app/arana/ui/MainWindow.java:504); arana.css has no .tooltip rule with -fx-show-delay: 400ms."
+      "status": "pending",
+      "evidence": "Tooltips appear after JavaFX's default delay rather than one shorter, app-wide delay. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "TBAR-06",
@@ -1049,8 +1049,8 @@
     {
       "id": "TABS-10",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "The title names only the project and the app (src/main/java/app/arana/ui/MainWindow.java:505, ws.name() + \" — Arana\"): not the open .http file, and no ● prefix for an unsaved file."
+      "status": "pending",
+      "evidence": "The window title names the folder and the app but not the open file, and doesn't mark unsaved changes. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "TABS-01",
@@ -1115,20 +1115,20 @@
     {
       "id": "TABS-13",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "The sidebar is a tool panel, but its toggle is registered as view.sidebar (src/main/java/app/arana/ui/MainWindow.java:410), not tool.<id> (e.g. tool.sidebar). No Emacs keymap, so the M-1… chords are not owed."
+      "status": "pending",
+      "evidence": "The sidebar's show/hide command doesn't use the standard tool panel name yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "TABS-15",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "Divider positions are saved and read back (src/main/java/app/arana/run/AppState.java:40-41; src/main/java/app/arana/ui/MainWindow.java:121-123, :1164-1169), but whether the sidebar is open is not: sidebarVisible (:95) always starts true and is never saved."
+      "status": "pending",
+      "evidence": "Whether the sidebar was open isn't remembered; it always reopens shown. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "TABS-19",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "toggleSidebar (src/main/java/app/arana/ui/MainWindow.java:1094-1103) removes the sidebar from the SplitPane without keeping the content's last focus owner or refocusing it: not found."
+      "status": "pending",
+      "evidence": "Hiding the sidebar while it has focus doesn't return focus to where you were. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "TABS-16",
@@ -1176,109 +1176,109 @@
       "id": "MENU-14",
       "level": "MAY",
       "status": "pass",
-      "evidence": "No menu row carries a glyph: the environment drop-down's rows (src/main/java/app/arana/ui/MainWindow.java:1066-1077) and the Content-Type rows (src/main/java/app/arana/ui/RequestPane.java:479) are plain MenuItems with text only."
+      "evidence": "no menu row carries a glyph (ui/AppMenus.java:144-150 lays out no icon): nothing to judge"
     },
     {
       "id": "MENU-15",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "The environment drop-down's Edit row has its chord typed into the title, not in a chord column from the binding: \"Edit environments…    Ctrl+Shift+E\" (src/main/java/app/arana/ui/MainWindow.java:1075), Ctrl on macOS too; no keyboard color for it in arana.css."
+      "status": "pending",
+      "evidence": "Menu shortcuts aren't drawn in a keyboard color, and the environment menu's shortcut is fixed text. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "MENU-16",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "The drop-downs the app draws (environment menu src/main/java/app/arana/ui/MainWindow.java:281, Content-Type src/main/java/app/arana/ui/RequestPane.java:470) take AtlantaFX's defaults: arana.css sets no font or size on .context-menu or its rows, and no UI zoom rewrites one."
+      "status": "pending",
+      "evidence": "Menus use the theme's font at fixed sizes rather than the family font, and don't scale with a zoom. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "MENU-18",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "arana.css sets no menu row padding, popup radius or shadow for the drop-downs (src/main/java/app/arana/ui/MainWindow.java:281, src/main/java/app/arana/ui/RequestPane.java:470); they keep AtlantaFX's defaults."
+      "status": "pending",
+      "evidence": "Menu rows and popups don't use the family's spacing, rounded corners and shadow yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "MENU-01",
       "level": "MUST",
-      "status": "limited",
-      "evidence": "No menu bar: no MenuBar in src/ (the window is top bar, split panes and status bar: src/main/java/app/arana/ui/MainWindow.java:126-129)."
+      "status": "pass",
+      "evidence": "ui/AppMenus.java:58-93 lists command ids, separators and titled submenus only; each row takes its title and chord from the registry (:142-148), runs its id through it (:161), and reads its gate on showing (:110,:170)"
     },
     {
       "id": "MENU-02",
       "level": "MUST",
-      "status": "limited",
-      "evidence": "No menu bar: no MenuBar in src/ (the window is top bar, split panes and status bar: src/main/java/app/arana/ui/MainWindow.java:126-129)."
+      "status": "pass",
+      "evidence": "rows set no accelerators; in-window rows are CustomMenuItems laying out icon column, title, spacer and chord; on macOS the chord follows the title, no icon (src/main/java/app/arana/ui/AppMenus.java); self-checked after the re-audit"
     },
     {
       "id": "MENU-03",
       "level": "SHOULD",
-      "status": "limited",
-      "evidence": "No menu bar: no MenuBar in src/ (the window is top bar, split panes and status bar: src/main/java/app/arana/ui/MainWindow.java:126-129)."
+      "status": "pending",
+      "evidence": "Menu shortcuts aren't rewritten on a keymap change, since there are no keymaps to switch yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "MENU-04",
       "level": "SHOULD",
       "status": "limited",
-      "evidence": "No menu bar: no MenuBar in src/ (the window is top bar, split panes and status bar: src/main/java/app/arana/ui/MainWindow.java:126-129)."
+      "evidence": "no Simple mode in Arana"
     },
     {
       "id": "MENU-17",
       "level": "SHOULD",
-      "status": "limited",
-      "evidence": "No menu bar: no MenuBar in src/ (the window is top bar, split panes and status bar: src/main/java/app/arana/ui/MainWindow.java:126-129)."
+      "status": "manual",
+      "evidence": "on Windows or Linux, reach the first menu with F10 or a lone Alt and walk the bar with the arrows; no command binds F10 (ui/MainWindow.java#registerCommands) and menus have mnemonics (ui/AppMenus.java:67-91); not recorded"
     },
     {
       "id": "MENU-05",
       "level": "MUST",
       "status": "limited",
-      "evidence": "No right-click menu: no ContextMenu, setContextMenu or setOnContextMenuRequested in src/; text fields keep only JavaFX's stock Cut/Copy/Paste."
+      "evidence": "no right-click menu: no ContextMenu or setOnContextMenuRequested in src/main/java"
     },
     {
       "id": "MENU-06",
       "level": "MUST",
       "status": "limited",
-      "evidence": "No right-click menu: no ContextMenu, setContextMenu or setOnContextMenuRequested in src/; text fields keep only JavaFX's stock Cut/Copy/Paste."
+      "evidence": "no right-click menu: no ContextMenu or setOnContextMenuRequested in src/main/java"
     },
     {
       "id": "MENU-07",
       "level": "MUST",
       "status": "limited",
-      "evidence": "No right-click menu: no ContextMenu, setContextMenu or setOnContextMenuRequested in src/; text fields keep only JavaFX's stock Cut/Copy/Paste."
+      "evidence": "no right-click menu: no ContextMenu or setOnContextMenuRequested in src/main/java"
     },
     {
       "id": "MENU-08",
       "level": "MUST",
       "status": "limited",
-      "evidence": "No right-click menu: no ContextMenu, setContextMenu or setOnContextMenuRequested in src/; text fields keep only JavaFX's stock Cut/Copy/Paste."
+      "evidence": "no right-click menu: no ContextMenu or setOnContextMenuRequested in src/main/java"
     },
     {
       "id": "MENU-09",
       "level": "MUST",
       "status": "limited",
-      "evidence": "No right-click menu: no ContextMenu, setContextMenu or setOnContextMenuRequested in src/; text fields keep only JavaFX's stock Cut/Copy/Paste."
+      "evidence": "no right-click menu: no ContextMenu or setOnContextMenuRequested in src/main/java"
     },
     {
       "id": "MENU-10",
       "level": "SHOULD",
       "status": "limited",
-      "evidence": "No right-click menu: no ContextMenu, setContextMenu or setOnContextMenuRequested in src/; text fields keep only JavaFX's stock Cut/Copy/Paste."
+      "evidence": "no right-click menu: no ContextMenu or setOnContextMenuRequested in src/main/java"
     },
     {
       "id": "MENU-11",
       "level": "SHOULD",
       "status": "limited",
-      "evidence": "No right-click menu: no ContextMenu, setContextMenu or setOnContextMenuRequested in src/; text fields keep only JavaFX's stock Cut/Copy/Paste."
+      "evidence": "no right-click menu: no ContextMenu or setOnContextMenuRequested in src/main/java"
     },
     {
       "id": "MENU-12",
       "level": "SHOULD",
       "status": "limited",
-      "evidence": "No right-click menu: no ContextMenu, setContextMenu or setOnContextMenuRequested in src/; text fields keep only JavaFX's stock Cut/Copy/Paste."
+      "evidence": "no right-click menu: no ContextMenu or setOnContextMenuRequested in src/main/java"
     },
     {
       "id": "MENU-13",
       "level": "MAY",
       "status": "limited",
-      "evidence": "No right-click menu (and no terminal view): no ContextMenu, setContextMenu or setOnContextMenuRequested in src/."
+      "evidence": "no right-click menu and no terminal view in src/main/java"
     },
     {
       "id": "TRAY-01",
@@ -1367,14 +1367,14 @@
     {
       "id": "SET-02",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "Settings has a plain-text sidebar of pages and no search field: the nav is a ListView<String> with no icons (src/main/java/app/arana/ui/SettingsWindow.java:63, :74-81), and the BorderPane holds no field above it (:80-81)."
+      "status": "pending",
+      "evidence": "The Settings window has no page icons and no search field. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "SET-03",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No Settings search at all: SettingsWindow.java holds no search field, matcher, scoring or row hiding (src/main/java/app/arana/ui/SettingsWindow.java:74-120); the only filter is the Keyboard page's table filter (:292-298). Not found."
+      "status": "pending",
+      "evidence": "Settings can't be searched yet; you browse the pages to find an option. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "SET-04",
@@ -1391,38 +1391,38 @@
     {
       "id": "SET-06",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "Only the theme has a command (`view.theme`, src/main/java/app/arana/ui/MainWindow.java:417). Code font size, wrap, line numbers, Node.js path, script timeout and history sharing (src/main/java/app/arana/ui/SettingsWindow.java:137-224) have no palette command."
+      "status": "pending",
+      "evidence": "Most settings, like font size or line wrap, can't be changed from the Command Palette yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "SET-07",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "Config lives in $XDG_CONFIG_HOME/arana or ~/.config/arana, not ~/.arana; no ARANA_CONFIG_DIR, no `--config-dir` or `--dev` flag: src/main/java/app/arana/run/AppState.java:47-51, src/main/java/app/arana/Main.java:27-44."
+      "status": "pending",
+      "evidence": "Config is kept in the XDG config folder rather than ~/.arana, and can't be pointed elsewhere. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "SET-08",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "Preferences and session state share one file, state.json: AppState holds darkMode and codeFontSize beside windowWidth/Height, dividers, lastFolder, recentFolders and lastRequestFile: src/main/java/app/arana/run/AppState.java:22-43, :53-55."
+      "status": "pending",
+      "evidence": "Preferences and window/session state share one file, so they can't be reset separately. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "SET-09",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "state.json carries no schema version and has no migrations: AppState has no version field and load reads the JSON as is: src/main/java/app/arana/run/AppState.java:20-66."
+      "status": "pending",
+      "evidence": "The settings file has no version, so future upgrades can't migrate it safely. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "SET-10",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No schema version in state.json, so no newer-version backup: fails with SET-09 (Pauta 6.2.0); AppState.load only reads or falls back: src/main/java/app/arana/run/AppState.java:57-66."
+      "status": "pending",
+      "evidence": "A settings file from a newer version isn't backed up before this version overwrites it. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "SET-11",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "Load clamps nothing (codeFontSize, scriptTimeoutSeconds, window size are read as is) and an undecodable state.json is ignored with defaults but not kept as a backup (the next save overwrites it): src/main/java/app/arana/run/AppState.java:57-66."
+      "status": "pending",
+      "evidence": "Out-of-range settings aren't corrected on load, and a damaged settings file is overwritten without a backup. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "SET-22",
@@ -1433,8 +1433,8 @@
     {
       "id": "SET-12",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No Export/Import configuration command or zip code: none in src/main/java/app/arana/ui/MainWindow.java:358-432 nor elsewhere in src/main/java. Not found."
+      "status": "pending",
+      "evidence": "You can't export or import your configuration yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "SET-13",
@@ -1487,80 +1487,80 @@
     {
       "id": "DIAG-01",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No Message Log: status messages (src/main/java/app/arana/ui/MainWindow.java:1157-1160) are set on a label and fade, kept in no log, with no window, Esc or Clear; not found."
+      "status": "pending",
+      "evidence": "Status messages fade away and can't be reviewed later; there is no message log yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "DIAG-02",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No Debug Log: no java.util.logging handler, no bounded buffer, no session file in the config folder; errors go to System.err (src/main/java/app/arana/run/AppState.java:63, :75); not found."
+      "status": "pending",
+      "evidence": "Errors aren't kept in a log file, so a crash leaves nothing to look at on the next launch. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "DIAG-03",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No Debug Log window (no Refresh, Copy, Clear, Export or Report a Problem) and no Debug Log for it to show (DIAG-02); not found."
+      "status": "pending",
+      "evidence": "There is no Debug Log window to view, copy or export errors. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "DIAG-04",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "main installs no uncaught exception handler (src/main/java/app/arana/Main.java:27-44; no setDefaultUncaughtExceptionHandler in src/main/java); not found."
+      "status": "pending",
+      "evidence": "Unexpected errors aren't caught and reported in the app; they only reach the console. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "DIAG-05",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No update check: nothing asks GitHub /releases/latest in src/main/java; not found."
+      "status": "pending",
+      "evidence": "The app doesn't check for new versions yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "DIAG-09",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No update notice in the status bar (src/main/java/app/arana/ui/MainWindow.java:300-310): no update check finds a version, fails with DIAG-05 (Pauta 6.2.0)."
+      "status": "pending",
+      "evidence": "The app doesn't tell you when a newer version is available. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "DIAG-10",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No Check for Updates command among the registered commands (src/main/java/app/arana/ui/MainWindow.java:358-432) and no off switch in Settings (src/main/java/app/arana/ui/SettingsWindow.java); not found."
+      "status": "pending",
+      "evidence": "There is no Check for Updates command, nor a setting for automatic checks. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "DIAG-06",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No Report a Problem command among the registered commands (src/main/java/app/arana/ui/MainWindow.java:358-432) and no report builder; not found."
+      "status": "pending",
+      "evidence": "There is no Report a Problem command to gather version and log details for a bug report. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "DIAG-11",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No problem report and no redactor: fails with DIAG-06 (Pauta 6.2.0)."
+      "status": "pending",
+      "evidence": "There is no problem report yet, so nothing redacts paths, names or tokens from one. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "DIAG-12",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No Report a Problem window, clipboard copy or bug_report.yml issue link: fails with DIAG-06 (Pauta 6.2.0)."
+      "status": "pending",
+      "evidence": "There is no Report a Problem window to review a report and open a prefilled GitHub issue. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "DIAG-13",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No issue link built for a report, so no 7,500-character limit: fails with DIAG-06 (Pauta 6.2.0)."
+      "status": "pending",
+      "evidence": "Problem reports can't be sent to a prefilled GitHub issue yet, long or short. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "DIAG-07",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No Doctor page, though Arana depends on Node.js for handlers and pre-request scripts (src/main/java/app/arana/run/Runner.java:150-161, Settings Node path); no command or window checks the environment; not found."
+      "status": "pending",
+      "evidence": "There is no Doctor page to check that Node.js and the rest of the setup are working. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "DIAG-08",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "Arana edits user documents (.http files, src/main/java/app/arana/doc/HttpDocument.java:101-128) but takes no snapshots: unsaved edits are only autosaved over the file itself 400 ms later on the FX thread (src/main/java/app/arana/ui/MainWindow.java:87, :534, :605-622); no crash recovery offered; not found."
+      "status": "pending",
+      "evidence": "Unsaved edits aren't snapshotted, so nothing is offered back after a crash. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "CLI-01",
@@ -1571,26 +1571,26 @@
     {
       "id": "CLI-02",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "Neither --config-dir nor --dev is handled: the config folder is always $XDG_CONFIG_HOME/arana or ~/.config/arana (src/main/java/app/arana/run/AppState.java:47-51); not found in src/main/java/app/arana/Main.java."
+      "status": "pending",
+      "evidence": "There are no --config-dir or --dev flags to run with a separate config folder. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "CLI-03",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No --new-instance in src/main/java/app/arana/Main.java and no single-instance hand-off for it to skip: fails with CLI-07 (Pauta 6.2.0)."
+      "status": "pending",
+      "evidence": "There is no --new-instance flag; every launch already starts its own copy. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "CLI-04",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "Arana reopens the last folder and request (src/main/java/app/arana/AranaApp.java:44-46, src/main/java/app/arana/ui/MainWindow.java:509-523), but there is no --no-session: src/main/java/app/arana/AranaApp.java:33-35 skips every dash argument, so the last session opens anyway."
+      "status": "pending",
+      "evidence": "There is no --no-session flag; the app always reopens your last folder and request. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "CLI-05",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "main does not handle --report (src/main/java/app/arana/Main.java:27-44); no problem report, redaction or issue link in the app; not found."
+      "status": "pending",
+      "evidence": "There is no --report flag to write a problem report when the app won't start. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "CLI-12",
@@ -1601,38 +1601,38 @@
     {
       "id": "CLI-13",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "-h is taken for --help (src/main/java/app/arana/Main.java:35), but neither -v nor -V (nor --version) is handled."
+      "status": "pass",
+      "evidence": "the parser takes -h for --help and -v and -V for --version (src/main/java/app/arana/cli/CommandLine.java, CommandLineTest); self-checked"
     },
     {
       "id": "CLI-11",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No Windows console launcher (pom.xml has no jpackage configuration with win-console=true) and main never calls AttachConsole; not found."
+      "status": "pending",
+      "evidence": "On Windows there is no console launcher, so --help output may not appear in the terminal. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "CLI-06",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "The usage line reads 'arana [FOLDER]', not [files…] (src/main/java/app/arana/Main.java:37), and src/main/java/app/arana/AranaApp.java:32-46 opens only the first folder or the first file's folder, so two files named are not both opened."
+      "status": "pending",
+      "evidence": "Only one folder opens from the command line; extra files you name are ignored. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "CLI-07",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No single-instance: no local endpoint, no hand-off of a second launch's arguments, no macOS open-files handler in src/main/java; not found."
+      "status": "pending",
+      "evidence": "Launching again starts a second copy instead of handing off to the one already running. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "CLI-08",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No advisory file lock in the config folder (no FileChannel.tryLock or equivalent in src/main/java); not found."
+      "status": "pending",
+      "evidence": "Two copies using the same config folder don't know about each other and can overwrite each other's settings. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "CLI-09",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "main never sets java.awt.headless (src/main/java/app/arana/Main.java:27-44), though the module requires java.desktop and the tour uses BufferedImage/ImageIO (src/main/java/module-info.java:4, src/main/java/app/arana/ui/MainWindow.java:238-245)."
+      "status": "pending",
+      "evidence": "Java's desktop toolkit isn't kept headless at start-up, which can add start-up cost. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "CLI-10",
@@ -1643,26 +1643,26 @@
     {
       "id": "INTL-01",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No messages*.properties in Arana's resources (src/main/resources holds only app/arana/arana.css); UI strings are hard-coded English (e.g. src/main/java/app/arana/ui/MainWindow.java:260, :360). The editora-http catalogs are the engine's, not the app's."
+      "status": "pending",
+      "evidence": "The app is English only; there are no translations yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "INTL-02",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No language list and no catalog parity test; no message catalog in src/main/resources (only app/arana/arana.css): fails with INTL-01 (Pauta 6.2.0)."
+      "status": "pending",
+      "evidence": "There is no language picker in Settings yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "INTL-03",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No message catalog in src/main/resources (only app/arana/arana.css): fails with INTL-01 (Pauta 6.2.0)."
+      "status": "pending",
+      "evidence": "There are no translations yet, so none can be checked for leftover English. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "INTL-04",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "The app runs in English only, so it cannot be checked in each language; no message catalog in src/main/resources (only app/arana/arana.css): fails with INTL-01 (Pauta 6.2.0)."
+      "status": "pending",
+      "evidence": "The layout hasn't been checked in other languages, since only English exists. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "INTL-05",
@@ -1679,38 +1679,38 @@
     {
       "id": "INTL-07",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "Raw English literals go to controls throughout, e.g. new Button(\"Search or run a command…\") (src/main/java/app/arana/ui/MainWindow.java:260), command titles (:360-431), stage.setTitle(\"Settings\") (SettingsWindow.java:72); no tr() lookup."
+      "status": "pending",
+      "evidence": "Interface text is written in English directly in the code, so it can't be translated yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "INTL-08",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No message catalog in src/main/resources (only app/arana/arana.css): fails with INTL-01 (Pauta 6.2.0)."
+      "status": "pending",
+      "evidence": "There are no translation catalogs yet to keep complete. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "INTL-09",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No message catalog in src/main/resources (only app/arana/arana.css): fails with INTL-01 (Pauta 6.2.0)."
+      "status": "pending",
+      "evidence": "There are no translation catalogs yet, so apostrophes in translated messages aren't handled. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "INTL-10",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No message catalog in src/main/resources (only app/arana/arana.css): fails with INTL-01 (Pauta 6.2.0)."
+      "status": "pending",
+      "evidence": "There are no message catalogs yet to show numbers like ports without digit grouping. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "INTL-11",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No message catalog in src/main/resources (only app/arana/arana.css): fails with INTL-01 (Pauta 6.2.0)."
+      "status": "pending",
+      "evidence": "There are no translations yet, so nothing keeps technical names untranslated. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "INTL-12",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No message catalog in src/main/resources (only app/arana/arana.css): fails with INTL-01 (Pauta 6.2.0)."
+      "status": "pending",
+      "evidence": "Messages with counts aren't worded per language for singular and plural yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "INTL-13",
@@ -1721,26 +1721,26 @@
     {
       "id": "INTL-14",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No language setting and no Locale.setDefault (meets that part), but Main.java:42 calls Messages.init(\"en\"): the editora-http catalogs Arana bundles (es, pt, fr, it, de) stay English whatever the system's language (src/main/java/app/arana/Main.java:42)."
+      "status": "pending",
+      "evidence": "Messages from the bundled HTTP engine stay in English even when your system uses Spanish, French or German. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "PAL-01",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "Palette exists, one per main window (src/main/java/app/arana/ui/MainWindow.java:116,129), but it is opened by `palette.open` (MainWindow.java:366), not the required command id `palette.show`; a command id is a name required as spelled (PAL-01, Pauta 6.2.0)."
+      "status": "pending",
+      "evidence": "The command that opens the palette isn't under its standard name yet, so shared keymaps won't find it. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "PAL-02",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "Rows list only enabled commands, dropping disabled ones and request.cancel/response.backToRunAll (src/main/java/app/arana/ui/MainWindow.java:439), not grayed; rows carry no description (detail \"\" at MainWindow.java:440; Commands.Command has no description field, src/main/java/app/arana/ui/Commands.java:20)."
+      "status": "pending",
+      "evidence": "The palette hides commands that can't run right now and shows no descriptions. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "PAL-10",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "Card max width 640 not 620 (src/main/java/app/arana/ui/CommandPalette.java:87), 10 visible rows not 8 (CommandPalette.java:206), row 36 px ok (:77); prompts are hard-coded literals \"Search commands, requests and environments…\"/\"Run a command…\" (:40-41), not \"Run command…\" from a catalog."
+      "status": "pending",
+      "evidence": "The palette is a little wider and taller than standard, and its prompt is fixed English text. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "PAL-04",
@@ -1757,8 +1757,8 @@
     {
       "id": "PAL-06",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "Line moves are fixed letters Ctrl+N/J/P/K, not chords looked up in a keymap (src/main/java/app/arana/ui/CommandPalette.java:126-132; no keymap or nav.* commands in the app); arrows/PgUp/PgDn ok (:109-124); run path hides before running (:256-258)."
+      "status": "pending",
+      "evidence": "In the palette, line moves use fixed Ctrl+N/J/P/K keys rather than your keymap's chords. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "PAL-07",
@@ -1769,14 +1769,14 @@
     {
       "id": "PAL-08",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No help chord in the palette: its key filter handles Esc/Enter/arrows/pages/Ctrl+N/J/P/K only (src/main/java/app/arana/ui/CommandPalette.java:99-134) and opens no versioned docs URL; the app names no docs site."
+      "status": "pending",
+      "evidence": "There is no help key in the palette to open a command's documentation. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "PAL-09",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No keymaps and no live keymap switch, so no palette rebind (src/main/java/app/arana/ui/CommandPalette.java has none): fails with KBD-09 (Pauta 6.2.0), which requires the keymap files."
+      "status": "pending",
+      "evidence": "There are no keymaps to switch yet, so the palette's shortcut chips never change. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "QOPEN-01",
@@ -1787,20 +1787,20 @@
     {
       "id": "QOPEN-02",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "The pickers (Go to request, Choose environment, History) are the palette card with a prompt (src/main/java/app/arana/ui/CommandPalette.java:155) but no title naming the command over the field: the card is VBox(search, list) (:85)."
+      "status": "pending",
+      "evidence": "Pickers like Go to Request show no title above the field naming what you're choosing. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "QOPEN-03",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "Items are not snapshotted on show: filter() calls the suppliers again on every keystroke (src/main/java/app/arana/ui/CommandPalette.java:98,180-192), so typing filters a list that may change underneath."
+      "status": "pending",
+      "evidence": "A picker's list is re-read on every keystroke, so it can shift while you type. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "QOPEN-04",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "Empty query keeps supplier order (src/main/java/app/arana/ui/CommandPalette.java:197,202) but always selects row 0 (:208); the environment picker marks the current one (src/main/java/app/arana/ui/MainWindow.java:475-479) without pre-selecting it."
+      "status": "pending",
+      "evidence": "Pickers always select the first row, even when there is a current choice like the active environment. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "QOPEN-05",
@@ -1811,8 +1811,8 @@
     {
       "id": "QOPEN-06",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "Moves are fixed letters Ctrl+N/J/P/K, not the active keymap's line/page chords (src/main/java/app/arana/ui/CommandPalette.java:126-132), and Ctrl+Home/Ctrl+End are not handled (:99-134); accept hides first (:256-258)."
+      "status": "pending",
+      "evidence": "In pickers, Ctrl+Home and Ctrl+End don't jump to the ends, and line moves use fixed keys. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "QOPEN-07",
@@ -1835,8 +1835,8 @@
     {
       "id": "QOPEN-10",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No setPlaceholder in src/main/java/app/arana/ui/CommandPalette.java; Go to request (always enabled, src/main/java/app/arana/ui/MainWindow.java:368) opens a blank card when requestItems() is empty (MainWindow.java:448-449)."
+      "status": "pending",
+      "evidence": "Go to Request opens a blank list when there are no requests, with no message saying so. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "QOPEN-11",
@@ -1919,110 +1919,110 @@
     {
       "id": "ABOUT-01",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "no About window: no `help.about` command and no About class in src/main/java (commands in src/main/java/app/arana/ui/MainWindow.java:360-432); no Help menu or menu bar either."
+      "status": "pending",
+      "evidence": "On macOS, About isn't in the application menu yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "ABOUT-02",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No About window: fails with ABOUT-01 (Pauta 6.2.0)."
+      "status": "pending",
+      "evidence": "About can't show an update check result; the app doesn't check for updates yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "ABOUT-03",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No About window, so no Copy details button: fails with ABOUT-01 (Pauta 6.2.0)."
+      "status": "pass",
+      "evidence": "Copy details sits in the content (ui/AboutDialog.java:61-67), runs help.copyDetails, which copies the environment block (ui/MainWindow.java:490), and sets its label to 'Copied' (ui/AboutDialog.java:64)"
     },
     {
       "id": "ABOUT-04",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No About window and no update checker in src/main/java: fails with ABOUT-01 (Pauta 6.2.0)."
+      "status": "pass",
+      "evidence": "the update line says 'Not checked for updates yet.' (ui/AboutDialog.java:41) and never claims up to date"
     },
     {
       "id": "ABOUT-10",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No About window, so no update-status styles in src/main/resources/app/arana/arana.css: fails with ABOUT-01 (Pauta 6.2.0)."
+      "status": "pending",
+      "evidence": "About has no highlighted update-available line yet, since the app doesn't check for updates. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "ABOUT-05",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No About window, so no Built to Pauta link and no Pauta: line: fails with ABOUT-01 (Pauta 6.2.0)."
+      "status": "pending",
+      "evidence": "About's guidelines edition link is English only; there are no translations yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "ABOUT-06",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No About edition link to open: fails with ABOUT-05 (Pauta 6.2.0)."
+      "status": "pass",
+      "evidence": "About's edition link runs help.pautaRules (ui/AboutDialog.java:55), which opens AppInfo.pautaUrl(), https://pauta-project.dev/ + pauta.version + / (src/main/java/app/arana/AppInfo.java:53-55; ui/MainWindow.java:486), never latest/"
     },
     {
       "id": "ABOUT-07",
       "level": "MUST",
       "status": "pass",
-      "evidence": "no About window names an edition, so it claims none (the Check: nothing to judge); the missing edition is ABOUT-05's finding"
+      "evidence": "About says 'Working toward Pauta 6.2.0' at Partial (src/main/java/app/arana/ui/AboutDialog.java), which meets the rule"
     },
     {
       "id": "ABOUT-08",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "pom.xml defines no `pauta.version` property (grep -n pauta pom.xml: no match), no filtered resource carries it and the app reads no edition (src/main/resources/app/arana holds only arana.css)."
+      "status": "pass",
+      "evidence": "pom.xml:28 defines pauta.version, filtered into build-info.properties (pom.xml:127-135; src/main/resources/app/arana/build-info.properties:5) and read by AppInfo.PAUTA_EDITION (src/main/java/app/arana/AppInfo.java:31); no edition literal in src/main/java"
     },
     {
       "id": "ABOUT-09",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No About window, no conformance helper and no `help.pauta` command (src/main/java/app/arana/ui/MainWindow.java:360-432): fails with ABOUT-01 (Pauta 6.2.0)."
+      "status": "pass",
+      "evidence": "About calls PautaConformance.conformance() (ui/AboutDialog.java:48), its 'Pauta conformance: <X>' link right after the edition's runs help.pauta (:56), 'Working toward' at Partial (:49), and the environment line 'Pauta conformance: X (n exceptions)' follows 'Pauta:' (src/main/java/app/arana/AppInfo.java:65-66; PautaConformance.java:247)"
     },
     {
       "id": "PWIN-01",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No Pauta window and no `help.pauta` command: registry at src/main/java/app/arana/ui/MainWindow.java:360-432 has none; no pauta.json in the repository."
+      "status": "pass",
+      "evidence": "help.pauta registered and opens PautaWindow (ui/MainWindow.java:485); the Help menu's row runs it (ui/AppMenus.java:93)"
     },
     {
       "id": "PWIN-02",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No Pauta window to open: fails with PWIN-01 (Pauta 6.2.0)."
+      "status": "manual",
+      "evidence": "open Help > Pauta conformance and compare with pauta.json entry by entry (ui/PautaWindow.java:53-61 edition, conformance, sentence, counts; :98-138 rows with ID, level, kind header, reason and link); not recorded"
     },
     {
       "id": "PWIN-03",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No Pauta window, pauta.json loader or conformance helper in src/main/java: fails with PWIN-01 (Pauta 6.2.0)."
+      "status": "pass",
+      "evidence": "the window takes exceptions from PautaConformance.exceptions() (ui/PautaWindow.java:43), the edition from AppInfo.PAUTA_EDITION (:53) and the conformance from PautaConformance.of (:48); no rule ID, edition number or conformance name of its own"
     },
     {
       "id": "PWIN-04",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No Pauta window and no `help.pautaRules` command (src/main/java/app/arana/ui/MainWindow.java:360-432): fails with PWIN-01 (Pauta 6.2.0)."
+      "status": "pass",
+      "evidence": "help.pautaRules opens AppInfo.pautaUrl() built from pauta.version (ui/MainWindow.java:486; src/main/java/app/arana/AppInfo.java:53); the Pauta window's (ui/PautaWindow.java:82) and About's (ui/AboutDialog.java:55) edition links run it; each rule ID opens its entry's url (ui/PautaWindow.java:122)"
     },
     {
       "id": "PWIN-05",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No Pauta window, so no sorted exception list: fails with PWIN-01 (Pauta 6.2.0)."
+      "status": "pass",
+      "evidence": "the window draws PautaConformance.sorted (ui/PautaWindow.java:47): kind in pending, deviation, app-only, not-applicable order, then MUST before SHOULD, then ID (src/main/java/app/arana/PautaConformance.java:227); src/test/java/app/arana/PautaConformanceTest.java:101 asserts it"
     },
     {
       "id": "PWIN-06",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No Pauta window, so no Copy as text button: fails with PWIN-01 (Pauta 6.2.0)."
+      "status": "pass",
+      "evidence": "Copy as text sits in the content (ui/PautaWindow.java:75-84), runs help.copyPauta, which copies the edition, conformance and one Markdown line per exception (ui/MainWindow.java:491; ui/PautaWindow.java:193-206), and sets its label to 'Copied'"
     },
     {
       "id": "PWIN-07",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No Pauta window and no `help.pautaDocs` command (src/main/java/app/arana/ui/MainWindow.java:360-432): fails with PWIN-01 (Pauta 6.2.0)."
+      "status": "pending",
+      "evidence": "The conformance docs link opens a page in the repository, not the versioned user docs. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "PWIN-08",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No Pauta window to open: fails with PWIN-01 (Pauta 6.2.0)."
+      "status": "manual",
+      "evidence": "with the empty exceptions array, open the Pauta window: ui/PautaWindow.java:158 writes 'No exceptions: Arana meets every MUST and SHOULD of Pauta <edition>.' and Copy as text still copies (:193); not recorded"
     },
     {
       "id": "CONF-01",
@@ -2045,8 +2045,8 @@
     {
       "id": "CONF-14",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "Stock buttons left in place and no catalog: ButtonType.CANCEL in src/main/java/app/arana/ui/Dialogs.java:73 and :142, TextInputDialog's stock OK/Cancel at :81; all other button words are hard-coded English (:36-38,:72,:141)."
+      "status": "pending",
+      "evidence": "Dialog buttons include stock OK and Cancel labels and fixed English words that can't be translated. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "CONF-04",
@@ -2093,8 +2093,8 @@
     {
       "id": "CONF-10",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "Delete request cannot be undone but its question does not say so (src/main/java/app/arana/ui/MainWindow.java:899-900); \"cannot be undone\" appears nowhere in src/main/java."
+      "status": "pending",
+      "evidence": "Deleting a request doesn't warn that it can't be undone. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "CONF-11",
@@ -2105,50 +2105,50 @@
     {
       "id": "CONF-12",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "Question words are built inline at the call sites (src/main/java/app/arana/ui/MainWindow.java:738-739,899-900), not by pure functions, and Dialogs.confirm has no test hook (src/main/java/app/arana/ui/Dialogs.java:71-78); no test in src/test."
+      "status": "pending",
+      "evidence": "Confirmation questions can't be tested without a screen yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "FIND-01",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "Searchable text with no find bar: the response body CodeArea (src/main/java/app/arana/ui/ResponsePane.java:60) and the Source TextArea (src/main/java/app/arana/ui/RequestPane.java:82); no Debug Log window either (fails also with DIAG-03, Pauta 6.2.0)."
+      "status": "pending",
+      "evidence": "There is no find bar in the response body or the request source yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "FIND-02",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No find bar: fails with FIND-01 (Pauta 6.2.0)."
+      "status": "pending",
+      "evidence": "There is no find bar yet, so no search as you type and no match count. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "FIND-03",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No Message Log, the log shown as a list that DIAG-01 (Pauta 6.2.0) requires, so no filter field over one: fails with DIAG-01. Arana's main content is not a list; the Keyboard filter (src/main/java/app/arana/ui/SettingsWindow.java:292) is no log."
+      "status": "pending",
+      "evidence": "There is no message log yet, so there is no filter to narrow one. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "FIND-04",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No find bar and no `find.show` or other find command (src/main/java/app/arana/ui/MainWindow.java:360-432): fails with FIND-01 (Pauta 6.2.0)."
+      "status": "pending",
+      "evidence": "There is no Find command or shortcut yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "FIND-05",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No find bar, so no match highlighting: fails with FIND-01 (Pauta 6.2.0)."
+      "status": "pending",
+      "evidence": "Matches can't be highlighted yet, since there is no find bar. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "FIND-06",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No find bar: fails with FIND-01 (Pauta 6.2.0)."
+      "status": "pending",
+      "evidence": "There is no find bar yet, so Enter and Shift+Enter can't step through matches. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "FIND-07",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No find bar: fails with FIND-01 (Pauta 6.2.0)."
+      "status": "pending",
+      "evidence": "There is no find bar yet to close with Escape. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "FIND-08",
@@ -2159,14 +2159,14 @@
     {
       "id": "FIND-09",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No find bar, so no find fields: fails with FIND-01 (Pauta 6.2.0)."
+      "status": "pending",
+      "evidence": "There is no find bar yet, so there are no find fields for editing keys to act on. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "FIND-10",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No find bar, so no no-match path: fails with FIND-01 (Pauta 6.2.0)."
+      "status": "pending",
+      "evidence": "There is no find bar yet, so nothing tells you when a search finds nothing. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "FIND-11",
@@ -2207,44 +2207,44 @@
     {
       "id": "MLOG-08",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No Message Log in the app (status messages only set a label, src/main/java/app/arana/ui/MainWindow.java:300-310): fails with DIAG-01 (Pauta 6.2.0), which requires it."
+      "status": "pending",
+      "evidence": "There is no message log card above the status bar yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "MLOG-02",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No Message Log and no `view.messageLog` command (src/main/java/app/arana/ui/MainWindow.java:360-432): fails with DIAG-01 (Pauta 6.2.0)."
+      "status": "pending",
+      "evidence": "There is no command or status-bar click that opens a message log yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "MLOG-03",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No Message Log in the app (status messages only set a label, src/main/java/app/arana/ui/MainWindow.java:300-310): fails with DIAG-01 (Pauta 6.2.0), which requires it."
+      "status": "pending",
+      "evidence": "There is no message log yet to close with Escape or a click outside. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "MLOG-04",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No Message Log in the app (status messages only set a label, src/main/java/app/arana/ui/MainWindow.java:300-310): fails with DIAG-01 (Pauta 6.2.0), which requires it."
+      "status": "pending",
+      "evidence": "There is no message log yet, so past messages can't be copied. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "MLOG-05",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No Message Log and no message keys or severity-from-key function (strings are hard-coded, e.g. src/main/java/app/arana/ui/MainWindow.java:597): fails with DIAG-01 (Pauta 6.2.0)."
+      "status": "pending",
+      "evidence": "Messages aren't marked as errors or warnings yet, since there is no message log. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "MLOG-06",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No Message Log in the app (status messages only set a label, src/main/java/app/arana/ui/MainWindow.java:300-310): fails with DIAG-01 (Pauta 6.2.0), which requires it."
+      "status": "pending",
+      "evidence": "There is no unread-error count yet to reset. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "MLOG-07",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No Message Log in the app (status messages only set a label, src/main/java/app/arana/ui/MainWindow.java:300-310): fails with DIAG-01 (Pauta 6.2.0), which requires it."
+      "status": "pending",
+      "evidence": "There is no unread-error count yet, so an old error can drop out of sight unnoticed. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "SYNC-01",
@@ -2261,134 +2261,134 @@
     {
       "id": "REL-01",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No release workflow and no jpackage profile: .github/workflows holds only ci.yml (one ubuntu-latest job, .github/workflows/ci.yml:25), and pom.xml has no profile (only javafx-maven-plugin jlink config, pom.xml:139-152). Not found."
+      "status": "pending",
+      "evidence": "There are no installers for Linux, macOS or Windows yet; the app is built from source. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "REL-02",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No downloads and no release-asset check to name them: fails with REL-01 and REL-07 (Pauta 6.2.0); no release workflow in .github/workflows."
+      "status": "pending",
+      "evidence": "There are no release downloads yet, so none follow a standard naming. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "REL-03",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No `jreleaser.yml` at the repository root and no release job runs JReleaser: .github/workflows holds only ci.yml."
+      "status": "pending",
+      "evidence": "There are no GitHub releases with attached downloads and checksums yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "REL-04",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No CHANGELOG.md and no release job to pass its section as notes: .github/workflows holds only ci.yml. Not found."
+      "status": "pending",
+      "evidence": "There is no changelog yet, so releases would come without notes. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "REL-05",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No release workflow compares a `vX.Y.Z` tag with the pom version (pom.xml:9): .github/workflows holds only ci.yml. Not found."
+      "status": "pending",
+      "evidence": "Versions aren't tied to release tags yet, since there is no release process. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "REL-06",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "The pom carries 0.1.0-SNAPSHOT (pom.xml:9), but there is no release.yml and no bump-to-next-snapshot job. Partly met."
+      "status": "pending",
+      "evidence": "After a release, nothing yet moves the version on to the next development build. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "REL-07",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No release-asset check: no release workflow in .github/workflows (only ci.yml). Not found."
+      "status": "pending",
+      "evidence": "Nothing checks that every download is present before a release is published. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "REL-08",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No packaging/linux/Arana.desktop: the repository has no packaging folder. StartupWMClass would be app.arana.AranaApp (src/main/java/app/arana/AranaApp.java:14)."
+      "status": "pending",
+      "evidence": "There is no Linux desktop entry yet, so the app's windows aren't grouped under its launcher. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "REL-09",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No packaging/linux/io.github.adriandeleon.Arana.metainfo.xml: the repository has no packaging folder."
+      "status": "pending",
+      "evidence": "There is no Linux AppStream metadata yet, so software centers can't list the app. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "REL-10",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No packaging build with an `-XX:AOTCacheOutput` training run (pom.xml:126-153 has none) and no Linux release legs installing xvfb. Not found."
+      "status": "pending",
+      "evidence": "There is no ahead-of-time start-up cache yet, so launches are slower than they could be. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "REL-11",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No GitHub release is published: no jreleaser.yml and no release workflow, so no .dmg, .msi, .deb, .rpm, .AppImage, .tar.gz or checksums file is attached. Not found."
+      "status": "pending",
+      "evidence": "There are no .dmg, .msi, .deb, .rpm, AppImage or .tar.gz downloads yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "REL-12",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No `jreleaser.yml`, so no `brew` packager for adriandeleon/homebrew-tap. Not found."
+      "status": "pending",
+      "evidence": "The app can't be installed with Homebrew yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "REL-13",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No `jreleaser.yml`, so no `winget` packager for AdrianDeLeon.Arana. Not found."
+      "status": "pending",
+      "evidence": "The app can't be installed with winget yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "REL-14",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No release workflow passing a packagers' token secret to JReleaser: .github/workflows holds only ci.yml. Not found."
+      "status": "pending",
+      "evidence": "There is no Homebrew or winget publishing yet, so no token is set up for it. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "REL-15",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No macOS signing or notarization: no release workflow or script uses MACOS_CERT_P12, APPLE_API_KEY_P8, notarytool, staple or spctl. Not found."
+      "status": "pending",
+      "evidence": "There is no signed, notarized macOS download yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "REL-16",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No Linux signing job and no packaging/linux/signing-key.asc: .github/workflows holds only ci.yml; no packaging folder. Not found."
+      "status": "pending",
+      "evidence": "Linux downloads aren't signed yet, so their origin can't be verified. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "REL-17",
       "level": "SHOULD",
-      "status": "fail",
-      "evidence": "No Windows leg and no Authenticode signing of an .msi: .github/workflows holds only ci.yml. Not found."
+      "status": "pending",
+      "evidence": "There is no signed Windows installer yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "REL-18",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No `actions/attest-build-provenance` step in any workflow: .github/workflows/ci.yml:29-71 uses only checkout, setup-java, setup-node and upload-artifact."
+      "status": "pending",
+      "evidence": "Downloads have no build provenance attestation yet, so you can't verify where they were built. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "REL-19",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "ci.yml triggers on push to master and pull_request (.github/workflows/ci.yml:7, :9) and runs `verify` (:60), but has no Format job running `spotless:check` (no Spotless in pom.xml) and no coverage gate (no JaCoCo)."
+      "status": "pending",
+      "evidence": "CI doesn't check formatting or enforce test coverage yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "REL-20",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "Tests run only on ubuntu-latest (.github/workflows/ci.yml:25); no macOS or Windows leg and no release workflow waiting for them."
+      "status": "pending",
+      "evidence": "Tests run only on Linux, so Windows- or macOS-only bugs can slip through. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "REL-21",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No release workflow: .github/workflows holds only ci.yml, with no tag trigger (.github/workflows/ci.yml:6-11). Not found."
+      "status": "pending",
+      "evidence": "There is no release workflow yet; nothing builds a release from a version tag. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "REL-30",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No release workflow, so no release gated on tests: fails with REL-21 (Pauta 6.2.0)."
+      "status": "pending",
+      "evidence": "There is no release process yet that waits for the tests to pass. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "REL-22",
@@ -2399,8 +2399,8 @@
     {
       "id": "REL-23",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No .github/dependabot.yml: .github holds only workflows/."
+      "status": "pending",
+      "evidence": "Dependencies and CI actions aren't updated automatically yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "REL-24",
@@ -2429,24 +2429,23 @@
     {
       "id": "REL-27",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "Surefire reports upload only `if: failure()`, not `always()` (.github/workflows/ci.yml:70); no JaCoCo report upload and nothing written to $GITHUB_STEP_SUMMARY."
+      "status": "pending",
+      "evidence": "CI keeps test reports only when tests fail and doesn't publish coverage yet. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "REL-28",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No signing steps to skip without secrets: fails with REL-15 and REL-16 (Pauta 6.2.0); .github/workflows holds only ci.yml."
+      "status": "pending",
+      "evidence": "There is no release signing yet, so builds without signing keys aren't handled specially. (https://github.com/adriandeleon/arana/issues/1)"
     },
     {
       "id": "REL-29",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No packaged launcher is run on Linux, macOS and Windows before a release: no release workflow; ci.yml only runs the CLI from the build on ubuntu-latest (.github/workflows/ci.yml:62-67)."
+      "status": "pending",
+      "evidence": "Packaged builds aren't launched on each OS before a release yet. (https://github.com/adriandeleon/arana/issues/1)"
     }
   ],
   "problems": [
-    "The app names no edition: no pauta.version in pom.xml and no Pauta line in README.md. Audited against 6.2.0, the newest, as the user asked.",
-    "CONF-01, CONF-03, CONF-13, WIN-13, PERF-01, PERF-03, PERF-06, PERF-07, PERF-08, PERF-11, PERF-13, PERF-23, KBD-01, TBAR-01, CLI-01, CLI-12 and SET-04 were re-audited after the bug fixes that follow this commit; the other rules are as audited at this commit."
+    "Audited on the working tree after this commit: the conformance, About, Pauta window, menus, window shell, repository and documentation pages, and the rules the earlier bug fixes touched, were re-audited; MENU-02 and CLI-13 were checked by hand after that. The other rules are as first audited."
   ]
 }

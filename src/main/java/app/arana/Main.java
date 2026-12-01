@@ -39,6 +39,7 @@ public final class Main {
             System.exit(code);
         }
         Messages.init("en");
+        PautaConformance.exceptions(); // read and parsed here, off the FX thread: About and the Pauta window parse nothing
         Application.launch(AranaApp.class);
     }
 

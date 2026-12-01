@@ -99,6 +99,7 @@ public final class ResponsePane extends StackPane {
         getStyleClass().add("response-pane");
 
         status.getStyleClass().add("status-pill");
+        status.setMinWidth(Region.USE_PREF_SIZE);
         stats.getStyleClass().addAll(Styles.TEXT_MUTED, "mono");
         when.getStyleClass().addAll(Styles.TEXT_MUTED, Styles.TEXT_SMALL);
         var spacer = new Region();

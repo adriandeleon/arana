@@ -1,0 +1,184 @@
+package app.arana.ui;
+
+import atlantafx.base.theme.Styles;
+
+import java.util.List;
+import java.util.Locale;
+
+import javafx.geometry.Pos;
+import javafx.scene.control.CustomMenuItem;
+import javafx.scene.control.Label;
+import javafx.scene.control.Menu;
+import javafx.scene.control.MenuBar;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.SeparatorMenuItem;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Arana's menu bar. Every row is a registered command: its title, its chord and its enabled state come from the
+ * registry (MENU-01), read again each time a menu opens (MENU-03). Rows carry no accelerators of their own: the
+ * window's one key filter runs the chords (MENU-02). In the in-window bar a row lays out title, spacer and chord;
+ * on macOS, where the system menu bar is used, the chord follows the title. F10 and a lone Alt open the bar
+ * (MENU-17). Destructive rows are red (MENU-12).
+ */
+final class AppMenus {
+
+    /** A row of the bar: a command id, a separator ({@code null}), or a submenu. */
+    private sealed interface Row permits Cmd, Sep, Sub {}
+
+    private record Cmd(String id, boolean danger) implements Row {}
+
+    private record Sep() implements Row {}
+
+    private record Sub(String title, List<Row> rows) implements Row {}
+
+    private static Cmd cmd(String id) {
+        return new Cmd(id, false);
+    }
+
+    private static Cmd danger(String id) {
+        return new Cmd(id, true);
+    }
+
+    private static final Sep SEP = new Sep();
+
+    private final Commands commands;
+    private final boolean systemBar;
+
+    private AppMenus(Commands commands, boolean systemBar) {
+        this.commands = commands;
+        this.systemBar = systemBar;
+    }
+
+    /** The bar, with the menus the user confirmed: File, Edit, Request, Response, Environment, View, Help. */
+    static MenuBar build(Commands commands, List<String[]> contentTypes) {
+        boolean mac = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).startsWith("mac");
+        var menus = new AppMenus(commands, mac);
+        List<Row> types = contentTypes.stream().<Row>map(t -> cmd("request.contentType." + t[0])).toList();
+        List<Row> requestTabs = List.of("params", "headers", "body", "auth", "options", "scripts", "source").stream()
+                .<Row>map(t -> cmd("request.tab." + t)).toList();
+        List<Row> responseTabs = List.of("body", "headers", "tests", "request", "notes").stream()
+                .<Row>map(t -> cmd("response.tab." + t)).toList();
+        var bar = new MenuBar(
+                menus.menu("_File", List.of(
+                        cmd("request.new"), cmd("file.new"), cmd("folder.open"), SEP,
+                        cmd("file.save"), cmd("file.reload"), cmd("request.importCurl"), SEP,
+                        cmd("settings.open"), SEP,
+                        cmd("app.quit"))),
+                menus.menu("_Edit", List.of(
+                        cmd("edit.undo"), SEP,
+                        cmd("request.rename"), cmd("request.duplicate"), cmd("request.moveUp"),
+                        cmd("request.moveDown"), danger("request.delete"), SEP,
+                        cmd("request.formatJson"))),
+                menus.menu("_Request", List.of(
+                        cmd("request.send"), cmd("request.runAll"), cmd("request.cancel"), SEP,
+                        cmd("palette.requests"), cmd("request.prev"), cmd("request.next"), SEP,
+                        cmd("request.focusUrl"), cmd("request.cycleMethod"),
+                        new Sub("Content-Type", types), cmd("request.bodyFromFile"))),
+                menus.menu("Res_ponse", concat(List.of(
+                        cmd("response.copyCurl"), cmd("response.saveBody"), SEP,
+                        cmd("history.show"), danger("history.clear"), SEP), responseTabs)),
+                menus.menu("E_nvironment", List.of(cmd("env.choose"), cmd("env.edit"))),
+                menus.menu("_View", List.of(
+                        cmd("palette.open"), cmd("view.sidebar"), cmd("view.focusSidebar"),
+                        new Sub("Request Tabs", requestTabs), SEP,
+                        cmd("view.theme"))),
+                // DOCS-07's order: Command Palette · the keyboard reference · Pauta Conformance · About.
+                menus.menu("_Help", List.of(
+                        cmd("palette.open"), cmd("help.shortcuts"), SEP,
+                        cmd("help.pauta"), cmd("help.about"))));
+        bar.setUseSystemMenuBar(mac);
+        bar.getStyleClass().add("app-menu-bar");
+        return bar;
+    }
+
+    private static List<Row> concat(List<Row> a, List<Row> b) {
+        var out = new java.util.ArrayList<Row>(a);
+        out.addAll(b);
+        return out;
+    }
+
+    private Menu menu(String title, List<Row> rows) {
+        var menu = new Menu(title);
+        menu.setMnemonicParsing(true);
+        fill(menu, rows);
+        // MENU-03: enabled states (and titles and chords) are read from the registry each time the menu opens.
+        menu.setOnShowing(e -> refresh(menu));
+        return menu;
+    }
+
+    private void fill(Menu menu, List<Row> rows) {
+        for (Row row : rows) {
+            switch (row) {
+                case Sep s -> menu.getItems().add(new SeparatorMenuItem());
+                case Sub sub -> {
+                    var m = new Menu(sub.title());
+                    fill(m, sub.rows());
+                    m.setOnShowing(e -> refresh(m));
+                    menu.getItems().add(m);
+                }
+                case Cmd c -> {
+                    MenuItem item = item(c);
+                    if (item != null) {
+                        menu.getItems().add(item);
+                    }
+                }
+            }
+        }
+    }
+
+    /** A command's row; null when the registry has no such command. */
+    private @Nullable MenuItem item(Cmd c) {
+        var command = commands.byId(c.id()).orElse(null);
+        if (command == null) {
+            return null;
+        }
+        MenuItem item;
+        if (systemBar) {
+            item = new MenuItem(label(command));
+        } else {
+            var title = new Label(command.title());
+            title.getStyleClass().add("menu-title");
+            var spacer = new Region();
+            HBox.setHgrow(spacer, Priority.ALWAYS);
+            var chord = new Label(command.shortcutText());
+            chord.getStyleClass().add("menu-chord");
+            // The icon column (MENU-02, MENU-18): 22 px with 8 px to the title; no row borrows a glyph (MENU-14).
+            var icon = new Region();
+            icon.setMinWidth(22);
+            icon.setPrefWidth(22);
+            var box = new HBox(8, icon, title, spacer, chord);
+            box.setAlignment(Pos.CENTER_LEFT);
+            box.setMinWidth(260);
+            // The row lays out its own nodes: it carries its text for screen readers (ACC-01).
+            box.setAccessibleText(command.shortcutText().isEmpty()
+                    ? command.title() : command.title() + ", " + command.shortcutText());
+            var custom = new CustomMenuItem(box);
+            custom.setHideOnClick(true);
+            item = custom;
+        }
+        if (c.danger()) {
+            item.getStyleClass().add(Styles.DANGER);
+        }
+        item.setUserData(c.id());
+        item.setOnAction(e -> commands.run(c.id()));
+        return item;
+    }
+
+    private static String label(Commands.Command command) {
+        return command.shortcutText().isEmpty() ? command.title() : command.title() + "\t" + command.shortcutText();
+    }
+
+    /** Re-reads each row's enabled state from its command's gate. */
+    private void refresh(Menu menu) {
+        for (MenuItem item : menu.getItems()) {
+            if (item.getUserData() instanceof String id) {
+                commands.byId(id).ifPresent(c -> item.setDisable(!c.isEnabled()));
+            }
+        }
+    }
+}

@@ -17,6 +17,7 @@ public final class AranaApp extends Application {
     public void start(Stage stage) {
         AppState state = AppState.load();
         var window = new MainWindow(stage, state);
+        window.setUrlOpener(getHostServices()::showDocument);
         window.show();
         // Which folder to open is a look at the disk: made off the FX thread (PERF-01).
         app.arana.run.Io.then(() -> java.util.Optional.ofNullable(folderFrom(Main.folders, state)),

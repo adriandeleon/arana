@@ -222,3 +222,32 @@
 .response-body .text.hl-tag     { -fx-fill: -color-accent-fg; }
 .response-body .text.hl-attr    { -fx-fill: -color-warning-fg; }
 .response-body .text.hl-comment { -fx-fill: -color-fg-subtle; }
+
+/* ---- menu bar ------------------------------------------------------------------------------------------ */
+.app-menu-bar {
+    -fx-background-color: -color-bg-subtle;
+}
+.menu-chord {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+    -fx-padding: 0 0 0 18;
+}
+.menu-item.danger .menu-title {
+    -fx-text-fill: -color-danger-fg;
+}
+
+/* ---- About and the Pauta window --------------------------------------------------------------------- */
+.about-env {
+    -fx-text-fill: -color-fg-muted;
+}
+.pauta-pill {
+    -fx-font-weight: bold;
+    -fx-padding: 2 10 2 10;
+    -fx-background-radius: 10;
+}
+.pauta-pill.complete { -fx-background-color: -color-success-subtle; -fx-text-fill: -color-success-fg; }
+.pauta-pill.core     { -fx-background-color: -color-accent-subtle;  -fx-text-fill: -color-accent-fg; }
+.pauta-pill.partial  { -fx-background-color: -color-warning-subtle; -fx-text-fill: -color-warning-fg; }
+.pauta-reason .text {
+    -fx-fill: -color-fg-default;
+}

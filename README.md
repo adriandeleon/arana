@@ -1,6 +1,10 @@
 # Arana
 
+[![Pauta](https://img.shields.io/badge/Pauta-6.2.0%20%C2%B7%20Partial-d29922)](https://github.com/adriandeleon/arana/blob/master/docs/pauta.md)
+
 A keyboard-first desktop HTTP client for `.http` files, built with Java 25, JavaFX 27 and AtlantaFX.
+
+Working toward [Pauta (the adl desktop apps guidelines)](https://pauta-project.dev/), edition [6.2.0](https://pauta-project.dev/6.2.0/), [Pauta conformance: Partial](https://github.com/adriandeleon/arana/blob/master/docs/pauta.md).
 
 Arana gives you a form UI (method, URL, params, headers, body, auth) over plain `.http` files.
 It is 100% compatible with [Editora](https://editora-project.dev): both apps use the same engine,
@@ -29,7 +33,9 @@ RichTextFX and Flowless, so a checkout builds on its own. To try unreleased engi
 
 ## Keyboard
 
-Everything is a command, every command is in the palette (**Ctrl+K**), and most have a key.
+Everything is a command, every command is in the palette (**Ctrl+K**), and most have a key. The menu bar
+(File, Edit, Request, Response, Environment, View, Help; **F10** or **Alt** opens it) shows each command's
+shortcut. Help → About Arana and Help → Pauta Conformance show the version and the guidelines Arana follows.
 
 | Key | Command |
 |---|---|
