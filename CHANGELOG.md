@@ -42,6 +42,9 @@ Arana has had no release yet; the first will be 0.1.0 (the pom says `0.1.0-SNAPS
 - **Files changed by another program are picked up as they change** (Editora, git), unless you have unsaved
   edits there; Reload (`Ctrl+R`) reads every file again.
 - **The Inter typeface,** bundled and used across the window, dialogs and tooltips.
+- **The palette lists every command,** greyed when it can't run right now, and the line under the list says
+  what the selected command does, or why it can't run ("Open a request first."). Every command has a
+  one-line description.
 - **One Arana per config folder.** Running `arana some/folder` while Arana is open hands the folder to the
   open window, which opens it and comes to the front, instead of starting a second copy. `--new-instance`
   starts a second one anyway.

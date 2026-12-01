@@ -210,14 +210,6 @@
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
-      "rule": "KBD-03",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/keyboard/#kbd-03",
-      "kind": "pending",
-      "reason": "Command names are fixed English text, and commands have no one-line description yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "KBD-04",
       "level": "SHOULD",
       "url": "https://pauta-project.dev/6.2.0/keyboard/#kbd-04",
@@ -607,14 +599,6 @@
       "url": "https://pauta-project.dev/6.2.0/i18n/#intl-14",
       "kind": "pending",
       "reason": "Messages from the bundled HTTP engine stay in English even when your system uses Spanish, French or German.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "PAL-02",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/templates/command-palette/#pal-02",
-      "kind": "pending",
-      "reason": "The palette hides commands that can't run right now and shows no descriptions.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {

@@ -42,7 +42,16 @@ public final class CommandPalette extends StackPane {
             String detail,
             String shortcut,
             @Nullable String method,
-            Runnable action) {}
+            Runnable action,
+            @Nullable String description,
+            @Nullable String unavailable) {
+
+        /** An item that can always run, with no description of its own. */
+        public Item(
+                String kind, String title, String detail, String shortcut, @Nullable String method, Runnable action) {
+            this(kind, title, detail, shortcut, method, action, null, null);
+        }
+    }
 
     public enum Mode {
         ALL("", "Search commands, requests and environments…"),
@@ -74,6 +83,28 @@ public final class CommandPalette extends StackPane {
 
     private record Scored(Item item, int score) {}
 
+    /** The line under the list: the selected row's description, and why it can't run when it can't (PAL-02). */
+    private final Label about = new Label();
+
+    private void describe(@Nullable Scored selected) {
+        Item it = selected == null ? null : selected.item();
+        // A request or an environment says all it has in its row: the line is for a description or a reason.
+        String text = it == null
+                ? ""
+                : it.unavailable() != null ? it.unavailable() : it.description() != null ? it.description() : "";
+        about.setText(text);
+        about.setVisible(!text.isBlank());
+        about.setManaged(!text.isBlank());
+        about.pseudoClassStateChanged(UNAVAILABLE, it != null && it.unavailable() != null);
+    }
+
+    private static final javafx.css.PseudoClass UNAVAILABLE = javafx.css.PseudoClass.getPseudoClass("unavailable");
+
+    /** The text of the line under the list: for the tests. */
+    String about() {
+        return about.getText();
+    }
+
     public CommandPalette(
             Supplier<List<Item>> commands, Supplier<List<Item>> requests, Supplier<List<Item>> environments) {
         this.commands = commands;
@@ -87,7 +118,7 @@ public final class CommandPalette extends StackPane {
         list.getStyleClass().addAll("palette-list", Styles.DENSE);
         list.setAccessibleText("Results");
         list.setCellFactory(lv -> new Row());
-        list.setFixedCellSize(36);
+        Appearance.bind(list.fixedCellSizeProperty(), 36); // follows the UI zoom (WIN-12)
         list.setFocusTraversable(false);
         list.setOnMouseClicked(e -> {
             if (e.getClickCount() == 1) {
@@ -95,7 +126,12 @@ public final class CommandPalette extends StackPane {
             }
         });
 
-        var box = new VBox(search, list);
+        // PAL-02: the description of the row under the cursor, and why it can't run when it can't.
+        about.getStyleClass().addAll("palette-about", Styles.TEXT_SMALL);
+        about.setWrapText(true);
+        about.setMaxWidth(Double.MAX_VALUE);
+        list.getSelectionModel().selectedItemProperty().addListener((obs, o, n) -> describe(n));
+        var box = new VBox(search, list, about);
         box.getStyleClass().add("palette");
         Appearance.bind(box.maxWidthProperty(), 640); // follows the UI zoom (WIN-12)
         box.setMaxHeight(Region.USE_PREF_SIZE);
@@ -323,8 +359,8 @@ public final class CommandPalette extends StackPane {
             filter(); // Enter typed before the queued rebuild ran: act on what the text matches now
         }
         Scored s = list.getSelectionModel().getSelectedItem();
-        if (s == null) {
-            return;
+        if (s == null || s.item().unavailable() != null) {
+            return; // a greyed row stays: the line under the list says why it can't run
         }
         returnFocus = null; // the action decides where focus goes
         hide();
@@ -360,10 +396,15 @@ public final class CommandPalette extends StackPane {
                 row.getChildren().add(Methods.badge(it.method()));
             }
             row.getChildren().addAll(title, detail, spacer, shortcut);
+            // PAL-02: a command that can't run now is listed, greyed; the line under the list says why.
+            row.pseudoClassStateChanged(UNAVAILABLE, it.unavailable() != null);
             // ACC-01: the row reads as its title, its kind, its detail and its chord.
             var said = new StringBuilder(it.title()).append(", ").append(it.kind());
             if (!it.detail().isBlank()) {
                 said.append(", ").append(it.detail());
+            }
+            if (it.unavailable() != null) {
+                said.append(", unavailable: ").append(it.unavailable());
             }
             if (!it.shortcut().isBlank()) {
                 said.append(", ").append(it.shortcut());

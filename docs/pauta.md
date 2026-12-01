@@ -2,9 +2,9 @@
 
 <!-- Generated from src/main/resources/com/arana/pauta.json by PautaConformanceTest (mvn test -Dpauta.write=true). Do not edit by hand. -->
 
-Arana works toward [Pauta 6.2.0](https://pauta-project.dev/6.2.0/), the adl desktop apps guidelines. Its conformance is **Partial**: Arana does not meet every MUST yet: 33 are pending.
+Arana works toward [Pauta 6.2.0](https://pauta-project.dev/6.2.0/), the adl desktop apps guidelines. Its conformance is **Partial**: Arana does not meet every MUST yet: 31 are pending.
 
-117 pending.
+115 pending.
 
 Every rule Arana does not meet yet is listed below, as the app's Pauta window lists it (Help → Pauta Conformance). The pending ones are tracked in their linked issue.
 
@@ -23,11 +23,9 @@ Every rule Arana does not meet yet is listed below, as the app's Pauta window li
 | [INTL-01](https://pauta-project.dev/6.2.0/i18n/#intl-01) | MUST | The app is English only; there are no translations yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [INTL-08](https://pauta-project.dev/6.2.0/i18n/#intl-08) | MUST | There are no translation catalogs yet to keep complete. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [INTL-14](https://pauta-project.dev/6.2.0/i18n/#intl-14) | MUST | Messages from the bundled HTTP engine stay in English even when your system uses Spanish, French or German. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [KBD-03](https://pauta-project.dev/6.2.0/keyboard/#kbd-03) | MUST | Command names are fixed English text, and commands have no one-line description yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [KBD-09](https://pauta-project.dev/6.2.0/keyboard/#kbd-09) | MUST | There are no Emacs or CUA keymaps to choose from yet; every shortcut is fixed in the app. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [KBD-11](https://pauta-project.dev/6.2.0/keyboard/#kbd-11) | MUST | Shortcuts can't be changed yet; every chord is fixed. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [KBD-21](https://pauta-project.dev/6.2.0/keyboard/#kbd-21) | MUST | There is no separate macOS keymap yet; macOS gets the same shortcuts with Cmd in place of Ctrl. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [PAL-02](https://pauta-project.dev/6.2.0/templates/command-palette/#pal-02) | MUST | The palette hides commands that can't run right now and shows no descriptions. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [PAUTA-13](https://pauta-project.dev/6.2.0/conformance/#pauta-13) | MUST | There is no website yet, so there is no conformance page in the user docs. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [PAUTA-15](https://pauta-project.dev/6.2.0/conformance/#pauta-15) | MUST | The read-me's conformance badge and line link a page in the repository, not one on the website. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [PLAT-12](https://pauta-project.dev/6.2.0/platform/#plat-12) | MUST | Test coverage is measured and the build fails if it drops, but it is not yet at the 90% the guidelines ask for. | [#1](https://github.com/adriandeleon/arana/issues/1) |

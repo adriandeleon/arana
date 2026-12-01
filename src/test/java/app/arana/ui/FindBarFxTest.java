@@ -201,7 +201,7 @@ class FindBarFxTest {
         var ran = new AtomicInteger();
         FxTestSupport.run(() -> {
             var commands = new Commands();
-            commands.add("test.esc", "Test", "Esc", "Esc", ran::incrementAndGet);
+            commands.addTitled("test.esc", "Esc", "Esc", ran::incrementAndGet);
             commands.setYield(FindBar::ownsKey);
             commands.install(stage.getScene());
             bar.open();

@@ -4,10 +4,14 @@
 
 - Every user-facing action is a command, registered in `MainWindow#registerCommands` through
   `ui/Commands`. Ids are dotted and grouped by area: `request.send`, `env.choose`, `view.theme`,
-  `help.about`. A command has a category (the palette's group), a title and, where it makes sense, a key.
+  `help.about`. A command has a category (the palette's group), a title and a one-line description, and,
+  where it makes sense, a key. The title and description live in the message catalog,
+  `src/main/resources/app/arana/i18n/messages.properties`, as `command.<id>` and `command.<id>.desc`
+  (KBD-03); a command without both fails `CommandCatalogFxTest`.
 - Keys are `KeyCombination` strings: `Shortcut+Enter`, `Alt+Shift+Up`, `F2`. `Shortcut` is Cmd on macOS
   and Ctrl elsewhere.
-- A command that cannot run now passes an enabled supplier (`this::hasRequest`). One scene-wide key
+- A command that cannot run now passes a gate, `when(this::hasRequest, "noRequest")`: the palette lists it
+  greyed and says why, from the catalog's `unavailable.<reason>` (PAL-02). One scene-wide key
   filter runs the **first enabled** command whose key matches; when two commands share a key (Esc cancels
   a run, else goes back to Run All), registration order decides.
 - The menu bar (`ui/AppMenus`), the palette, buttons and keys all run commands by id. A button runs its

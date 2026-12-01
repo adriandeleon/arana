@@ -40,6 +40,7 @@ The surefire configuration runs the tests on the class path (`useModulePath=fals
 | `NamedControlsFxTest` | ACC-01: every control in every window, dialog, request and response tab, the find bar, the palette, the Message Log, Settings and every menu row has a name a screen reader can say |
 | `RelayoutTest` | PERF-01/08: laying out only the touched sections equals the whole-file layout on thousands of random edits of the sample files; every form edit is laid out locally |
 | `StartupDeferralFxTest` | PERF-14: the first window builds no palette, Message Log, unselected request tab, response result view, Settings or other window |
+| `CommandCatalogFxTest` | KBD-03, PAL-02: every registered command has its title and description in the catalog and the catalog holds no stale one; the palette lists a command that can't run, greyed, with why, and describes the selected one |
 | `HighlightTest` | JSON and XML highlighting covers the whole text, unterminated input included |
 | `PautaConformanceTest` | `pauta.json` against the edition's `rules.json` (`src/test/resources/pauta-rules.json`); the conformance computed from it; the README's badge and "Working toward" line; `docs/pauta.md` generated from it; `AGENTS.md`'s Pauta section names the edition and links its `llms.txt` files |
 
