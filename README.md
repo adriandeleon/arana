@@ -22,7 +22,9 @@ Start its echo server with `python3 samples/demo/server.py`, then open the folde
 `./arana samples/demo`.
 
 `mvn javafx:run` starts the app too. `mvn verify` runs the tests.
-The engine must be installed first: `mvn install` in `../editora-http`.
+The engine is a pinned release (`editora-http.version` in `pom.xml`), vendored in `m2-repo` with
+RichTextFX and Flowless, so a checkout builds on its own. To try unreleased engine changes,
+`mvn install` a snapshot in `../editora-http` and pass `-Deditora-http.version=<its version>`.
 
 ## Keyboard
 

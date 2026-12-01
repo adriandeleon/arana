@@ -17,7 +17,8 @@
         <atlantafx.version>3.0.0</atlantafx.version>
         <ikonli.version>12.4.0</ikonli.version>
         <jackson.version>2.23.0</jackson.version>
-        <editora-http.version>0.1.0-SNAPSHOT</editora-http.version>
+        <!-- Pinned release of github.com/adriandeleon/editora-http (tag v0.1.1), vendored in m2-repo. -->
+        <editora-http.version>0.1.1</editora-http.version>
         <junit.version>6.1.3</junit.version>
         <!-- Editora's fork of RichTextFX and Flowless (github.com/adriandeleon/RichTextFX), same versions. -->
         <richtextfx.version>0.11.7-inlay.4</richtextfx.version>
@@ -27,11 +28,12 @@
     </properties>
 
     <!-- In-project Maven repository with Editora's RichTextFX and Flowless forks, vendored the way Editora
-         vendors them (same id), so a checkout builds with no external registry. -->
+         vendors them (same id), and the editora-http engine release, so a checkout builds with no external
+         registry and no sibling repository. -->
     <repositories>
         <repository>
             <id>in-project-fork</id>
-            <name>In-project vendored artifacts (RichTextFX and Flowless forks)</name>
+            <name>In-project vendored artifacts (RichTextFX and Flowless forks, editora-http)</name>
             <url>file://${project.basedir}/m2-repo</url>
             <releases>
                 <enabled>true</enabled>
