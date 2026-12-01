@@ -335,6 +335,43 @@
     -fx-pref-height: 28px;
 }
 
+/* ---- Settings (SET-02) ------------------------------------------------------------------------------------ */
+.settings-top {
+    -fx-background-color: -color-bg-subtle;
+    -fx-border-color: -color-border-muted;
+    -fx-border-width: 0 0 1 0;
+}
+.settings-search-icon {
+    -fx-icon-color: -color-fg-muted;
+    -fx-icon-size: 16px;
+}
+.settings-nav .list-cell {
+    -fx-graphic-text-gap: 10px;
+    -fx-padding: 6 10 6 10;
+}
+.settings-page-icon {
+    -fx-icon-color: -color-fg-muted;
+    -fx-icon-size: 16px;
+}
+.settings-nav .list-cell:selected .settings-page-icon {
+    -fx-icon-color: -color-accent-fg;
+}
+.settings-nav .list-cell.no-match {
+    -fx-opacity: 0.45;
+}
+.settings-scroll,
+.settings-scroll > .viewport {
+    -fx-background-color: -color-bg-default;
+}
+.setting-row {
+    -fx-padding: 4 0 8 0;
+    -fx-border-color: -color-border-muted;
+    -fx-border-width: 0 0 1 0;
+}
+.setting-title {
+    -fx-font-weight: bold;
+}
+
 /* ---- focus ring (KBD-16, ICON-12) ------------------------------------------------------------------------
    One layer for every control, drawn in the -focus-ring color (on .root above) only for keyboard focus: 3:1 or
    better on every surface in both themes (StyleContrastTest). Keep this block LAST: rules of equal specificity are

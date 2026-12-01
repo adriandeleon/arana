@@ -22,7 +22,7 @@ engine, `mvn install` a snapshot in `../editora-http` and pass `-Deditora-http.v
 | `cli` | The command line, pure | `CommandLine` (`--help`, `--version`, `--report`, `--config-dir`, `--dev`, folders; no toolkit, no I/O) |
 | `config` | Where the config folder is | `ConfigDir` (the one resolver, and the one-time copy from the old folder) |
 | `doc` | The files, pure of JavaFX | `HttpDocument` (one file's text, its requests as the engine lays them out, line replacements, undo, save jobs), `RequestForm` (one request's editable parts, read from and written back to its lines), `Sections` (directives, `###` titles, `# @name`), `Workspace` (a folder of `.http`/`.rest` files), `FolderWatcher` (file-system events on a thread of its own) |
-| `run` | Running and remembering | `Runner` (sends through the engine as Editora does: env lookup, one chaining session per file, the secret and script questions), `History` (per-file history in Editora's files, on its own thread), `Io` (the one background thread for file work, and `Io.then` back to the FX thread), `AppState` (Arana's own settings and window state) |
+| `run` | Running and remembering | `Runner` (sends through the engine as Editora does: env lookup, one chaining session per file, the secret and script questions), `History` (per-file history in Editora's files, on its own thread), `Io` (the one background thread for file work, and `Io.then` back to the FX thread), `AppState` (Arana's own settings and window state), `ConfigBackup` (Export and Import Configuration: a timestamped `.zip` of the config folder, read back with size, path and version checks, applied by part) |
 | `report` | Report a Problem, pure of JavaFX | `ProblemReport` (the report and the prefilled `bug_report.yml` link, with the report left out past 7,500 characters), `Redactor` (home paths, user and host names, e-mail, credentials, tokens, IPs), `ReportCommand` (`--report`), `Browser` (opens a link without the toolkit) |
 | `update` | The update check, pure of JavaFX | `UpdateService` (GitHub's `releases/latest`, blocking, run off the FX thread), `UpdateCheck` (parsing, version order, once a day) |
 | `ui` | Everything JavaFX | see below |
@@ -68,7 +68,9 @@ engine, `mvn install` a snapshot in `../editora-http` and pass `-Deditora-http.v
   emits `.hl-*` style classes for RichTextFX.
 - `Dialogs`: every question Arana asks: `confirm` (red action, Cancel the default), the secrets and
   scripts trust questions, the environment editor, the unsaved-edits choice at quit.
-- `SettingsWindow`: pages that apply and save each change as it is made.
+- `SettingsWindow`: pages with icons, a search above them (`SettingsSearch` ranks a row by title, then
+  description and visible text, then page and keywords; whole words above word starts), rows that apply and
+  save each change as it is made. Each setting row names the palette command that changes it.
 - Diagnostics: every message goes through `MainWindow.echo`, which styles the status bar's echo area by
   severity and adds it to `MessageLog` (bounded, in memory). `MessageLogView` is its card above the status bar,
   shown through `OverlayHost` (an in-scene card, never a `Popup`). `DebugLogWindow` is modeless;

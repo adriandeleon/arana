@@ -156,6 +156,27 @@ public final class AppState {
         }
     }
 
+    /**
+     * A {@code state.json} tree from elsewhere, as an import reads it: migrated to this build's schema and clamped.
+     * Null when a newer Arana wrote it; an exception when it is not a state at all.
+     */
+    static @Nullable AppState fromTree(ObjectNode tree) throws IOException {
+        ObjectNode node = tree.deepCopy();
+        int version = node.path("schemaVersion").asInt(0);
+        if (version > SCHEMA_VERSION) {
+            return null;
+        }
+        for (int v = Math.max(0, version); v < SCHEMA_VERSION; v++) {
+            node = MIGRATIONS.get(v).apply(node);
+            node.put("schemaVersion", v + 1);
+        }
+        try {
+            return MAPPER.treeToValue(node, AppState.class).clamped();
+        } catch (RuntimeException e) {
+            throw new IOException("not a settings file", e);
+        }
+    }
+
     /** Keeps {@code file} as {@code <name>.<tag>.bak} beside it, and gives defaults. */
     private static AppState backUp(Path file, String tag, @Nullable Exception why) {
         Path backup = file.resolveSibling(file.getFileName() + "." + tag + ".bak");

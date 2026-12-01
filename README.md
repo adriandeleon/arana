@@ -114,16 +114,25 @@ numbers are set in Settings.
 
 ## Settings (Ctrl+,)
 
-| Section | What it sets |
+| Page | What it sets |
 |---|---|
 | Appearance | Theme, code font size, response wrap, line numbers |
 | Requests & scripts | Node.js path (Browse / Detect), script timeout |
 | History | Share with Editora, where history is kept, clear this file's history |
 | Trusted folders | Folders whose secrets and scripts run without asking (remove with Delete) |
-| Keyboard | Every command and its shortcut, filterable |
+| Keyboard | Every command and its shortcut |
 | Updates | The once-a-day update check (on by default), and Check now |
+| Backup | Export your settings to a `.zip`, or import them from one |
 
-Settings apply immediately and are saved as you change them.
+The search field at the top finds a setting by its name, its description or a related word, opens its page
+and hides everything else; Esc empties it. Settings apply immediately and are saved as you change them. Every
+setting also has a command in the palette (`Ctrl+K`), such as *Toggle line numbers in the response body* or
+*Code font size…*.
+
+**Export settings…** writes `arana-config-<date>-<time>.zip` with your settings (not the logs, the cache or
+the response history). **Import settings…** reads one back and asks which parts to take: preferences, recent
+folders and environment choices, and trusted folders (unticked unless you tick it). The window's size and the
+request you had open stay as they are on this computer.
 
 ## State
 

@@ -1,18 +1,23 @@
 package app.arana.ui;
 
+import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
-import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
 
 import javafx.collections.FXCollections;
+import javafx.collections.transformation.FilteredList;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
-import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.RadioButton;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -22,25 +27,53 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyCodeCombination;
 import javafx.scene.input.KeyCombination;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
-import javafx.scene.layout.StackPane;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 import app.arana.run.AppState;
+import atlantafx.base.controls.ToggleSwitch;
 import atlantafx.base.theme.Styles;
 import com.editora.http.history.HttpHistory;
 import org.jspecify.annotations.Nullable;
+import org.kordamp.ikonli.Ikon;
+import org.kordamp.ikonli.javafx.FontIcon;
+import org.kordamp.ikonli.material2.Material2AL;
+import org.kordamp.ikonli.material2.Material2MZ;
 
 /**
- * Arana's settings, one section per page. Every change applies at once and is saved when made: there is no
- * OK/Cancel. Keyboard: Up/Down (or Ctrl+1…5) pick a section, Tab moves through it, Esc closes.
+ * Arana's settings (SET-02): a sidebar of pages with icons on the left, the open page on the right and a search field
+ * above both. The search finds a row by its title, description, visible text, page and keywords, opens the page with
+ * the best match and hides every row that does not match (SET-03, {@link SettingsSearch}). Every change applies at
+ * once and is saved when made: there is no OK/Cancel (SET-04). Every setting a row changes has a palette command too
+ * (SET-06): the row names it. Keyboard: the search has the focus on open; Down goes to the pages, Ctrl+1…7 picks one,
+ * Tab moves through it, Esc empties the search and then closes.
  */
 final class SettingsWindow {
+
+    /** The pages, in sidebar order, with their icons. */
+    enum Page {
+        APPEARANCE("Appearance", Material2AL.COLOR_LENS),
+        REQUESTS("Requests & scripts", Material2AL.CODE),
+        HISTORY("History", Material2AL.HISTORY),
+        TRUSTED("Trusted folders", Material2MZ.SECURITY),
+        KEYBOARD("Keyboard", Material2AL.KEYBOARD),
+        UPDATES("Updates", Material2MZ.SYSTEM_UPDATE_ALT),
+        BACKUP("Backup", Material2MZ.SETTINGS_BACKUP_RESTORE);
+
+        final String title;
+        final Ikon icon;
+
+        Page(String title, Ikon icon) {
+            this.title = title;
+            this.icon = icon;
+        }
+    }
 
     /** What the main window does when a setting changes. */
     interface Hooks {
@@ -59,13 +92,46 @@ final class SettingsWindow {
         boolean removeTrusted(String folder);
     }
 
+    /**
+     * A searchable row. {@code command} is the palette command that changes the row's setting (SET-06), or null for a
+     * row that only shows something or runs an action, which {@code setting} false says.
+     */
+    record Row(
+            Page page,
+            Node node,
+            SettingsSearch.Entry entry,
+            @Nullable String command,
+            boolean setting) {}
+
+    /** A key binding as the Keyboard page lists it. */
+    public record Binding(String command, String category, String shortcut) {
+        public String getCommand() {
+            return command;
+        }
+
+        public String getCategory() {
+            return category;
+        }
+
+        public String getShortcut() {
+            return shortcut;
+        }
+    }
+
     private final Stage stage = new Stage();
     private final AppState state;
     private final Hooks hooks;
     private final Commands commands;
-    private final ListView<String> nav = new ListView<>();
-    private final StackPane page = new StackPane();
-    /** The label bound to the main window's Detect result, unbound when Settings closes. */
+    private final TextField search = new TextField();
+    private final ListView<Page> sidebar = new ListView<>();
+    private final ScrollPane scroll = new ScrollPane();
+    private final Map<Page, VBox> pages = new EnumMap<>(Page.class);
+    private final Map<Page, Boolean> pageHits = new EnumMap<>(Page.class);
+    private final List<Row> rows = new ArrayList<>();
+    private final Map<Binding, SettingsSearch.Entry> bindingEntries = new java.util.LinkedHashMap<>();
+    private FilteredList<Binding> bindings = new FilteredList<>(FXCollections.observableArrayList());
+    private final Debounce searching = new Debounce(() -> applySearch(search.getText()));
+    /** The label bound to the main window's Detect result, unbound when Settings closes or rebuilds. */
     private @Nullable Label nodeFound;
 
     SettingsWindow(Stage owner, AppState state, Commands commands, Hooks hooks) {
@@ -76,66 +142,135 @@ final class SettingsWindow {
         stage.initModality(Modality.WINDOW_MODAL);
         stage.setTitle("Settings");
 
-        List<String> sections =
-                List.of("Appearance", "Requests & scripts", "History", "Trusted folders", "Keyboard", "Updates");
-        nav.setItems(FXCollections.observableArrayList(sections));
-        nav.getStyleClass().addAll("settings-nav", Styles.DENSE);
-        nav.setPrefWidth(190);
-        nav.getSelectionModel().selectedIndexProperty().addListener((obs, o, n) -> show(n.intValue()));
+        search.setPromptText("Search settings");
+        search.setAccessibleText("Search settings");
+        search.getStyleClass().add("settings-search");
+        search.textProperty().addListener((obs, old, text) -> searching.request());
+        var lens = new FontIcon(Material2MZ.SEARCH);
+        lens.getStyleClass().add("settings-search-icon");
+        var top = new HBox(8, lens, search);
+        HBox.setHgrow(search, Priority.ALWAYS);
+        top.setAlignment(Pos.CENTER_LEFT);
+        top.setPadding(new Insets(10, 12, 10, 12));
+        top.getStyleClass().add("settings-top");
 
-        var root = new BorderPane(page);
-        root.setLeft(nav);
-        page.setPadding(new Insets(20, 24, 20, 24));
-        page.setAlignment(Pos.TOP_LEFT);
-        var scene = new Scene(root, 860, 560);
-        scene.getStylesheets().addAll(owner.getScene().getStylesheets());
-        root.getStyleClass().addAll(owner.getScene().getRoot().getStyleClass());
-        scene.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, e -> {
-            if (e.getCode() == KeyCode.ESCAPE) {
-                stage.close();
-                e.consume();
-            }
-            for (int i = 0; i < sections.size(); i++) {
-                if (new KeyCodeCombination(KeyCode.getKeyCode(String.valueOf(i + 1)), KeyCombination.SHORTCUT_DOWN)
-                        .match(e)) {
-                    nav.getSelectionModel().select(i);
-                    nav.requestFocus();
-                    e.consume();
-                }
+        sidebar.getItems().setAll(Page.values());
+        sidebar.setCellFactory(v -> new PageCell());
+        sidebar.getStyleClass().addAll("settings-nav", Styles.DENSE);
+        sidebar.setAccessibleText("Settings pages");
+        sidebar.setPrefWidth(200);
+        sidebar.getSelectionModel().selectedItemProperty().addListener((obs, old, p) -> {
+            if (p != null) {
+                scroll.setContent(pages.get(p));
+                scroll.setVvalue(0);
             }
         });
+        scroll.setFitToWidth(true);
+        scroll.getStyleClass().add("settings-scroll");
+
+        build();
+
+        var root = new BorderPane(scroll);
+        root.setTop(top);
+        root.setLeft(sidebar);
+        var scene = new Scene(root, 900, 600);
+        scene.getStylesheets().addAll(owner.getScene().getStylesheets());
+        root.getStyleClass().addAll(owner.getScene().getRoot().getStyleClass());
+        root.getStyleClass().add("settings-window");
+        scene.addEventFilter(KeyEvent.KEY_PRESSED, this::onKey);
         stage.setScene(scene);
         // Closing releases what Settings bound to the main window (PERF-13), then saves.
         stage.setOnHidden(e -> {
-            if (nodeFound != null) {
-                nodeFound.textProperty().unbind();
-            }
+            searching.cancel();
+            unbind();
             state.saveSoon();
         });
+        sidebar.getSelectionModel().select(Page.APPEARANCE);
+    }
+
+    private void onKey(KeyEvent e) {
+        if (e.getCode() == KeyCode.ESCAPE) {
+            // One layer at a time: a search with something in it empties first, then Esc closes.
+            if (search.isFocused() && !search.getText().isEmpty()) {
+                search.clear();
+            } else {
+                stage.close();
+            }
+            e.consume();
+            return;
+        }
+        if (e.getCode() == KeyCode.DOWN && search.isFocused()) {
+            sidebar.requestFocus();
+            e.consume();
+            return;
+        }
+        Page[] all = Page.values();
+        for (int i = 0; i < all.length; i++) {
+            if (new KeyCodeCombination(KeyCode.getKeyCode(String.valueOf(i + 1)), KeyCombination.SHORTCUT_DOWN)
+                    .match(e)) {
+                sidebar.getSelectionModel().select(all[i]);
+                sidebar.requestFocus();
+                e.consume();
+            }
+        }
     }
 
     void show() {
-        nav.getSelectionModel().select(0);
-        stage.show();
-        nav.requestFocus();
+        show(Page.APPEARANCE);
     }
 
-    private void show(int section) {
-        Node content = switch (section) {
-            case 0 -> appearance();
-            case 1 -> requests();
-            case 2 -> history();
-            case 3 -> trusted();
-            case 4 -> keyboard();
-            case 5 -> updates();
-            default -> new Label("");
-        };
-        page.getChildren().setAll(content);
+    /** Opens the window on {@code page}, the focus in the search field. */
+    void show(Page page) {
+        sidebar.getSelectionModel().select(page);
+        stage.show();
+        stage.toFront();
+        search.requestFocus();
+    }
+
+    /** Builds every page again from the settings as they are now (after an import), keeping the page and search. */
+    void reload() {
+        Page showing = sidebar.getSelectionModel().getSelectedItem();
+        build();
+        scroll.setContent(pages.get(showing == null ? Page.APPEARANCE : showing));
+        applySearch(search.getText());
+        if (search.getText().isBlank() && showing != null) {
+            sidebar.getSelectionModel().select(showing);
+        }
+    }
+
+    private void build() {
+        unbind();
+        rows.clear();
+        bindingEntries.clear();
+        for (Page page : Page.values()) {
+            var content = new VBox(14);
+            content.getStyleClass().add("settings-page");
+            content.setPadding(new Insets(18, 24, 24, 24));
+            content.setFillWidth(true);
+            var title = new Label(page.title);
+            title.getStyleClass().add(Styles.TITLE_3);
+            content.getChildren().add(title);
+            pages.put(page, content);
+        }
+        appearance();
+        requests();
+        history();
+        trusted();
+        keyboard();
+        updates();
+        backup();
+    }
+
+    private void unbind() {
+        if (nodeFound != null) {
+            nodeFound.textProperty().unbind();
+            nodeFound = null;
+        }
     }
 
     // ------------------------------------------------------------------------------------------- pages
 
-    private Node appearance() {
+    private void appearance() {
         var dark = new RadioButton("Dark");
         var light = new RadioButton("Light");
         var group = new ToggleGroup();
@@ -147,11 +282,18 @@ final class SettingsWindow {
             state.saveSoon();
             hooks.themeChanged();
         });
+        row(
+                Page.APPEARANCE,
+                "Theme",
+                "Dark or light, for the whole window.",
+                new HBox(16, dark, light),
+                "view.theme",
+                "dark light mode colour color");
 
         var size = new Spinner<Double>(AppState.MIN_CODE_FONT, AppState.MAX_CODE_FONT, state.codeFontSize, 0.5);
         size.setEditable(true);
         size.setPrefWidth(100);
-        validated(size, 9, 24, false, "a size from 9 to 24");
+        validated(size, AppState.MIN_CODE_FONT, AppState.MAX_CODE_FONT, false, "a size from 9 to 24");
         size.valueProperty().addListener((obs, o, n) -> {
             if (!isValid(size)) {
                 return;
@@ -160,47 +302,39 @@ final class SettingsWindow {
             state.saveSoon();
             hooks.codeFontChanged();
         });
+        row(
+                Page.APPEARANCE,
+                "Code font size",
+                "The URL, bodies, scripts and responses, in pixels.",
+                size,
+                "settings.codeFontSize",
+                "text zoom larger smaller monospace");
 
-        var wrap = new CheckBox("Wrap long lines in the response body");
-        wrap.setSelected(state.wrapResponse);
-        wrap.selectedProperty().addListener((obs, o, n) -> {
-            state.wrapResponse = n;
-            state.saveSoon();
-            hooks.responseViewChanged();
-        });
-        var numbers = new CheckBox("Line numbers in the response body");
-        numbers.setSelected(state.lineNumbers);
-        numbers.selectedProperty().addListener((obs, o, n) -> {
-            state.lineNumbers = n;
-            state.saveSoon();
-            hooks.responseViewChanged();
-        });
-
-        var grid = grid();
-        grid.addRow(0, label("Theme"), new HBox(16, dark, light), hint(Icons.commandName(commands, "view.theme")));
-        grid.addRow(1, label("Code font size"), size, hint("URL, bodies and responses"));
-        return page("Appearance", grid, wrap, numbers);
+        row(
+                Page.APPEARANCE,
+                "Wrap long lines",
+                "Wrap the response body's long lines instead of scrolling sideways.",
+                toggle(state.wrapResponse, on -> {
+                    state.wrapResponse = on;
+                    state.saveSoon();
+                    hooks.responseViewChanged();
+                }),
+                "view.wrapResponse",
+                "word wrap response body horizontal scroll");
+        row(
+                Page.APPEARANCE,
+                "Line numbers",
+                "Number the response body's lines.",
+                toggle(state.lineNumbers, on -> {
+                    state.lineNumbers = on;
+                    state.saveSoon();
+                    hooks.responseViewChanged();
+                }),
+                "view.lineNumbers",
+                "gutter response body");
     }
 
-    /** The automatic update check's off switch (DIAG-10); Check now runs the command. */
-    private Node updates() {
-        var auto = new CheckBox("Check for updates automatically");
-        auto.setSelected(state.checkForUpdates);
-        auto.selectedProperty().addListener((obs, o, n) -> {
-            state.checkForUpdates = n;
-            state.saveSoon();
-        });
-        var now = new Button("Check now");
-        now.setOnAction(e -> commands.run("help.checkForUpdates"));
-        Icons.command(now, commands, "help.checkForUpdates");
-        var about = hint("Once a day, a few seconds after Arana starts, it asks GitHub for the latest release and says "
-                + "in the status bar when there is a newer one. It never downloads or installs anything.");
-        about.setWrapText(true);
-        about.setMaxWidth(520);
-        return page("Updates", auto, about, now);
-    }
-
-    private Node requests() {
+    private void requests() {
         var node = new TextField(state.nodePath);
         node.setPromptText("node (found on your PATH)");
         node.getStyleClass().add("mono");
@@ -241,12 +375,30 @@ final class SettingsWindow {
             commands.run("node.choose");
             node.setText(state.nodePath);
         });
+        Icons.command(browse, commands, "node.choose");
         var found = new Label();
         found.getStyleClass().addAll(Styles.TEXT_MUTED, Styles.TEXT_SMALL, "mono");
         found.textProperty().bind(hooks.nodeDetection());
         nodeFound = found;
         var detect = new Button("Detect");
         detect.setOnAction(e -> commands.run("node.detect"));
+        Icons.command(detect, commands, "node.detect");
+        HBox.setHgrow(node, Priority.ALWAYS);
+        // What Detect found and what is wrong with the path take room only when they say something.
+        for (Label said : List.of(found, nodeProblem)) {
+            said.managedProperty().bind(said.textProperty().isNotEmpty());
+            said.visibleProperty().bind(said.managedProperty());
+        }
+        var line = new HBox(6, node, browse, detect);
+        line.setAlignment(Pos.CENTER_LEFT);
+        block(
+                Page.REQUESTS,
+                "Node.js",
+                "Runs response handlers (> {% %}) and pre-request scripts (< {% %}), as in Editora. Empty uses the "
+                        + "node on your PATH.",
+                new VBox(4, line, found, nodeProblem),
+                "node.choose",
+                "javascript js handler script runtime path program");
 
         var timeout = new Spinner<Integer>(
                 AppState.MIN_SCRIPT_TIMEOUT, AppState.MAX_SCRIPT_TIMEOUT, state.scriptTimeoutSeconds, 1);
@@ -260,47 +412,63 @@ final class SettingsWindow {
             state.scriptTimeoutSeconds = n;
             state.saveSoon();
         });
-
-        var grid = grid();
-        grid.addRow(0, label("Node.js"), new HBox(6, node, browse, detect));
-        grid.add(new VBox(2, found, nodeProblem), 1, 1);
-        grid.addRow(
-                2, label("Script timeout"), new HBox(8, timeout, hint("seconds, per handler or pre-request script")));
-        var note = hint("Response handlers (> {% %}) and pre-request scripts (< {% %}) run with Node.js, "
-                + "as in Editora. Connect and request timeouts are set per request with # @timeout and "
-                + "# @connection-timeout (the Options tab).");
-        note.setWrapText(true);
-        return page("Requests & scripts", grid, note);
+        row(
+                Page.REQUESTS,
+                "Script timeout",
+                "Seconds each handler or pre-request script may run before it is stopped.",
+                timeout,
+                "settings.scriptTimeout",
+                "seconds limit node javascript");
+        note(
+                Page.REQUESTS,
+                "Connect and request timeouts are set per request with # @timeout and # @connection-timeout (the "
+                        + "Options tab).",
+                "timeout connection request");
     }
 
-    private Node history() {
-        var share = new CheckBox("Share response history with Editora");
-        share.setSelected(state.shareHistoryWithEditora);
+    private void history() {
         var where = hint("");
         Runnable describe = () -> where.setText("Kept in "
                 + (state.shareHistoryWithEditora ? HttpHistory.editoraConfigDir() : AppState.configDir())
                         .resolve("http-history"));
         describe.run();
-        share.selectedProperty().addListener((obs, o, n) -> {
-            state.shareHistoryWithEditora = n;
-            state.saveSoon();
-            describe.run();
-            hooks.historyPlaceChanged();
-        });
-        var clear = new Button("Clear history of the current file…");
+        row(
+                Page.HISTORY,
+                "Share response history with Editora",
+                "The last " + HttpHistory.MAX_RESPONSES + " responses of each .http file and the environment chosen "
+                        + "for it are the same in both apps.",
+                toggle(state.shareHistoryWithEditora, on -> {
+                    state.shareHistoryWithEditora = on;
+                    state.saveSoon();
+                    describe.run();
+                    hooks.historyPlaceChanged();
+                }),
+                "history.share",
+                "editora responses saved");
+        note(Page.HISTORY, where, "folder path location");
+        note(
+                Page.HISTORY,
+                "Credential headers and the values of $env / $dotenv secrets are masked before anything is saved; "
+                        + "bodies over 1 MB are cut; # @no-log requests are never saved.",
+                "secrets privacy mask");
+        var clear = new Button("Clear…");
+        clear.getStyleClass().add(Styles.DANGER);
         clear.setOnAction(e -> commands.run("history.clear"));
-        var note = hint("Shared, the last " + HttpHistory.MAX_RESPONSES + " responses of each .http file and the "
-                + "environment chosen for it are the same in both apps. Credential headers and the values of $env / "
-                + "$dotenv secrets are masked before anything is saved; bodies over 1 MB are cut; # @no-log requests "
-                + "are never saved.");
-        note.setWrapText(true);
-        return page("History", share, where, note, clear);
+        Icons.command(clear, commands, "history.clear");
+        action(
+                Page.HISTORY,
+                "Clear history of the current file",
+                "Asks first; this can't be undone.",
+                clear,
+                "delete remove responses");
     }
 
-    private Node trusted() {
+    private void trusted() {
         var list = new ListView<String>(FXCollections.observableArrayList(state.trustedFolders));
         list.getStyleClass().add("mono");
-        list.setPrefHeight(280);
+        list.setPrefHeight(240);
+        list.setAccessibleText("Trusted folders");
+        list.setPlaceholder(new Label("No trusted folders"));
         var remove = new Button("Remove");
         remove.disableProperty()
                 .bind(list.getSelectionModel().selectedItemProperty().isNull());
@@ -311,70 +479,244 @@ final class SettingsWindow {
             }
         };
         remove.setOnAction(e -> removeSelected.run());
+        Icons.command(remove, commands, "trust.remove");
         list.setOnKeyPressed(e -> {
             if (e.getCode() == KeyCode.DELETE || e.getCode() == KeyCode.BACK_SPACE) {
                 removeSelected.run();
             }
         });
-        var note = hint("Requests in these folders may read secrets ($env, $dotenv) and run scripts without asking. "
-                + "Answer \"Trust folder\" when Arana asks to add one.");
-        note.setWrapText(true);
-        VBox.setVgrow(list, Priority.ALWAYS);
-        return page("Trusted folders", note, list, remove);
+        var box = new VBox(8, list, remove);
+        // The list is what was answered "Trust folder"; removing one is an action, with its command.
+        actionBlock(
+                Page.TRUSTED,
+                "Trusted folders",
+                "Requests in these folders may read secrets ($env, $dotenv) and run scripts without asking. Answer "
+                        + "\"Trust folder\" when Arana asks to add one.",
+                box,
+                "trust secrets scripts security allow");
     }
 
-    private Node keyboard() {
-        record Row(String command, String category, String shortcut) {
-            public String getCommand() {
-                return command;
-            }
-
-            public String getCategory() {
-                return category;
-            }
-
-            public String getShortcut() {
-                return shortcut;
-            }
-        }
-        var rows = FXCollections.<Row>observableArrayList();
+    private void keyboard() {
+        var all = FXCollections.<Binding>observableArrayList();
         for (var c : commands.all()) {
-            rows.add(new Row(c.title(), c.category(), c.shortcutText()));
+            var b = new Binding(c.title(), c.category(), c.shortcutText());
+            all.add(b);
+            bindingEntries.put(
+                    b,
+                    new SettingsSearch.Entry(
+                            c.title(), c.category(), c.shortcutText(), Page.KEYBOARD.title, "shortcut key binding"));
         }
-        var table = new TableView<>(rows);
-        var cmd = new TableColumn<Row, String>("Command");
+        bindings = new FilteredList<>(all);
+        var table = new TableView<>(bindings);
+        var cmd = new TableColumn<Binding, String>("Command");
         cmd.setCellValueFactory(new PropertyValueFactory<>("command"));
         cmd.setPrefWidth(320);
-        var cat = new TableColumn<Row, String>("Category");
+        var cat = new TableColumn<Binding, String>("Category");
         cat.setCellValueFactory(new PropertyValueFactory<>("category"));
         cat.setPrefWidth(120);
-        var key = new TableColumn<Row, String>("Shortcut");
+        var key = new TableColumn<Binding, String>("Shortcut");
         key.setCellValueFactory(new PropertyValueFactory<>("shortcut"));
         key.setPrefWidth(160);
         table.getColumns().setAll(List.of(cmd, cat, key));
         table.getStyleClass().add(Styles.DENSE);
-        var filter = new TextField();
-        filter.setPromptText("Filter…");
-        boolean[] filterPending = {false};
-        filter.textProperty().addListener((obs, o, n) -> {
-            if (filterPending[0]) {
-                return; // one rebuild per pass, with the text as it is then (PERF-06)
+        table.setPrefHeight(380);
+        table.setAccessibleText("Shortcuts");
+        var page = page(Page.KEYBOARD);
+        var hint = hint("Every command is also in the command palette (" + Icons.chord(commands, "palette.show")
+                + "). The search above narrows this list.");
+        hint.setWrapText(true);
+        page.getChildren().addAll(hint, table);
+    }
+
+    private void updates() {
+        row(
+                Page.UPDATES,
+                "Check for updates automatically",
+                "Once a day, a few seconds after Arana starts, it asks GitHub for the latest release and says in the "
+                        + "status bar when there is a newer one. It never downloads or installs anything.",
+                toggle(state.checkForUpdates, on -> {
+                    state.checkForUpdates = on;
+                    state.saveSoon();
+                }),
+                "settings.checkForUpdates",
+                "release version network github");
+        var now = new Button("Check now");
+        now.setOnAction(e -> commands.run("help.checkForUpdates"));
+        Icons.command(now, commands, "help.checkForUpdates");
+        action(Page.UPDATES, "Check for updates", "Asks GitHub now.", now, "release version");
+    }
+
+    private void backup() {
+        var folder = new Label(AppState.configDir().toString().replace(System.getProperty("user.home"), "~"));
+        folder.getStyleClass().addAll("mono", Styles.TEXT_SMALL);
+        folder.setWrapText(true);
+        note(Page.BACKUP, "Arana keeps its settings in", "config folder directory path location");
+        note(Page.BACKUP, folder, "config folder directory path location");
+        var export = new Button("Export…");
+        export.setOnAction(e -> commands.run("config.export"));
+        Icons.command(export, commands, "config.export");
+        action(
+                Page.BACKUP,
+                "Export settings",
+                "Saves your settings to a .zip, named with the date and time, to keep or to take to another computer.",
+                export,
+                "backup zip save copy");
+        var importButton = new Button("Import…");
+        importButton.setOnAction(e -> commands.run("config.import"));
+        Icons.command(importButton, commands, "config.import");
+        action(
+                Page.BACKUP,
+                "Import settings",
+                "Restores settings from an exported .zip. You choose which parts to take; this computer's window "
+                        + "size and open request stay as they are.",
+                importButton,
+                "backup zip restore load");
+    }
+
+    // ----------------------------------------------------------------------------------------- rows
+
+    private VBox page(Page page) {
+        return Objects.requireNonNull(pages.get(page));
+    }
+
+    /** A setting: its title and description on the left, its control on the right, and its palette command. */
+    private void row(Page page, String title, String description, Node control, String command, String keywords) {
+        addRow(page, title, description, control, command, true, false, keywords);
+    }
+
+    /** A setting whose control is too wide for the right: title and description above it. */
+    private void block(Page page, String title, String description, Node control, String command, String keywords) {
+        addRow(page, title, description, control, command, true, true, keywords);
+    }
+
+    /** A row that runs an action (its button runs a command): no setting of its own. */
+    private void action(Page page, String title, String description, Node control, String keywords) {
+        addRow(page, title, description, control, null, false, false, keywords);
+    }
+
+    private void actionBlock(Page page, String title, String description, Node control, String keywords) {
+        addRow(page, title, description, control, null, false, true, keywords);
+    }
+
+    /** A paragraph that only says something. */
+    private void note(Page page, String text, String keywords) {
+        var label = hint(text);
+        label.setWrapText(true);
+        note(page, label, keywords);
+    }
+
+    private void note(Page page, Label label, String keywords) {
+        label.getStyleClass().add("setting-note");
+        page(page).getChildren().add(label);
+        rows.add(
+                new Row(page, label, new SettingsSearch.Entry("", label.getText(), page.title, keywords), null, false));
+    }
+
+    private void addRow(
+            Page page,
+            String title,
+            String description,
+            Node control,
+            @Nullable String command,
+            boolean setting,
+            boolean stacked,
+            String keywords) {
+        var name = new Label(title);
+        name.getStyleClass().add("setting-title");
+        name.setWrapText(true);
+        if (control instanceof javafx.scene.control.Control named && !(control instanceof Label)) {
+            name.setLabelFor(named); // the row's title names its control for a screen reader (ACC-01)
+        }
+        var desc = hint(description);
+        desc.setWrapText(true);
+        var text = new VBox(2, name, desc);
+        Node node;
+        if (stacked) {
+            var box = new VBox(8, text, control);
+            box.setFillWidth(true);
+            node = box;
+        } else {
+            HBox.setHgrow(text, Priority.ALWAYS);
+            text.setMinWidth(0);
+            if (control instanceof Region r) {
+                r.setMinWidth(Region.USE_PREF_SIZE);
             }
-            filterPending[0] = true;
-            javafx.application.Platform.runLater(() -> {
-                filterPending[0] = false;
-                String q = filter.getText().toLowerCase(Locale.ROOT);
-                table.setItems(rows.filtered(r -> (r.command() + " " + r.category() + " " + r.shortcut())
-                        .toLowerCase(Locale.ROOT)
-                        .contains(q)));
-            });
-        });
-        VBox.setVgrow(table, Priority.ALWAYS);
-        return page(
-                "Keyboard",
-                filter,
-                table,
-                hint("Every command is also in the command palette (" + Icons.chord(commands, "palette.show") + ")."));
+            var box = new HBox(16, text, control);
+            box.setAlignment(Pos.CENTER_LEFT);
+            node = box;
+        }
+        node.getStyleClass().add("setting-row");
+        page(page).getChildren().add(node);
+        rows.add(new Row(
+                page,
+                node,
+                new SettingsSearch.Entry(title, description, visibleText(control), page.title, keywords),
+                command,
+                setting));
+    }
+
+    /** An on/off switch for a boolean setting. */
+    private static ToggleSwitch toggle(boolean on, java.util.function.Consumer<Boolean> changed) {
+        var toggle = new ToggleSwitch();
+        toggle.setSelected(on);
+        toggle.selectedProperty().addListener((obs, o, n) -> changed.accept(n));
+        return toggle;
+    }
+
+    /** The text a row's controls show (button and label text), so a search finds a row by it. */
+    static String visibleText(Node control) {
+        var text = new StringBuilder();
+        if (control instanceof javafx.scene.control.Labeled labeled && labeled.getText() != null) {
+            text.append(labeled.getText()).append(' ');
+        }
+        if (control instanceof javafx.scene.Parent parent) {
+            for (Node child : parent.getChildrenUnmodifiable()) {
+                text.append(visibleText(child));
+            }
+        }
+        return text.toString();
+    }
+
+    // ----------------------------------------------------------------------------------------- search
+
+    /** Filters every page by {@code query} and opens the page with the best match (SET-03). */
+    void applySearch(String query) {
+        Page best = null;
+        int bestScore = 0;
+        for (Page page : Page.values()) {
+            pageHits.put(page, false);
+        }
+        for (Row row : rows) {
+            int score = SettingsSearch.score(query, row.entry());
+            boolean show = score > 0;
+            row.node().setVisible(show);
+            row.node().setManaged(show);
+            if (show) {
+                pageHits.put(row.page(), true);
+            }
+            if (score > bestScore) {
+                bestScore = score;
+                best = row.page();
+            }
+        }
+        // The key bindings are a list rather than rows: the search narrows the list.
+        var matched = new java.util.HashSet<Binding>();
+        for (var binding : bindingEntries.entrySet()) {
+            int score = SettingsSearch.score(query, binding.getValue());
+            if (score > 0) {
+                matched.add(binding.getKey());
+                pageHits.put(Page.KEYBOARD, true);
+            }
+            if (score > bestScore) {
+                bestScore = score;
+                best = Page.KEYBOARD;
+            }
+        }
+        bindings.setPredicate(matched::contains);
+        sidebar.refresh();
+        if (best != null && !query.isBlank()) {
+            sidebar.getSelectionModel().select(best);
+        }
     }
 
     // ----------------------------------------------------------------------------------------- helpers
@@ -398,17 +740,9 @@ final class SettingsWindow {
             Spinner<T> spinner, double min, double max, boolean whole, String takes) {
         var editor = spinner.getEditor();
         spinner.getProperties().put(VALID, true);
-        java.util.regex.Pattern shape = java.util.regex.Pattern.compile(whole ? "\\d+" : "\\d+(\\.\\d+)?");
         // The text's one reading, the same for the mark and for what Enter commits: digits and a dot, whatever
         // the locale, in range; anything else is null.
-        java.util.function.Function<String, @Nullable Double> read = text -> {
-            String t = text == null ? "" : text.strip();
-            if (!shape.matcher(t).matches()) {
-                return null;
-            }
-            double v = Double.parseDouble(t);
-            return v >= min && v <= max ? v : null;
-        };
+        java.util.function.Function<String, @Nullable Double> read = text -> parse(text, min, max, whole);
         // What Enter or leaving the field commits goes through the factory's converter: a value that is not valid
         // keeps the setting as it was instead of being clamped into range and saved (SET-04).
         var factory = spinner.getValueFactory();
@@ -441,37 +775,75 @@ final class SettingsWindow {
         });
     }
 
+    /**
+     * A number typed for a setting: digits (and, unless {@code whole}, one dot) within {@code [min, max]}, else null.
+     * The Settings fields and the palette's prompts read it the same way.
+     */
+    static @Nullable Double parse(@Nullable String text, double min, double max, boolean whole) {
+        String t = text == null ? "" : text.strip();
+        if (!t.matches(whole ? "\\d+" : "\\d+(\\.\\d+)?")) {
+            return null;
+        }
+        double v = Double.parseDouble(t);
+        return v >= min && v <= max ? v : null;
+    }
+
     private static final String VALID = "arana.valid";
 
     private static boolean isValid(Spinner<?> spinner) {
         return !Boolean.FALSE.equals(spinner.getProperties().get(VALID));
     }
 
-    private static VBox page(String title, Node... content) {
-        var t = new Label(title);
-        t.getStyleClass().add(Styles.TITLE_3);
-        var box = new VBox(14);
-        box.getChildren().add(t);
-        box.getChildren().addAll(content);
-        box.setFillWidth(true);
-        return box;
-    }
-
-    private static GridPane grid() {
-        var g = new GridPane(14, 12);
-        g.setAlignment(Pos.TOP_LEFT);
-        return g;
-    }
-
-    private static Label label(String text) {
-        var l = new Label(text);
-        l.setMinWidth(130);
-        return l;
-    }
-
     private static Label hint(String text) {
         var l = new Label(text);
         l.getStyleClass().addAll(Styles.TEXT_MUTED, Styles.TEXT_SMALL);
         return l;
+    }
+
+    // ----------------------------------------------------------------------------------------- for tests
+
+    Stage stage() {
+        return stage;
+    }
+
+    TextField search() {
+        return search;
+    }
+
+    ListView<Page> sidebar() {
+        return sidebar;
+    }
+
+    List<Row> rows() {
+        return List.copyOf(rows);
+    }
+
+    FilteredList<Binding> bindings() {
+        return bindings;
+    }
+
+    Map<Page, Boolean> pageHits() {
+        return pageHits;
+    }
+
+    /** A sidebar row: the page's icon and name, greyed when a search finds nothing on it. */
+    private final class PageCell extends ListCell<Page> {
+        @Override
+        protected void updateItem(@Nullable Page page, boolean empty) {
+            super.updateItem(page, empty);
+            getStyleClass().remove("no-match");
+            if (empty || page == null) {
+                setText(null);
+                setGraphic(null);
+                return;
+            }
+            setText(page.title);
+            var icon = new FontIcon(page.icon);
+            icon.getStyleClass().add("settings-page-icon");
+            setGraphic(icon);
+            if (!search.getText().isBlank() && !pageHits.getOrDefault(page, true)) {
+                getStyleClass().add("no-match");
+            }
+        }
     }
 }

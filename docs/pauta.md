@@ -2,9 +2,9 @@
 
 <!-- Generated from src/main/resources/com/arana/pauta.json by PautaConformanceTest (mvn test -Dpauta.write=true). Do not edit by hand. -->
 
-Arana works toward [Pauta 6.2.0](https://pauta-project.dev/6.2.0/), the adl desktop apps guidelines. Its conformance is **Partial**: Arana does not meet every MUST yet: 47 are pending.
+Arana works toward [Pauta 6.2.0](https://pauta-project.dev/6.2.0/), the adl desktop apps guidelines. Its conformance is **Partial**: Arana does not meet every MUST yet: 43 are pending.
 
-131 pending.
+127 pending.
 
 Every rule Arana does not meet yet is listed below, as the app's Pauta window lists it (Help → Pauta Conformance). The pending ones are tracked in their linked issue.
 
@@ -52,10 +52,6 @@ Every rule Arana does not meet yet is listed below, as the app's Pauta window li
 | [REL-30](https://pauta-project.dev/6.2.0/release/#rel-30) | MUST | There is no release process yet that waits for the tests to pass. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [REPO-01](https://pauta-project.dev/6.2.0/repository/#repo-01) | MUST | The read-me has no logo, screenshot, install steps or website link yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [REPO-10](https://pauta-project.dev/6.2.0/repository/#repo-10) | MUST | The app has no icon yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [SET-02](https://pauta-project.dev/6.2.0/settings/#set-02) | MUST | The Settings window has no page icons and no search field. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [SET-03](https://pauta-project.dev/6.2.0/settings/#set-03) | MUST | Settings can't be searched yet; you browse the pages to find an option. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [SET-06](https://pauta-project.dev/6.2.0/settings/#set-06) | MUST | Most settings, like font size or line wrap, can't be changed from the Command Palette yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [SET-12](https://pauta-project.dev/6.2.0/settings/#set-12) | MUST | You can't export or import your configuration yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [WIN-01](https://pauta-project.dev/6.2.0/window-shell/#win-01) | MUST | The status bar can't be hidden yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [WIN-03](https://pauta-project.dev/6.2.0/window-shell/#win-03) | MUST | On Windows and Linux the menu bar sits below the title bar, not in it. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [WIN-12](https://pauta-project.dev/6.2.0/window-shell/#win-12) | MUST | The interface can't be zoomed yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |

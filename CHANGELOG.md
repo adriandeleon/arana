@@ -42,6 +42,13 @@ Arana has had no release yet; the first will be 0.1.0 (the pom says `0.1.0-SNAPS
 - **Files changed by another program are picked up as they change** (Editora, git), unless you have unsaved
   edits there; Reload (`Ctrl+R`) reads every file again.
 - **The Inter typeface,** bundled and used across the window, dialogs and tooltips.
+- **Settings search, page icons and backup.** A search field above the Settings pages finds a setting by
+  its name, description or a related word, opens its page and hides the rest. Each page has an icon. A new
+  Backup page exports your settings to a timestamped `.zip` and imports them back, asking which parts to take
+  (trusted folders only if you tick them).
+- **A palette command for every setting:** toggle line wrap and line numbers in the response body, sharing
+  history with Editora and automatic update checks; set the code font size and the script timeout; export and
+  import settings.
 - **Find (`Ctrl+F`).** A find bar opens above the text you're in: the request body, the scripts, the Source
   tab, the response body, the request sent and the notes, and the Debug Log. It searches as you type and
   shows "3 of 12"; Enter and Shift+Enter (or F3 and Shift+F3) step through the matches, wrapping, and Esc

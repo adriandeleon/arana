@@ -303,6 +303,19 @@ public final class MainWindow {
                 () -> palette.hide(),
                 () -> commands.run("settings.open"),
                 () -> shot(dir, "7-settings"),
+                () -> {
+                    if (settingsWindow != null) {
+                        settingsWindow.search().setText("time");
+                    }
+                },
+                () -> shot(dir, "7-settings-search"),
+                () -> {
+                    if (settingsWindow != null) {
+                        settingsWindow.search().clear();
+                        settingsWindow.sidebar().getSelectionModel().select(SettingsWindow.Page.BACKUP);
+                    }
+                },
+                () -> shot(dir, "7-settings-backup"),
                 () -> closeOtherWindows(),
                 () -> commands.run("help.about"),
                 () -> shot(dir, "7b-about"),
@@ -848,6 +861,33 @@ public final class MainWindow {
                 "Shortcut+Alt+Z",
                 this::undo,
                 () -> currentDoc() != null && currentDoc().undoLabel().isPresent());
+        // SET-06: every setting the Settings window shows has a command that flips it or asks for its value.
+        c.add("settings.codeFontSize", "Settings", "Code font size…", null, this::askCodeFontSize);
+        c.add("view.wrapResponse", "View", "Toggle line wrap in the response body", null, () -> {
+            state.wrapResponse = !state.wrapResponse;
+            state.saveSoon();
+            applyResponseView();
+            status("Line wrap in the response body " + (state.wrapResponse ? "on" : "off"));
+        });
+        c.add("view.lineNumbers", "View", "Toggle line numbers in the response body", null, () -> {
+            state.lineNumbers = !state.lineNumbers;
+            state.saveSoon();
+            applyResponseView();
+            status("Line numbers in the response body " + (state.lineNumbers ? "on" : "off"));
+        });
+        c.add("settings.scriptTimeout", "Settings", "Script timeout…", null, this::askScriptTimeout);
+        c.add("history.share", "History", "Toggle sharing response history with Editora", null, () -> {
+            state.shareHistoryWithEditora = !state.shareHistoryWithEditora;
+            state.saveSoon();
+            moveHistory();
+        });
+        c.add("settings.checkForUpdates", "Settings", "Toggle automatic update checks", null, () -> {
+            state.checkForUpdates = !state.checkForUpdates;
+            state.saveSoon();
+            status("Automatic update checks " + (state.checkForUpdates ? "on" : "off"));
+        });
+        c.add("config.export", "Settings", "Export settings…", null, this::exportSettings);
+        c.add("config.import", "Settings", "Import settings…", null, this::importSettings);
         c.add("node.choose", "Settings", "Choose Node.js…", null, this::chooseNode);
         c.add("node.detect", "Settings", "Detect Node.js", null, this::detectNode);
         c.add(
@@ -1795,45 +1835,181 @@ public final class MainWindow {
         }
     }
 
+    /** The Settings window while it is open, so an import can show what it changed. */
+    private @Nullable SettingsWindow settingsWindow;
+
     private void openSettings() {
-        new SettingsWindow(stage, state, commands, new SettingsWindow.Hooks() {
-                    @Override
-                    public void themeChanged() {
-                        applyTheme();
-                    }
+        var window = new SettingsWindow(stage, state, commands, new SettingsWindow.Hooks() {
+            @Override
+            public void themeChanged() {
+                applyTheme();
+            }
 
-                    @Override
-                    public void codeFontChanged() {
-                        applyCodeFont();
-                    }
+            @Override
+            public void codeFontChanged() {
+                applyCodeFont();
+            }
 
-                    @Override
-                    public void responseViewChanged() {
-                        responsePane.setWrap(state.wrapResponse);
-                        responsePane.setLineNumbers(state.lineNumbers);
-                    }
+            @Override
+            public void responseViewChanged() {
+                applyResponseView();
+            }
 
-                    @Override
-                    public javafx.beans.property.StringProperty nodeDetection() {
-                        return nodeDetection;
-                    }
+            @Override
+            public javafx.beans.property.StringProperty nodeDetection() {
+                return nodeDetection;
+            }
 
-                    @Override
-                    public boolean removeTrusted(String folder) {
-                        return MainWindow.this.removeTrusted(folder);
-                    }
+            @Override
+            public boolean removeTrusted(String folder) {
+                return MainWindow.this.removeTrusted(folder);
+            }
 
-                    @Override
-                    public void historyPlaceChanged() {
-                        history.moveTo(History.configDir(state));
-                        HttpDocument doc = currentDoc();
-                        if (doc != null) {
-                            open(doc, requestPane.index());
-                        }
-                        status("History is now kept in " + history.folder());
+            @Override
+            public void historyPlaceChanged() {
+                moveHistory();
+            }
+        });
+        settingsWindow = window;
+        window.stage().showingProperty().addListener((obs, was, showing) -> {
+            if (!showing && settingsWindow == window) {
+                settingsWindow = null;
+            }
+        });
+        window.show();
+    }
+
+    @Nullable
+    SettingsWindow settingsWindow() {
+        return settingsWindow;
+    }
+
+    private void applyResponseView() {
+        responsePane.setWrap(state.wrapResponse);
+        responsePane.setLineNumbers(state.lineNumbers);
+    }
+
+    /** History moves with the sharing setting: Editora's folder or Arana's own. */
+    private void moveHistory() {
+        history.moveTo(History.configDir(state));
+        HttpDocument doc = currentDoc();
+        if (doc != null) {
+            open(doc, requestPane.index());
+        }
+        status("History is now kept in " + history.folder());
+    }
+
+    /** The window a chooser or a question belongs to: the focused one (Settings, when it is open), else this one. */
+    private javafx.stage.Window focusedWindow() {
+        return javafx.stage.Window.getWindows().stream()
+                .filter(javafx.stage.Window::isFocused)
+                .findFirst()
+                .orElse(stage);
+    }
+
+    /** {@code settings.codeFontSize}: asks for the size (SET-06); a value out of range changes nothing. */
+    private void askCodeFontSize() {
+        String now = state.codeFontSize == Math.rint(state.codeFontSize)
+                ? String.valueOf((long) state.codeFontSize)
+                : String.valueOf(state.codeFontSize);
+        Dialogs.ask(focusedWindow(), "Code font size", "Size in pixels, from 9 to 24:", now)
+                .ifPresent(typed -> {
+                    Double v = SettingsWindow.parse(typed, AppState.MIN_CODE_FONT, AppState.MAX_CODE_FONT, false);
+                    if (v == null) {
+                        warn("⚠ Not a size from 9 to 24: " + typed);
+                        return;
                     }
-                })
-                .show();
+                    state.codeFontSize = v;
+                    state.saveSoon();
+                    applyCodeFont();
+                    status("Code font size: " + typed);
+                });
+    }
+
+    /** {@code settings.scriptTimeout}: asks for the seconds (SET-06); a value out of range changes nothing. */
+    private void askScriptTimeout() {
+        Dialogs.ask(
+                        focusedWindow(),
+                        "Script timeout",
+                        "Seconds, from 1 to 600:",
+                        String.valueOf(state.scriptTimeoutSeconds))
+                .ifPresent(typed -> {
+                    Double v =
+                            SettingsWindow.parse(typed, AppState.MIN_SCRIPT_TIMEOUT, AppState.MAX_SCRIPT_TIMEOUT, true);
+                    if (v == null) {
+                        warn("⚠ Not a whole number of seconds from 1 to 600: " + typed);
+                        return;
+                    }
+                    state.scriptTimeoutSeconds = v.intValue();
+                    state.saveSoon();
+                    status("Script timeout: " + state.scriptTimeoutSeconds + " s");
+                });
+    }
+
+    /** {@code config.export}: the config folder to a timestamped .zip the user names (SET-12), written off FX. */
+    private void exportSettings() {
+        var chooser = new FileChooser();
+        chooser.setTitle("Export settings");
+        chooser.setInitialFileName(app.arana.run.ConfigBackup.defaultName(java.time.LocalDateTime.now()));
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Zip archive", "*.zip"));
+        var file = chooser.showSaveDialog(focusedWindow());
+        if (file == null) {
+            return;
+        }
+        Path zip = file.toPath();
+        Io.then(
+                () -> {
+                    state.save(); // what the export holds is what is set now
+                    return app.arana.run.ConfigBackup.export(AppState.configDir(), zip);
+                },
+                n -> status("Exported settings to " + zip.getFileName()),
+                e -> fail("⚠ Could not export settings: " + e.getMessage()));
+    }
+
+    /** {@code config.import}: reads an export off FX, asks which parts to take, then applies them here (SET-12). */
+    private void importSettings() {
+        var chooser = new FileChooser();
+        chooser.setTitle("Import settings");
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Zip archive", "*.zip"));
+        var file = chooser.showOpenDialog(focusedWindow());
+        if (file != null) {
+            importSettings(file.toPath());
+        }
+    }
+
+    void importSettings(Path zip) {
+        String name = String.valueOf(zip.getFileName());
+        Io.then(
+                () -> app.arana.run.ConfigBackup.read(zip),
+                scan -> {
+                    if (scan.available().isEmpty()) {
+                        warn("⚠ " + name + " holds no settings to import");
+                        return;
+                    }
+                    applyImport(scan, Dialogs.importParts(focusedWindow(), name, scan.available()), name);
+                },
+                e -> warn("⚠ Could not import " + name + ": " + e.getMessage()));
+    }
+
+    /** Copies the chosen parts into the running app and shows them: theme, font, views, history, Settings. */
+    void applyImport(
+            app.arana.run.ConfigBackup.Scan scan, java.util.Set<app.arana.run.ConfigBackup.Part> parts, String name) {
+        if (parts.isEmpty()) {
+            return;
+        }
+        boolean shared = state.shareHistoryWithEditora;
+        app.arana.run.ConfigBackup.apply(scan.state(), state, parts);
+        state.saveSoon();
+        applyTheme();
+        applyCodeFont();
+        applyResponseView();
+        if (shared != state.shareHistoryWithEditora) {
+            moveHistory();
+        }
+        if (settingsWindow != null) {
+            settingsWindow.reload();
+        }
+        status("Imported " + parts.size() + (parts.size() == 1 ? " part" : " parts") + " of the settings from " + name);
     }
 
     private String codeFontSheet;

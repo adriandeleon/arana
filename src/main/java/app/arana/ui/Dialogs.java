@@ -114,6 +114,58 @@ final class Dialogs {
         return alert.showAndWait().filter(b -> b == action).isPresent();
     }
 
+    /**
+     * Which parts of an export to import (SET-12): a box per part the zip holds, Trusted folders unticked, since
+     * they let requests read secrets and run scripts without asking. Import replaces what is here, so Cancel is the
+     * default (CONF-03). Empty when cancelled or nothing is ticked.
+     */
+    static java.util.Set<app.arana.run.ConfigBackup.Part> importParts(
+            Window owner, String file, java.util.Set<app.arana.run.ConfigBackup.Part> available) {
+        var importButton = new ButtonType("Import", ButtonBar.ButtonData.OK_DONE);
+        var cancel = new ButtonType("Cancel", ButtonBar.ButtonData.CANCEL_CLOSE);
+        var dialog = new javafx.scene.control.Dialog<ButtonType>();
+        dialog.getDialogPane().getButtonTypes().setAll(importButton, cancel);
+        styled(dialog, owner);
+        dialog.setTitle("Import settings");
+        var boxes = new java.util.EnumMap<app.arana.run.ConfigBackup.Part, javafx.scene.control.CheckBox>(
+                app.arana.run.ConfigBackup.Part.class);
+        var content = new javafx.scene.layout.VBox(10);
+        var intro = new javafx.scene.control.Label(
+                "Replace these settings with the ones in " + file + "? What you leave unticked stays as it is.");
+        intro.setWrapText(true);
+        content.getChildren().add(intro);
+        for (var part : app.arana.run.ConfigBackup.Part.values()) {
+            if (!available.contains(part)) {
+                continue;
+            }
+            var box = new javafx.scene.control.CheckBox(part.title());
+            boolean trusted = part == app.arana.run.ConfigBackup.Part.TRUSTED;
+            box.setSelected(!trusted);
+            var detail = new javafx.scene.control.Label(
+                    trusted ? part.detail() + ". Tick only if you trust every folder in the file." : part.detail());
+            detail.getStyleClass().addAll(Styles.TEXT_MUTED, Styles.TEXT_SMALL);
+            detail.setWrapText(true);
+            detail.setPadding(new javafx.geometry.Insets(0, 0, 0, 26));
+            boxes.put(part, box);
+            content.getChildren().add(new javafx.scene.layout.VBox(2, box, detail));
+        }
+        content.setPrefWidth(460);
+        dialog.getDialogPane().setContent(content);
+        Button act = (Button) dialog.getDialogPane().lookupButton(importButton);
+        act.setDefaultButton(false);
+        ((Button) dialog.getDialogPane().lookupButton(cancel)).setDefaultButton(true);
+        if (dialog.showAndWait().filter(b -> b == importButton).isEmpty()) {
+            return java.util.Set.of();
+        }
+        var chosen = java.util.EnumSet.noneOf(app.arana.run.ConfigBackup.Part.class);
+        boxes.forEach((part, box) -> {
+            if (box.isSelected()) {
+                chosen.add(part);
+            }
+        });
+        return chosen;
+    }
+
     /** What to do with unsaved edits to a file that also changed on disk, as the app quits. */
     enum Unsaved {
         SAVE,

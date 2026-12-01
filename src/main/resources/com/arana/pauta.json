@@ -522,43 +522,11 @@
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
-      "rule": "SET-02",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/settings/#set-02",
-      "kind": "pending",
-      "reason": "The Settings window has no page icons and no search field.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "SET-03",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/settings/#set-03",
-      "kind": "pending",
-      "reason": "Settings can't be searched yet; you browse the pages to find an option.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "SET-06",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/settings/#set-06",
-      "kind": "pending",
-      "reason": "Most settings, like font size or line wrap, can't be changed from the Command Palette yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "SET-08",
       "level": "SHOULD",
       "url": "https://pauta-project.dev/6.2.0/settings/#set-08",
       "kind": "pending",
       "reason": "Preferences and window/session state share one file, so they can't be reset separately.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "SET-12",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/settings/#set-12",
-      "kind": "pending",
-      "reason": "You can't export or import your configuration yet.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
