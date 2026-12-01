@@ -1,0 +1,27 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Arana">
+  <!--
+    Family resemblance to Editora, Termina and Torrenta: the same Ink navy tile, the same corner radius,
+    the same teal gradient, and the same two-tone split: a muted periwinkle framing glyph with the teal
+    reserved for the focal element.
+
+    Arana is Spanish for spider (araña), so the icon is one, dropping on its thread: the thread and
+    the legs are the periwinkle frame, the body the teal focus. Three legs a side, each bent once at
+    the knee, so the shape still reads as a spider at 16px; more legs became a blur there.
+  -->
+  <defs>
+    <linearGradient id="caretF" x1="256" y1="248" x2="256" y2="364" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5EEAD4"/>
+      <stop offset="1" stop-color="#22B8A6"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="#1B1E2A"/>
+
+  <!-- The thread, from the top of the tile, and the legs. -->
+  <path d="M256 92 L256 252 M204 284 L166 248 L138 266 M196 308 L148 302 L126 326 M206 330 L172 354 L162 384 M308 284 L346 248 L374 266 M316 308 L364 302 L386 326 M306 330 L340 354 L350 384"
+        fill="none" stroke="#9AA2D4" stroke-width="22"
+        stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- The body. -->
+  <ellipse cx="256" cy="306" rx="62" ry="58" fill="url(#caretF)"/>
+</svg>

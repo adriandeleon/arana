@@ -141,6 +141,7 @@ final class SettingsWindow {
         stage.initOwner(owner);
         stage.initModality(Modality.WINDOW_MODAL);
         stage.setTitle("Settings");
+        AppIcons.apply(stage);
 
         search.setPromptText("Search settings");
         search.setAccessibleText("Search settings");

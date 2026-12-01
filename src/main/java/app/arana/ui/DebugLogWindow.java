@@ -46,6 +46,7 @@ final class DebugLogWindow {
         this.echo = echo;
         stage.initOwner(owner); // no modality: the main window keeps working while the log is open
         stage.setTitle("Debug Log");
+        AppIcons.apply(stage);
 
         text.setEditable(false);
         text.getStyleClass().addAll("mono", "debug-log-text");

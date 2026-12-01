@@ -37,6 +37,13 @@ The app keeps its settings in `~/.arana`. For experiments, run with `--dev` (`~/
 - [docs/conventions.md](docs/conventions.md) has the rest, and [docs/gotchas.md](docs/gotchas.md) what
   tends to bite.
 
+## The icon
+
+`branding/arana.svg` is the one source. After changing it, run `scripts/make-icons.sh` and commit what it
+writes: `packaging/icons/arana.{png,ico,icns}` for installers and the window icons in
+`src/main/resources/app/arana/icons/`. The build doesn't regenerate them. The script needs `rsvg-convert`
+(librsvg), ImageMagick 7 (`magick`) and a JDK.
+
 ## Pull requests
 
 1. Branch from `master` (`feat/…`, `fix/…`, `docs/…`).

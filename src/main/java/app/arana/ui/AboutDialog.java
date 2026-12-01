@@ -34,7 +34,16 @@ final class AboutDialog {
         version.getStyleClass().add(Styles.TEXT_MUTED);
         var tagline = new Label(AppInfo.TAGLINE);
         tagline.setWrapText(true);
-        var head = new VBox(2, name, version, tagline);
+        var identity = new VBox(2, name, version, tagline);
+        // The about template's identity: the app icon at 72 px beside the name.
+        var icon = new javafx.scene.image.ImageView();
+        AppIcons.images().stream().filter(i -> i.getWidth() >= 128).findFirst().ifPresent(icon::setImage);
+        icon.setFitWidth(72);
+        icon.setFitHeight(72);
+        icon.setSmooth(true);
+        icon.getStyleClass().add("about-icon");
+        var head = new javafx.scene.layout.HBox(14, icon, identity);
+        head.setAlignment(Pos.CENTER_LEFT);
 
         // ABOUT-02: the update check's last answer, whatever it was, kept current while About is open; a newer
         // release links its page.

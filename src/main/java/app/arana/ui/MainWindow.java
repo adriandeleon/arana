@@ -214,6 +214,7 @@ public final class MainWindow {
                 + commands.byId("edit.undo").map(c -> c.shortcutText()).orElse("") + " undoes it"));
 
         stage.setTitle("Arana");
+        AppIcons.apply(stage);
         stage.setScene(scene);
         // The window's close request is the quit method (WIN-13): macOS's Quit arrives here too.
         stage.setOnCloseRequest(e -> {

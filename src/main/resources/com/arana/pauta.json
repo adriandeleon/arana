@@ -62,7 +62,7 @@
       "level": "MUST",
       "url": "https://pauta-project.dev/6.2.0/repository/#repo-10",
       "kind": "pending",
-      "reason": "The app has no icon yet.",
+      "reason": "The icon's source is branding/arana.svg, with its PNG, ICO and ICNS in packaging/icons, but there are no jpackage installers yet to use them.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {

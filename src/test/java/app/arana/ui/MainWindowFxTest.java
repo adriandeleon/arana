@@ -132,4 +132,23 @@ class MainWindowFxTest {
         assertEquals(Dialogs.BUTTON_ORDER, order);
         assertTrue(order.indexOf('C') < order.indexOf('O') && order.indexOf('C') < order.indexOf('Y'));
     }
+
+    /** REPO-10: the icon from branding/arana.svg, at every size, on the main window and on the windows it opens. */
+    @Test
+    void everyWindowCarriesTheAppIcon() throws Exception {
+        assertEquals(
+                AppIcons.SIZES.length,
+                FxTestSupport.call(() -> AppIcons.images().size()));
+        assertEquals(
+                List.of(16.0, 32.0, 64.0, 128.0, 256.0),
+                FxTestSupport.call(() -> stage.getIcons().stream()
+                        .map(javafx.scene.image.Image::getWidth)
+                        .toList()));
+        FxTestSupport.run(() -> window.commands().run("settings.open"));
+        Stage settings = FxTestSupport.call(() -> window.settingsWindow().stage());
+        assertEquals(
+                AppIcons.SIZES.length,
+                FxTestSupport.call(() -> settings.getIcons().size()));
+        FxTestSupport.run(settings::close);
+    }
 }

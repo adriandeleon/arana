@@ -54,6 +54,10 @@ final class Dialogs {
         if (dialog.getDialogPane().lookup(".button-bar") instanceof ButtonBar bar) {
             bar.setButtonOrder(BUTTON_ORDER);
         }
+        if (dialog.getDialogPane().getScene() != null
+                && dialog.getDialogPane().getScene().getWindow() instanceof javafx.stage.Stage window) {
+            AppIcons.apply(window);
+        }
         return dialog;
     }
 

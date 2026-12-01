@@ -51,7 +51,7 @@ Every rule Arana does not meet yet is listed below, as the app's Pauta window li
 | [REL-29](https://pauta-project.dev/6.2.0/release/#rel-29) | MUST | Packaged builds aren't launched on each OS before a release yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [REL-30](https://pauta-project.dev/6.2.0/release/#rel-30) | MUST | There is no release process yet that waits for the tests to pass. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [REPO-01](https://pauta-project.dev/6.2.0/repository/#repo-01) | MUST | The read-me has no logo, screenshot, install steps or website link yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [REPO-10](https://pauta-project.dev/6.2.0/repository/#repo-10) | MUST | The app has no icon yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
+| [REPO-10](https://pauta-project.dev/6.2.0/repository/#repo-10) | MUST | The icon's source is branding/arana.svg, with its PNG, ICO and ICNS in packaging/icons, but there are no jpackage installers yet to use them. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [WIN-01](https://pauta-project.dev/6.2.0/window-shell/#win-01) | MUST | The status bar can't be hidden yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [WIN-03](https://pauta-project.dev/6.2.0/window-shell/#win-03) | MUST | On Windows and Linux the menu bar sits below the title bar, not in it. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [WIN-12](https://pauta-project.dev/6.2.0/window-shell/#win-12) | MUST | The interface can't be zoomed yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |

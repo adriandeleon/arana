@@ -1,3 +1,5 @@
+<img src="branding/arana.svg" alt="" width="96" align="right">
+
 # Arana
 
 [![Pauta](https://img.shields.io/badge/Pauta-6.2.0%20%C2%B7%20Partial-d29922)](https://github.com/adriandeleon/arana/blob/master/docs/pauta.md)
