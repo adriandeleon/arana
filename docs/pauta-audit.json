@@ -2,7 +2,7 @@
   "$schema": "https://pauta-project.dev/6.2.0/audit.schema.json",
   "app": "Arana",
   "appEdition": null,
-  "commit": "73662e6",
+  "commit": "7df9ba6",
   "edition": "6.2.0",
   "date": "2026-11-30",
   "scope": [],
@@ -54,7 +54,7 @@
       "id": "PAUTA-04",
       "level": "MUST",
       "status": "fail",
-      "evidence": "judged last, from the other results: no pauta.json, so no unmet rule has an exception; 131 MUSTs fail (OS-02, PAUTA-01, PAUTA-02, PAUTA-03, PAUTA-09, PAUTA-10, PAUTA-13, PAUTA-15, PAUTA-17, PLAT-08, PLAT-09, PLAT-10, PLAT-11, PLAT-12, REPO-01, REPO-02, REPO-04, REPO-05, REPO-06, REPO-07, REPO-09, REPO-10, DOCS-01, DOCS-02, DOCS-05, DOCS-06, DOCS-12, DOCS-14, DOCS-17, QUAL-06, PERF-01, PERF-06, PERF-23, PERF-07, PERF-08, PERF-11, PERF-12, PERF-13, PERF-14, KBD-01, KBD-03, KBD-09, KBD-21, KBD-11, KBD-16, ACC-01, WIN-01, WIN-16, WIN-11, WIN-12, WIN-13, ICON-01, ICON-02, ICON-07, ICON-08, ICON-09, ICON-10, ICON-11, ICON-12, ICON-16, ICON-24, TBAR-01, TBAR-03, TABS-13, MENU-15, MENU-16, SET-02, SET-03, SET-04, SET-06, SET-07, SET-09, SET-10, SET-11, SET-12, DIAG-01, DIAG-02, DIAG-03, DIAG-04, DIAG-05, DIAG-09, DIAG-10, DIAG-06, DIAG-11, DIAG-12, DIAG-13, CLI-01, CLI-02, CLI-05, CLI-12, CLI-11, CLI-07, INTL-01, INTL-08, INTL-14, PAL-01, PAL-02, ABOUT-01, ABOUT-02, ABOUT-05, ABOUT-06, ABOUT-08, ABOUT-09, PWIN-01, PWIN-02, PWIN-03, PWIN-04, CONF-01, CONF-03, CONF-14, CONF-13, FIND-01, FIND-02, FIND-03, FIND-06, FIND-07, REL-01, REL-03, REL-05, REL-11, REL-15, REL-16, REL-18, REL-19, REL-20, REL-21, REL-30, REL-23, REL-27, REL-28, REL-29) and 103 SHOULDs fail (OS-03, PAUTA-14, PLAT-02, DOCS-04, DOCS-13, DOCS-18, QUAL-03, QUAL-05, QUAL-08, QUAL-11, QUAL-13, QUAL-15, PERF-09, PERF-16, PERF-17, PERF-19, PERF-20, KBD-04, KBD-06, KBD-10, KBD-12, KBD-13, KBD-14, KBD-22, KBD-18, ACC-02, ACC-06, ACC-07, ACC-08, ACC-09, WIN-04, WIN-08, WIN-09, WIN-15, ICON-04, ICON-05, ICON-06, ICON-13, ICON-14, ICON-18, ICON-23, TBAR-14, TABS-10, TABS-15, TABS-19, MENU-18, SET-08, DIAG-07, DIAG-08, CLI-03, CLI-04, CLI-13, CLI-06, CLI-08, CLI-09, INTL-02, INTL-03, INTL-04, INTL-07, INTL-09, INTL-10, INTL-11, INTL-12, PAL-10, PAL-06, PAL-08, PAL-09, QOPEN-02, QOPEN-03, QOPEN-04, QOPEN-06, QOPEN-10, ABOUT-03, ABOUT-04, ABOUT-10, PWIN-05, PWIN-06, PWIN-07, PWIN-08, CONF-10, CONF-12, FIND-04, FIND-05, FIND-09, FIND-10, MLOG-08, MLOG-02, MLOG-03, MLOG-04, MLOG-05, MLOG-06, MLOG-07, REL-02, REL-04, REL-06, REL-07, REL-08, REL-09, REL-10, REL-12, REL-13, REL-14, REL-17)"
+      "evidence": "judged last, from the other results: no pauta.json, so no unmet rule has an exception; 117 MUSTs fail (OS-02, PAUTA-01, PAUTA-02, PAUTA-03, PAUTA-09, PAUTA-10, PAUTA-13, PAUTA-15, PAUTA-17, PLAT-08, PLAT-09, PLAT-10, PLAT-11, PLAT-12, REPO-01, REPO-02, REPO-04, REPO-05, REPO-06, REPO-07, REPO-09, REPO-10, DOCS-01, DOCS-02, DOCS-05, DOCS-06, DOCS-12, DOCS-14, DOCS-17, QUAL-06, PERF-01, PERF-08, PERF-12, PERF-14, KBD-03, KBD-09, KBD-21, KBD-11, KBD-16, ACC-01, WIN-01, WIN-16, WIN-11, WIN-12, ICON-01, ICON-02, ICON-07, ICON-08, ICON-09, ICON-10, ICON-11, ICON-12, ICON-16, ICON-24, TBAR-03, TABS-13, MENU-15, MENU-16, SET-02, SET-03, SET-06, SET-07, SET-09, SET-10, SET-11, SET-12, DIAG-01, DIAG-02, DIAG-03, DIAG-04, DIAG-05, DIAG-09, DIAG-10, DIAG-06, DIAG-11, DIAG-12, DIAG-13, CLI-02, CLI-05, CLI-11, CLI-07, INTL-01, INTL-08, INTL-14, PAL-01, PAL-02, ABOUT-01, ABOUT-02, ABOUT-05, ABOUT-06, ABOUT-08, ABOUT-09, PWIN-01, PWIN-02, PWIN-03, PWIN-04, CONF-14, FIND-01, FIND-02, FIND-03, FIND-06, FIND-07, REL-01, REL-03, REL-05, REL-11, REL-15, REL-16, REL-18, REL-19, REL-20, REL-21, REL-30, REL-23, REL-27, REL-28, REL-29) and 103 SHOULDs fail (OS-03, PAUTA-14, PLAT-02, DOCS-04, DOCS-13, DOCS-18, QUAL-03, QUAL-05, QUAL-08, QUAL-11, QUAL-13, QUAL-15, PERF-09, PERF-16, PERF-17, PERF-19, PERF-20, KBD-04, KBD-06, KBD-10, KBD-12, KBD-13, KBD-14, KBD-22, KBD-18, ACC-02, ACC-06, ACC-07, ACC-08, ACC-09, WIN-04, WIN-08, WIN-09, WIN-15, ICON-04, ICON-05, ICON-06, ICON-13, ICON-14, ICON-18, ICON-23, TBAR-14, TABS-10, TABS-15, TABS-19, MENU-18, SET-08, DIAG-07, DIAG-08, CLI-03, CLI-04, CLI-13, CLI-06, CLI-08, CLI-09, INTL-02, INTL-03, INTL-04, INTL-07, INTL-09, INTL-10, INTL-11, INTL-12, PAL-10, PAL-06, PAL-08, PAL-09, QOPEN-02, QOPEN-03, QOPEN-04, QOPEN-06, QOPEN-10, ABOUT-03, ABOUT-04, ABOUT-10, PWIN-05, PWIN-06, PWIN-07, PWIN-08, CONF-10, CONF-12, FIND-04, FIND-05, FIND-09, FIND-10, MLOG-08, MLOG-02, MLOG-03, MLOG-04, MLOG-05, MLOG-06, MLOG-07, REL-02, REL-04, REL-06, REL-07, REL-08, REL-09, REL-10, REL-12, REL-13, REL-14, REL-17)"
     },
     {
       "id": "PAUTA-05",
@@ -450,7 +450,7 @@
       "id": "PERF-01",
       "level": "MUST",
       "status": "fail",
-      "evidence": "Handlers write state.json on the FX thread (src/main/java/app/arana/ui/MainWindow.java:420, :502, src/main/java/app/arana/run/Runner.java:85); a 1.5 s Timeline stats and rereads files (MainWindow.java:156, :590-595); focus walks the folder (:573); autosave saves there (:615); src/main/java/app/arana/ui/ResponsePane.java:192 highlights up to 2M chars."
+      "evidence": "Still parses on the FX thread: send and runAll call HttpFile.parseRequest (src/main/java/app/arana/ui/MainWindow.java:953, :988; src/main/java/app/arana/run/Runner.java:135, :142), and each flushed or command edit and each applyDisk reparses the whole file with HttpLayout.of (src/main/java/app/arana/doc/HttpDocument.java:165, :226; MainWindow.java:711, :793)"
     },
     {
       "id": "PERF-02",
@@ -462,7 +462,7 @@
       "id": "PERF-03",
       "level": "MUST",
       "status": "pass",
-      "evidence": "runLater lines read: src/main/java/app/arana/run/History.java:90 and :164 compare the store inside the runLater; the load's callback rechecks the current request (src/main/java/app/arana/ui/MainWindow.java:681); a send can't repeat while running (:782) and its result is checked against the current request (:801); saves run in order on one thread."
+      "evidence": "every background answer applied on the FX thread is checked against a request mark or flag: openFolder (openGeneration), Reload (reloadGeneration), Detect (detectGeneration, success and failure), Node.js check, History.load/save (changes), Runner.loadEnv (envGeneration), response render (renderGeneration), quit (quitAsked); the last gap, quit, was fixed after the final independent re-audit (self-checked)"
     },
     {
       "id": "PERF-04",
@@ -479,26 +479,26 @@
     {
       "id": "PERF-06",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "Sidebar refreshes straight from events with no pending flag: src/main/java/app/arana/ui/MainWindow.java:563 (refreshSidebarIfShapeChanged on every doc change), :621 (saveAll), :874/:887/:904/:921 after edits that already fired the doc listener, so one New request rebuilds the tree twice (src/main/java/app/arana/ui/Sidebar.java:133)."
+      "status": "pass",
+      "evidence": "refreshes are coalesced through flags: Sidebar.requestRefresh/reveal, RequestPane.reloadPending (doc changes, show(), tab selection), CommandPalette.requestFilter, the Settings Keyboard filter, MainWindow.open draws the response once; the last gap, the tab listener, was fixed after the final independent re-audit (self-checked)"
     },
     {
       "id": "PERF-23",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "src/main/java/app/arana/ui/CommandPalette.java:98 filters per keystroke and in ALL mode reads and parses the env JSON files from disk (src/main/java/app/arana/ui/MainWindow.java:477, src/main/java/app/arana/run/Runner.java:65); src/main/java/app/arana/ui/SettingsWindow.java:172-174 writes state.json per keystroke. Neither waits for a pause."
+      "status": "pass",
+      "evidence": "Typed edits are written when typing pauses: schedule() restarts commitTimer.playFromStart (src/main/java/app/arana/ui/RequestPane.java:382-386, COMMIT_DELAY :81, fires flushEdits :167) for URL, body, auth, directives, scripts and source; palette and Keyboard filters only filter in-memory lists (exempt)"
     },
     {
       "id": "PERF-07",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "Run All progress from the engine's worker is handed to the FX thread one runLater per request started (src/main/java/app/arana/ui/MainWindow.java:826-831, wrapped again over HttpClientService's own callbacks.execute), with no buffer or 16 ms drain interval."
+      "status": "pass",
+      "evidence": "Run All uses batchService = HttpClientService(Runnable::run) (src/main/java/app/arana/run/Runner.java:54), so onStart runs on the worker into FxBatcher.offer (MainWindow.java:992-999), drained at least 16 ms apart (src/main/java/app/arana/ui/FxBatcher.java:18, :40-52); final result one runLater (Runner.java:145); folder events batched (MainWindow.java:100)"
     },
     {
       "id": "PERF-08",
       "level": "MUST",
       "status": "fail",
-      "evidence": "Per keystroke src/main/java/app/arana/doc/HttpDocument.java:112-125 re-lays out the whole file and src/main/java/app/arana/ui/MainWindow.java:555-556 rebuilds every request's shape in every file; each 1.5 s tick stats every file (:589). src/main/java/app/arana/ui/KeyValueEditor.java:56 makes a row per header/param in a VBox, uncapped."
+      "evidence": "Fixed: URL/auth row rebuilds and Reference name now wait for the pause (RequestPane.java:477, :741, :784). Still per keystroke: a param edit walks every param row and rebuilds the URL (src/main/java/app/arana/ui/RequestPane.java:480-499); a header edit runs loadAuth, scanning every header (form.auth(), src/main/java/app/arana/doc/RequestForm.java:237-263) and rebuilding the auth grid (:501-510)"
     },
     {
       "id": "PERF-09",
@@ -515,8 +515,8 @@
     {
       "id": "PERF-11",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "src/main/java/app/arana/ui/MainWindow.java:89 lastExchange keeps a response (up to 50 MB) for every request run, in every folder opened, uncapped and not cleared by openFolder (:488); src/main/java/app/arana/run/AppState.java:26 environments and :28 trustedFolders grow with no cap. History is capped (src/main/java/app/arana/run/History.java:157)."
+      "status": "pass",
+      "evidence": "Named caps, least recently used dropped: History.files MAX_FILES 50 (src/main/java/app/arana/run/History.java:64-71), Runner.sessions MAX_SESSIONS 50 (src/main/java/app/arana/run/Runner.java:57-64), both cleared on a folder switch (MainWindow.java:555-556); plus lastExchange 30, undo MAX_UNDO 20, history MAX_SEEN, AppState lists"
     },
     {
       "id": "PERF-12",
@@ -527,8 +527,8 @@
     {
       "id": "PERF-13",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "The main window's close handler (src/main/java/app/arana/ui/MainWindow.java:167 -> shutdown, :1162-1175) shuts the runner and history workers but never stops the INDEFINITE watcher Timeline (:156-158) or the autosave and status PauseTransitions (:87-88)."
+      "status": "pass",
+      "evidence": "Main window close runs dispose(): timers, watcher, both runner services, history and Io stopped, file listeners removed (src/main/java/app/arana/ui/MainWindow.java:1435-1451; Runner.java:235-238). Settings unbinds its label from MainWindow's nodeDetection on hide (src/main/java/app/arana/ui/SettingsWindow.java:108-111)"
     },
     {
       "id": "PERF-14",
@@ -587,8 +587,8 @@
     {
       "id": "KBD-01",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "Controls do work no command reaches, in handlers of their own: Format JSON, Send a file… and the Content-Type rows (src/main/java/app/arana/ui/RequestPane.java:480, :485, :488), Settings Browse…, Detect, Remove (src/main/java/app/arana/ui/SettingsWindow.java:177, :188, :249), row remove (src/main/java/app/arana/ui/KeyValueEditor.java:136)."
+      "status": "pass",
+      "evidence": "One registry (src/main/java/app/arana/ui/Commands.java:40-83; MainWindow.java:382-473). Controls run a command or what its runnable calls: theme and search (src/main/java/app/arana/ui/MainWindow.java:306, :290), Body bar (RequestPane.java:547-555), row remove (KeyValueEditor.java:211), Settings buttons (SettingsWindow.java:193-200, :235)"
     },
     {
       "id": "KBD-02",
@@ -797,8 +797,8 @@
     {
       "id": "WIN-13",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "app.quit and the close request both run shutdown() (src/main/java/app/arana/ui/MainWindow.java:428-431, :167, :1162), but its saveAll skips a dirty file changed on disk without asking (:610-613), discarding those edits, and it closes no open dialog or Settings window before Platform.exit."
+      "status": "pass",
+      "evidence": "One main window: app.quit (src/main/java/app/arana/ui/MainWindow.java:472) and the close request macOS Quit becomes (:181-184) run quit() (:1353-1402), which asks before losing unsaved work (:1364-1381), hides other windows and dialogs (:1386-1390) and saves window state and settings (:1391-1400)"
     },
     {
       "id": "WIN-14",
@@ -947,8 +947,8 @@
     {
       "id": "TBAR-01",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "Icon-only buttons get no accessible text: copy/save set only a tooltip (src/main/java/app/arana/ui/ResponsePane.java:356-361), as does a row's remove button (src/main/java/app/arana/ui/KeyValueEditor.java:87-89); the theme button has neither (src/main/java/app/arana/ui/MainWindow.java:282). No setAccessibleText in src/."
+      "status": "pass",
+      "evidence": "Icons.name sets accessible text and tooltip from one string (src/main/java/app/arana/ui/Icons.java:15-24); every icon-only button uses it: theme (MainWindow.java:151, chord from the binding), Copy as cURL and Save body (ResponsePane.java:58-59, :387), row remove and on/off (KeyValueEditor.java:154, :173)"
     },
     {
       "id": "TBAR-03",
@@ -1379,8 +1379,8 @@
     {
       "id": "SET-04",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No Save button and toggles apply live, but the Node.js text field writes on every keystroke instead of on Enter or focus loss, and nothing validates or marks a bad path: src/main/java/app/arana/ui/SettingsWindow.java:172-175."
+      "status": "pass",
+      "evidence": "No Save/Apply; controls apply on change. Node.js path commits on Enter/blur, invalid ones marked, not kept (src/main/java/app/arana/ui/SettingsWindow.java:191-213). Spinners: one locale-free reading for mark and commit; invalid text keeps the value, marked (:362-406). No restart-only setting"
     },
     {
       "id": "SET-05",
@@ -1565,8 +1565,8 @@
     {
       "id": "CLI-01",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "src/main/java/app/arana/Main.java:35-41 prints fixed English usage for --help/-h before launch, but --version is not handled anywhere in main; not found."
+      "status": "pass",
+      "evidence": "main handles the command line before Application.launch (src/main/java/app/arana/Main.java:37-42): --help prints fixed English CommandLine.usage(), --version prints name and version, and each exits 0 (Main.java:58-65; src/main/java/app/arana/cli/CommandLine.java:51); tested in src/test/java/app/arana/MainTest.java:83-89"
     },
     {
       "id": "CLI-02",
@@ -1595,8 +1595,8 @@
     {
       "id": "CLI-12",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "Unknown options are ignored, not refused: src/main/java/app/arana/Main.java:43 passes all args to launch and src/main/java/app/arana/AranaApp.java:33-35 skips any argument starting with '-'; no status 2, no stderr message, no handling of '-', '--', --add-exports/--add-opens/-p."
+      "status": "pass",
+      "evidence": "Unknown - or -- option refused (src/main/java/app/arana/cli/CommandLine.java:43); Main prints it and how to get help, returns 2 before launch (src/main/java/app/arana/Main.java:53-56); lone - and args after -- are files (CommandLine.java:28, :33); --add-exports/--add-opens/-p skipped in both forms (:38, :40); CommandLineTest.java:25-50"
     },
     {
       "id": "CLI-13",
@@ -2027,8 +2027,8 @@
     {
       "id": "CONF-01",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "file.reload (Ctrl+R) discards unsaved edits with no question and no undo (src/main/java/app/arana/ui/MainWindow.java:624-635, HttpDocument.reload sets dirty=false at src/main/java/app/arana/doc/HttpDocument.java:158-165); KeyValueEditor removes a header/param row unasked, no undo (src/main/java/app/arana/ui/KeyValueEditor.java:124-136)."
+      "status": "pass",
+      "evidence": "Every destructive action now asks: Ctrl+S over a file changed on disk (src/main/java/app/arana/ui/MainWindow.java:761-767), stop trusting from Settings and from trust.remove through removeTrusted (MainWindow.java:1494-1501; SettingsWindow.java:270), Delete (:1067), Reload (:786), Clear history (:897), quit (:1387); row removal records an undo (RequestPane.java:448-463)"
     },
     {
       "id": "CONF-02",
@@ -2039,8 +2039,8 @@
     {
       "id": "CONF-03",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "Confirm buttons carry the verb (\"Delete\", \"Clear\": src/main/java/app/arana/ui/MainWindow.java:739,900) but Dialogs.confirm never gives the button the danger style (src/main/java/app/arana/ui/Dialogs.java:71-78)."
+      "status": "pass",
+      "evidence": "Each destructive question uses Dialogs.confirm: ButtonType named with the verb (Delete, Discard and reload, Clear, Quit Anyway) and styled Styles.DANGER (src/main/java/app/arana/ui/Dialogs.java:78, :85); unsavedOnQuit names Don't Save and styles it danger (src/main/java/app/arana/ui/Dialogs.java:100, :110)"
     },
     {
       "id": "CONF-14",
@@ -2057,8 +2057,8 @@
     {
       "id": "CONF-13",
       "level": "MUST",
-      "status": "fail",
-      "evidence": "No setDefaultButton calls in src/main/java/app/arana/ui/Dialogs.java:71-78: the CONFIRMATION alert's OK_DONE action (Delete/Clear) is left the default button, so Enter runs it."
+      "status": "pass",
+      "evidence": "Dialogs.confirm calls setDefaultButton(false) on the red action and (true) on Cancel before showAndWait (src/main/java/app/arana/ui/Dialogs.java:86-88); unsavedOnQuit makes Save the default and Don't Save not, before showing (src/main/java/app/arana/ui/Dialogs.java:111-113)"
     },
     {
       "id": "CONF-05",
@@ -2446,6 +2446,7 @@
     }
   ],
   "problems": [
-    "The app names no edition: no pauta.version in pom.xml and no Pauta line in README.md. Audited against 6.2.0, the newest, as the user asked."
+    "The app names no edition: no pauta.version in pom.xml and no Pauta line in README.md. Audited against 6.2.0, the newest, as the user asked.",
+    "CONF-01, CONF-03, CONF-13, WIN-13, PERF-01, PERF-03, PERF-06, PERF-07, PERF-08, PERF-11, PERF-13, PERF-23, KBD-01, TBAR-01, CLI-01, CLI-12 and SET-04 were re-audited after the bug fixes that follow this commit; the other rules are as audited at this commit."
   ]
 }
