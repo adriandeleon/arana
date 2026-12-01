@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 
 import javafx.scene.Scene;
 import javafx.scene.input.KeyCombination;
@@ -36,6 +37,7 @@ public final class Commands {
 
     private final List<Command> commands = new ArrayList<>();
     private BooleanSupplier suspended = () -> false;
+    private Predicate<KeyEvent> yield = e -> false;
 
     public Command add(String id, String category, String title, @Nullable String key, Runnable action) {
         return add(id, category, title, key, action, () -> true);
@@ -65,9 +67,14 @@ public final class Commands {
         this.suspended = suspended;
     }
 
+    /** Keys {@code yield} picks are left to the focused control even when a command has them (a find field's Esc). */
+    public void setYield(Predicate<KeyEvent> yield) {
+        this.yield = yield;
+    }
+
     public void install(Scene scene) {
         scene.addEventFilter(KeyEvent.KEY_PRESSED, e -> {
-            if (suspended.getAsBoolean()) {
+            if (suspended.getAsBoolean() || yield.test(e)) {
                 return;
             }
             for (Command c : commands) {

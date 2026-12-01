@@ -16,11 +16,13 @@ import javafx.scene.control.TextArea;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
 import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyCombination;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
@@ -37,6 +39,8 @@ final class DebugLogWindow {
     private final Stage stage = new Stage();
     private final TextArea text = new TextArea();
     private final BiConsumer<String, MessageLog.Severity> echo;
+    /** The find bar over the log (FIND-01): a row above the buttons, opened by Ctrl+F or {@code debugLog.find}. */
+    private final FindBar findBar = new FindBar(FindBar.over(text), "the Debug Log");
 
     DebugLogWindow(Stage owner, Commands commands, BiConsumer<String, MessageLog.Severity> echo) {
         this.echo = echo;
@@ -71,20 +75,39 @@ final class DebugLogWindow {
         buttons.setAlignment(Pos.CENTER_LEFT);
         buttons.setPadding(new Insets(8));
 
+        findBar.setPadding(new Insets(8, 8, 0, 8));
         var root = new BorderPane(text);
-        root.setBottom(buttons);
+        root.setBottom(new VBox(findBar, buttons));
         var scene = new Scene(root, 860, 500);
         if (owner.getScene() != null) {
             scene.getStylesheets().addAll(owner.getScene().getStylesheets());
             root.getStyleClass().addAll(owner.getScene().getRoot().getStyleClass());
         }
         scene.addEventFilter(KeyEvent.KEY_PRESSED, e -> {
+            if (FindBar.ownsKey(e)) {
+                return; // Escape in the find bar closes the bar, not the window
+            }
             if (e.getCode() == KeyCode.ESCAPE) {
                 stage.close();
+                e.consume();
+            } else if (FIND.match(e)) {
+                commands.run("debugLog.find");
                 e.consume();
             }
         });
         stage.setScene(scene);
+    }
+
+    /** The window's own Find chord: the main window's commands do not reach this scene. */
+    static final KeyCombination FIND = KeyCombination.valueOf("Shortcut+F");
+
+    /** Opens the find bar, or steps to the next match when it is open (FIND-04). */
+    void find() {
+        findBar.openOrNext();
+    }
+
+    FindBar findBar() {
+        return findBar;
     }
 
     private static Button button(Commands commands, String label, String id) {

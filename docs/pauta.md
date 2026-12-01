@@ -2,9 +2,9 @@
 
 <!-- Generated from src/main/resources/com/arana/pauta.json by PautaConformanceTest (mvn test -Dpauta.write=true). Do not edit by hand. -->
 
-Arana works toward [Pauta 6.2.0](https://pauta-project.dev/6.2.0/), the adl desktop apps guidelines. Its conformance is **Partial**: Arana does not meet every MUST yet: 51 are pending.
+Arana works toward [Pauta 6.2.0](https://pauta-project.dev/6.2.0/), the adl desktop apps guidelines. Its conformance is **Partial**: Arana does not meet every MUST yet: 47 are pending.
 
-139 pending.
+131 pending.
 
 Every rule Arana does not meet yet is listed below, as the app's Pauta window lists it (Help → Pauta Conformance). The pending ones are tracked in their linked issue.
 
@@ -21,10 +21,6 @@ Every rule Arana does not meet yet is listed below, as the app's Pauta window li
 | [DOCS-01](https://pauta-project.dev/6.2.0/documentation/#docs-01) | MUST | There is no user documentation yet; the app has no website. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [DOCS-02](https://pauta-project.dev/6.2.0/documentation/#docs-02) | MUST | There is no website to hold the user documentation yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [DOCS-05](https://pauta-project.dev/6.2.0/documentation/#docs-05) | MUST | There are no releases yet, so there are no release notes for users. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [FIND-01](https://pauta-project.dev/6.2.0/templates/find-bar/#find-01) | MUST | There is no find bar in the response body, the request source or the Debug Log yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [FIND-02](https://pauta-project.dev/6.2.0/templates/find-bar/#find-02) | MUST | There is no find bar yet, so no search as you type and no match count. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [FIND-06](https://pauta-project.dev/6.2.0/templates/find-bar/#find-06) | MUST | There is no find bar yet, so Enter and Shift+Enter can't step through matches. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [FIND-07](https://pauta-project.dev/6.2.0/templates/find-bar/#find-07) | MUST | There is no find bar yet to close with Escape. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [ICON-16](https://pauta-project.dev/6.2.0/icons-and-color/#icon-16) | MUST | The theme can't follow the system's light or dark mode yet; you pick Light or Dark. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [INTL-01](https://pauta-project.dev/6.2.0/i18n/#intl-01) | MUST | The app is English only; there are no translations yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [INTL-08](https://pauta-project.dev/6.2.0/i18n/#intl-08) | MUST | There are no translation catalogs yet to keep complete. | [#1](https://github.com/adriandeleon/arana/issues/1) |
@@ -84,10 +80,6 @@ Every rule Arana does not meet yet is listed below, as the app's Pauta window li
 | [DOCS-13](https://pauta-project.dev/6.2.0/documentation/#docs-13) | SHOULD | Design choices, such as the vendored text viewer, have no written decision records yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [DOCS-15](https://pauta-project.dev/6.2.0/documentation/#docs-15) | SHOULD | Two code comments are misplaced and document nothing. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [DOCS-18](https://pauta-project.dev/6.2.0/documentation/#docs-18) | SHOULD | The read-me has no screenshot, and screenshots are taken at normal rather than double resolution. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [FIND-04](https://pauta-project.dev/6.2.0/templates/find-bar/#find-04) | SHOULD | There is no Find command or shortcut yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [FIND-05](https://pauta-project.dev/6.2.0/templates/find-bar/#find-05) | SHOULD | Matches can't be highlighted yet, since there is no find bar. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [FIND-09](https://pauta-project.dev/6.2.0/templates/find-bar/#find-09) | SHOULD | There is no find bar yet, so there are no find fields for editing keys to act on. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [FIND-10](https://pauta-project.dev/6.2.0/templates/find-bar/#find-10) | SHOULD | There is no find bar yet, so nothing tells you when a search finds nothing. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [ICON-04](https://pauta-project.dev/6.2.0/icons-and-color/#icon-04) | SHOULD | The app's colors don't yet come from a theme file built on shared color tokens. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [ICON-05](https://pauta-project.dev/6.2.0/icons-and-color/#icon-05) | SHOULD | The default themes are Primer Light and Dark, not the Caret & Ink pair. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [ICON-13](https://pauta-project.dev/6.2.0/icons-and-color/#icon-13) | SHOULD | The purple for PATCH and JSON booleans is a fixed pair of shades, not derived from the background. | [#1](https://github.com/adriandeleon/arana/issues/1) |

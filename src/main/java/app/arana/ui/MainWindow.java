@@ -180,6 +180,7 @@ public final class MainWindow {
             Icons.name(themeButton, Icons.commandName(commands, "view.theme"));
         }
         commands.setSuspended(() -> palette.isOpen() || overlays.isShowing());
+        commands.setYield(FindBar::ownsKey); // Enter and Esc in a find field step and close the bar
         commands.install(scene);
 
         sidebar.setOnOpen(this::open);
@@ -230,6 +231,14 @@ public final class MainWindow {
         return commands;
     }
 
+    RequestPane requestPane() {
+        return requestPane;
+    }
+
+    ResponsePane responsePane() {
+        return responsePane;
+    }
+
     MessageLogView messageLogView() {
         return messageLogView;
     }
@@ -271,6 +280,22 @@ public final class MainWindow {
                     responsePane.select(ResponsePane.Section.BODY);
                     shot(dir, "4b-body");
                 },
+                () -> {
+                    commands.run("find.show");
+                    responsePane.bodyFind().field().setText("a");
+                },
+                () -> shot(dir, "4c-find-body"),
+                () -> {
+                    responsePane.bodyFind().close();
+                    commands.run("request.tab.source");
+                    commands.run("find.show");
+                    requestPane.sourceFind().field().setText("http");
+                },
+                () -> shot(dir, "4d-find-source"),
+                () -> {
+                    requestPane.sourceFind().close();
+                    commands.run("request.tab.body");
+                },
                 () -> commands.run("request.runAll"),
                 () -> shot(dir, "5-run-all"),
                 () -> commands.run("history.show"),
@@ -293,6 +318,11 @@ public final class MainWindow {
                 () -> overlays.hide(),
                 () -> commands.run("help.debugLog"),
                 () -> shot(dir, "7e-debug-log"),
+                () -> {
+                    commands.run("debugLog.find");
+                    debugLog().findBar().field().setText("INFO");
+                },
+                () -> shot(dir, "7e2-debug-log-find"),
                 () -> closeOtherWindows(),
                 () -> commands.run("help.reportProblem"),
                 () -> shot(dir, "7f-report"),
@@ -720,6 +750,10 @@ public final class MainWindow {
             messageLogView.refresh();
         });
         c.add("help.debugLog", "Help", "Debug log", null, () -> debugLog().show());
+        // FIND-04: Find opens the bar over the text in hand, or steps to the next match when it is open.
+        c.add("find.show", "Edit", "Find", "Shortcut+F", this::find, () -> findTarget() != null);
+        c.add("find.next", "Edit", "Find next", "F3", () -> step(true), () -> openFindBar() != null);
+        c.add("find.previous", "Edit", "Find previous", "Shift+F3", () -> step(false), () -> openFindBar() != null);
         c.add(
                 "debugLog.refresh",
                 "Debug Log",
@@ -747,6 +781,13 @@ public final class MainWindow {
                 "Export the debug log…",
                 null,
                 () -> debugLog().export(),
+                this::debugLogOpen);
+        c.add(
+                "debugLog.find",
+                "Debug Log",
+                "Find in the debug log",
+                null, // the window binds Ctrl+F itself: these chords do not reach its scene
+                () -> debugLog().find(),
                 this::debugLogOpen);
         c.add(
                 "help.reportProblem",
@@ -1874,6 +1915,60 @@ public final class MainWindow {
             }
         };
         scene.addPostLayoutPulseListener(once);
+    }
+
+    private @Nullable Node focusOwner() {
+        return stage.getScene() == null ? null : stage.getScene().getFocusOwner();
+    }
+
+    /**
+     * Which find bar Find opens (FIND-04): the request's, for the text in hand, while the focus is in the request
+     * pane; else the response's, for the tab showing, when a response is shown; else the request's. Null when there
+     * is no text to search.
+     */
+    private @Nullable FindBar findTarget() {
+        Node focus = focusOwner();
+        if (hasRequest() && FindBar.within(focus, requestPane)) {
+            FindBar here = requestPane.findBar(focus);
+            if (here != null) {
+                return here;
+            }
+        }
+        if (responsePane.isShowingResult()) {
+            return responsePane.findBar();
+        }
+        return hasRequest() ? requestPane.findBar(focus) : null;
+    }
+
+    private void find() {
+        FindBar bar = findTarget();
+        if (bar != null) {
+            bar.openOrNext();
+        }
+    }
+
+    /** The open find bar F3 steps: the one by the focus, else an open one in the focused pane, else any open one. */
+    private @Nullable FindBar openFindBar() {
+        Node focus = focusOwner();
+        List<FindBar> all = new ArrayList<>(requestPane.findBars());
+        all.addAll(responsePane.findBars());
+        return all.stream()
+                .filter(b -> b.isOpen() && b.holds(focus))
+                .findFirst()
+                .or(() -> all.stream()
+                        .filter(b -> b.isOpen()
+                                && (FindBar.within(focus, requestPane)
+                                        == requestPane.findBars().contains(b)))
+                        .findFirst())
+                .or(() -> all.stream().filter(FindBar::isOpen).findFirst())
+                .orElse(null);
+    }
+
+    private void step(boolean forward) {
+        FindBar bar = openFindBar();
+        if (bar != null) {
+            bar.step(forward);
+        }
     }
 
     private DebugLogWindow debugLog() {

@@ -67,11 +67,17 @@ public final class ResponsePane extends StackPane {
     private final TextArea request = new TextArea();
     private final TextArea notes = new TextArea();
     private final TabPane tabs = new TabPane();
-    private final Tab bodyTab = new Tab("Body", bodyScroll);
+    /** The find bar over the body (FIND-01), a row above it. */
+    private final FindBar bodyFind = new FindBar(FindBar.over(body), "the response body");
+
+    private final VBox bodyBox = new VBox(bodyFind, bodyScroll);
+    private final Tab bodyTab = new Tab("Body", bodyBox);
     private final Tab headersTab = new Tab("Headers", headers);
     private final Tab testsTab = new Tab("Tests", tests);
-    private final Tab requestTab = new Tab("Request", request);
-    private final Tab notesTab = new Tab("Notes", notes);
+    private final FindBar requestFind = new FindBar(FindBar.over(request), "the request sent");
+    private final FindBar notesFind = new FindBar(FindBar.over(notes), "the notes");
+    private final Tab requestTab = new Tab("Request", findable(requestFind, request));
+    private final Tab notesTab = new Tab("Notes", findable(notesFind, notes));
     private final VBox resultView;
 
     private final Label runningLabel = new Label();
@@ -135,6 +141,10 @@ public final class ResponsePane extends StackPane {
         tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
         tabs.getStyleClass().add(Styles.DENSE);
         VBox.setVgrow(tabs, Priority.ALWAYS);
+        VBox.setVgrow(bodyScroll, Priority.ALWAYS);
+        bodyFind.revealWith(() -> tabs.getSelectionModel().select(bodyTab));
+        requestFind.revealWith(() -> tabs.getSelectionModel().select(requestTab));
+        notesFind.revealWith(() -> tabs.getSelectionModel().select(notesTab));
         resultView = new VBox(bar, tabs);
 
         var progress = new ProgressBar();
@@ -191,8 +201,13 @@ public final class ResponsePane extends StackPane {
                             case REQUEST -> requestTab;
                             case NOTES -> notesTab;
                         });
-        Node content = tabs.getSelectionModel().getSelectedItem().getContent();
-        (content == bodyScroll ? body : content).requestFocus();
+        switch (s) {
+            case BODY -> body.requestFocus();
+            case HEADERS -> headers.requestFocus();
+            case TESTS -> tests.requestFocus();
+            case REQUEST -> request.requestFocus();
+            case NOTES -> notes.requestFocus();
+        }
     }
 
     public void setWrap(boolean wrap) {
@@ -215,6 +230,7 @@ public final class ResponsePane extends StackPane {
         }
         body.moveTo(0);
         body.showParagraphAtTop(0);
+        bodyFind.textChanged();
     }
 
     /** What the body view shows: its text, and the colours worked out for it. */
@@ -299,6 +315,38 @@ public final class ResponsePane extends StackPane {
         if (takeFocus) {
             runAllList.requestFocus();
         }
+    }
+
+    /** Whether a response is shown, so its body can be searched. */
+    public boolean isShowingResult() {
+        return resultView.isVisible();
+    }
+
+    /** A text with its find bar a row above it (FIND-01). */
+    private static VBox findable(FindBar find, Node text) {
+        VBox.setVgrow(text, Priority.ALWAYS);
+        return new VBox(find, text);
+    }
+
+    /**
+     * The find bar Find opens here (FIND-04): the one over the tab showing, or the body's from a tab with no text to
+     * search (Headers, Tests).
+     */
+    FindBar findBar() {
+        Tab showing = tabs.getSelectionModel().getSelectedItem();
+        if (showing == requestTab) {
+            return requestFind;
+        }
+        return showing == notesTab ? notesFind : bodyFind;
+    }
+
+    /** Every find bar the response has. */
+    List<FindBar> findBars() {
+        return List.of(bodyFind, requestFind, notesFind);
+    }
+
+    FindBar bodyFind() {
+        return bodyFind;
     }
 
     public boolean isShowingRunAll() {

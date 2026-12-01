@@ -74,6 +74,12 @@ engine, `mvn install` a snapshot in `../editora-http` and pass `-Deditora-http.v
   shown through `OverlayHost` (an in-scene card, never a `Popup`). `DebugLogWindow` is modeless;
   `ReportProblemWindow` shows the redacted report. `UpdateCoordinator` runs the check once a session, five
   seconds after the first frame, and tells the status bar and About what it found.
+- `FindBar`: the find bar over a text (Pauta's find bar template): a row above the text, never a popup. A
+  `Target` adapts a `TextInputControl` or the response body's `CodeArea` (which marks every match near the
+  active one with `.find-match` / `.find-current` style classes). Searches run off the FX thread through
+  `LatestOnly`, wait for typing to pause (`Debounce`) and narrow a growing query in place (`TextSearch`).
+  `find.show` (`Ctrl+F`) opens the bar over the text in hand; `Commands.setYield` leaves Enter and Esc in a
+  find field to the bar. The Debug Log window binds `Ctrl+F` itself (`debugLog.find`).
 - `AboutDialog`, `PautaWindow`, `PautaPage` (generates `docs/pauta.md`): after Pauta's templates.
 - `FxBatcher`: hands items from other threads to the FX thread in batches at least 16 ms apart.
 - `Icons`, `Methods`: names for icon-only buttons, colored method badges.

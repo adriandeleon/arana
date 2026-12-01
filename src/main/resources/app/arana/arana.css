@@ -257,6 +257,13 @@
 .response-body .selection {
     -fx-fill: -color-accent-subtle;
 }
+/* FIND-05: every match near the active one, the active one stronger. */
+.response-body .text.find-match {
+    -rtfx-background-color: -color-warning-muted;
+}
+.response-body .text.find-current {
+    -rtfx-background-color: -color-accent-muted;
+}
 .response-body .lineno {
     -fx-background-color: -color-bg-inset;
     -fx-text-fill: -color-fg-muted;
@@ -301,6 +308,31 @@
 .pauta-pill.partial  { -fx-background-color: -state-warn-fill; -fx-text-fill: -state-warn; }
 .pauta-reason .text {
     -fx-fill: -color-fg-default;
+}
+
+/* ---- find bar (Pauta's find bar template) --------------------------------------------------------------- */
+.find-bar {
+    -fx-background-color: -color-bg-subtle;
+    -fx-padding: 4 8 4 8;
+    -fx-spacing: 6;
+    -fx-border-color: -color-border-muted;
+    -fx-border-width: 0 0 1 0;
+}
+.find-bar .find-toggle {
+    -fx-font-family: -arana-mono;
+}
+.find-bar .find-toggle:selected {
+    -fx-background-color: -color-accent-subtle;
+    -fx-text-fill: -color-accent-fg;
+}
+.find-bar .find-count {
+    -fx-min-width: 64px;
+}
+.find-bar .find-bar-icon {
+    -fx-min-width: 28px;
+    -fx-min-height: 28px;
+    -fx-pref-width: 28px;
+    -fx-pref-height: 28px;
 }
 
 /* ---- focus ring (KBD-16, ICON-12) ------------------------------------------------------------------------

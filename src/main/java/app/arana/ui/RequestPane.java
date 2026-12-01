@@ -106,6 +106,11 @@ public final class RequestPane extends VBox {
     private final TextArea prelude = new TextArea();
     private final TextArea trailer = new TextArea();
     private final TextArea source = new TextArea();
+    // FIND-01: a find bar over each text the request has, a row above it.
+    private final FindBar bodyFind = new FindBar(FindBar.over(body), "the request body");
+    private final FindBar preludeFind = new FindBar(FindBar.over(prelude), "the script before the request");
+    private final FindBar trailerFind = new FindBar(FindBar.over(trailer), "the script after the response");
+    private final FindBar sourceFind = new FindBar(FindBar.over(source), "the request source");
 
     private final TabPane tabs = new TabPane();
     private final Map<Section, Tab> tabBySection = new LinkedHashMap<>();
@@ -161,6 +166,10 @@ public final class RequestPane extends VBox {
         addTab(Section.OPTIONS, "Options", buildOptions());
         addTab(Section.SCRIPTS, "Scripts", buildScripts());
         addTab(Section.SOURCE, "Source", buildSource());
+        bodyFind.revealWith(() -> showTab(Section.BODY));
+        preludeFind.revealWith(() -> showTab(Section.SCRIPTS));
+        trailerFind.revealWith(() -> showTab(Section.SCRIPTS));
+        sourceFind.revealWith(() -> showTab(Section.SOURCE));
         tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
         tabs.getStyleClass().add(Styles.DENSE);
         VBox.setVgrow(tabs, Priority.ALWAYS);
@@ -231,6 +240,32 @@ public final class RequestPane extends VBox {
     }
 
     // ----------------------------------------------------------------------------------------- focus & keys
+
+    /**
+     * The find bar Find opens here (FIND-04): the one whose text holds {@code focus}, else the first on the tab
+     * showing. Null on a tab with no text to search (Params, Headers, Auth, Options).
+     */
+    @Nullable
+    FindBar findBar(@Nullable Node focus) {
+        Tab showing = tabs.getSelectionModel().getSelectedItem();
+        List<FindBar> here = findBars().stream()
+                .filter(b -> FindBar.within(b.text(), showing.getContent()))
+                .toList();
+        return here.stream().filter(b -> b.holds(focus)).findFirst().orElse(here.isEmpty() ? null : here.getFirst());
+    }
+
+    private void showTab(Section s) {
+        tabs.getSelectionModel().select(tabBySection.get(s));
+    }
+
+    /** Every find bar the request has. */
+    List<FindBar> findBars() {
+        return List.of(bodyFind, preludeFind, trailerFind, sourceFind);
+    }
+
+    FindBar sourceFind() {
+        return sourceFind;
+    }
 
     public void focusUrl() {
         url.requestFocus();
@@ -612,7 +647,7 @@ public final class RequestPane extends VBox {
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.setPadding(new Insets(6, 8, 0, 8));
         VBox.setVgrow(body, Priority.ALWAYS);
-        var box = new VBox(6, bar, body);
+        var box = new VBox(6, bar, bodyFind, body);
         box.setPadding(new Insets(0, 8, 8, 8));
         return box;
     }
@@ -921,9 +956,12 @@ public final class RequestPane extends VBox {
             }
         });
         var top = labelled(
-                "Before the request — directives, checks, captures, variables and pre-request scripts", prelude);
+                "Before the request — directives, checks, captures, variables and pre-request scripts",
+                preludeFind,
+                prelude);
         var bottom = labelled(
-                "After the response — handlers (> {% … %} or > ./file.js) and >> / >>! response files", trailer);
+                "After the response — handlers (> {% … %} or > ./file.js) and >> / >>! response files",
+                trailerFind, trailer);
         VBox.setVgrow(top, Priority.ALWAYS);
         VBox.setVgrow(bottom, Priority.ALWAYS);
         var box = new VBox(10, top, bottom);
@@ -931,11 +969,11 @@ public final class RequestPane extends VBox {
         return box;
     }
 
-    private static VBox labelled(String text, TextArea area) {
+    private static VBox labelled(String text, FindBar find, TextArea area) {
         var l = new Label(text);
         l.getStyleClass().addAll(Styles.TEXT_MUTED, Styles.TEXT_SMALL);
         VBox.setVgrow(area, Priority.ALWAYS);
-        return new VBox(4, l, area);
+        return new VBox(4, l, find, area);
     }
 
     // --------------------------------------------------------------------------------------------- source tab
@@ -955,7 +993,7 @@ public final class RequestPane extends VBox {
         var l = new Label("This request's lines in " + "the .http file — exactly what Editora sees.");
         l.getStyleClass().addAll(Styles.TEXT_MUTED, Styles.TEXT_SMALL);
         VBox.setVgrow(source, Priority.ALWAYS);
-        var box = new VBox(4, l, source);
+        var box = new VBox(4, l, sourceFind, source);
         box.setPadding(new Insets(8));
         return box;
     }

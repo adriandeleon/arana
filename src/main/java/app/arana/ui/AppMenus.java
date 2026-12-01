@@ -91,6 +91,10 @@ final class AppMenus {
                                 cmd("request.moveDown"),
                                 danger("request.delete"),
                                 SEP,
+                                cmd("find.show"),
+                                cmd("find.next"),
+                                cmd("find.previous"),
+                                SEP,
                                 cmd("request.formatJson"))),
                 menus.menu(
                         "_Request",

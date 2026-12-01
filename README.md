@@ -58,6 +58,7 @@ Problem turns it into a redacted GitHub issue that you read and edit before you 
 | Ctrl+Shift+F | Format the JSON body |
 | Ctrl+Delete / Ctrl+Space | Remove / switch off the focused header or param row |
 | Ctrl+Alt+Z | Undo a removal |
+| Ctrl+F / F3 / Shift+F3 | Find in the text you're in / next / previous match (Enter and Shift+Enter in the find bar, Esc closes it) |
 | Ctrl+1 … Ctrl+7 | Params, Headers, Body, Auth, Options, Scripts, Source |
 | Alt+1 … Alt+5 | Response Body, Headers, Tests, Request, Notes |
 | Ctrl+Shift+C / Ctrl+Shift+I | Copy as cURL / import cURL from clipboard |

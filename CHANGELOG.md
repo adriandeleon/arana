@@ -42,6 +42,10 @@ Arana has had no release yet; the first will be 0.1.0 (the pom says `0.1.0-SNAPS
 - **Files changed by another program are picked up as they change** (Editora, git), unless you have unsaved
   edits there; Reload (`Ctrl+R`) reads every file again.
 - **The Inter typeface,** bundled and used across the window, dialogs and tooltips.
+- **Find (`Ctrl+F`).** A find bar opens above the text you're in: the request body, the scripts, the Source
+  tab, the response body, the request sent and the notes, and the Debug Log. It searches as you type and
+  shows "3 of 12"; Enter and Shift+Enter (or F3 and Shift+F3) step through the matches, wrapping, and Esc
+  closes it. In the response body every match is highlighted. Edit → Find, Find Next and Find Previous.
 - **A Message Log.** Click the status bar's message, or choose Help → Message Log, to see every message of
   this session with its time, newest first; type to filter it, `Ctrl+C` copies, Esc closes. Errors show in red
   and warnings in amber, in the status bar and the log.
