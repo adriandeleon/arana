@@ -10,6 +10,8 @@ import javafx.application.Application;
 
 import app.arana.cli.CommandLine;
 import app.arana.config.ConfigDir;
+import app.arana.report.Browser;
+import app.arana.report.ReportCommand;
 import app.arana.run.AppState;
 import com.editora.http.HttpCli;
 import com.editora.http.HttpClientService;
@@ -76,8 +78,12 @@ public final class Main {
             out.println(AppInfo.NAME + " " + AppInfo.VERSION);
             return 0;
         }
-        folders = cli.folders();
         AppState.useConfigDir(ConfigDir.resolve(cli.configDir(), cli.dev())); // CLI-02, SET-07
+        if (cli.report()) {
+            // CLI-05: the report for when the app won't start, written here without the toolkit.
+            return ReportCommand.run(AppState.configDir(), Path.of("").toAbsolutePath(), out, Browser::open);
+        }
+        folders = cli.folders();
         return LAUNCH;
     }
 }

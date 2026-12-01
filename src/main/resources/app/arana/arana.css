@@ -169,6 +169,30 @@
 .status-pill.server-error,
 .status-pill.failed       { -fx-background-color: -state-error-fill; -fx-text-fill: -state-error; }
 
+/* ---- echo area and Message Log (WIN-16, DIAG-01) ----------------------------------------------------- */
+.echo-area.warning { -fx-text-fill: -state-warn; }
+.echo-area.error   { -fx-text-fill: -state-error; }
+.update-link {
+    -fx-padding: 0;
+    -fx-border-width: 0;
+}
+.overlay-backdrop {
+    -fx-background-color: transparent;
+}
+.message-log {
+    -fx-background-color: -color-bg-overlay;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 10 12 8 12;
+    -fx-effect: dropshadow(gaussian, -arana-shadow, 18, 0.2, 0, 6);
+}
+.message-log-list .label.warning { -fx-text-fill: -state-warn; }
+.message-log-list .label.error   { -fx-text-fill: -state-error; }
+.debug-log-text {
+    -fx-font-size: 12px;
+}
+
 /* ---- command palette -------------------------------------------------------------------------------- */
 .palette-layer {
     -fx-background-color: -arana-scrim;

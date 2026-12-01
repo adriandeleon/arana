@@ -252,6 +252,9 @@
                         <prism.order>sw</prism.order>
                         <!-- A test never writes in the real home folder. -->
                         <arana.configDir>${project.build.directory}/test-config</arana.configDir>
+                        <!-- No test reaches GitHub: the automatic check is off and the endpoint a closed port. -->
+                        <arana.updateCheck>off</arana.updateCheck>
+                        <arana.updateUrl>http://127.0.0.1:9/releases/latest</arana.updateUrl>
                         <javafx.cachedir>${project.build.directory}/openjfx-cache</javafx.cachedir>
                     </systemPropertyVariables>
                 </configuration>

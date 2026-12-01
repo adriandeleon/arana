@@ -42,6 +42,19 @@ Arana has had no release yet; the first will be 0.1.0 (the pom says `0.1.0-SNAPS
 - **Files changed by another program are picked up as they change** (Editora, git), unless you have unsaved
   edits there; Reload (`Ctrl+R`) reads every file again.
 - **The Inter typeface,** bundled and used across the window, dialogs and tooltips.
+- **A Message Log.** Click the status bar's message, or choose Help → Message Log, to see every message of
+  this session with its time, newest first; type to filter it, `Ctrl+C` copies, Esc closes. Errors show in red
+  and warnings in amber, in the status bar and the log.
+- **A Debug Log window** (Help → Debug Log) to read, copy, clear or export the session log, without leaving
+  the main window.
+- **Report a Problem** (Help menu, or `arana --report` when the app won't start). It builds a report from the
+  version, your settings and the end of the log, takes out home paths, user names, e-mail addresses,
+  credentials and tokens, and lets you edit it before it opens a prefilled GitHub issue. Nothing is uploaded:
+  you submit the issue. `--report` writes the report to `arana-problem-report.txt` in the current folder.
+- **Update check.** Once a day, a few seconds after it starts, Arana asks GitHub for the latest release and
+  says in the status bar and in About when a newer one is out. Help → Check for Updates asks now, and
+  Settings → Updates turns the automatic check off. Arana never downloads or installs anything itself.
+- **Help → Documentation** opens the read-me.
 - **A session log for bug reports.** `arana-session.log` in the config folder keeps this run's log and any
   unexpected error; the previous run's is kept as `arana-session.prev.log`.
 - **A demo workspace,** `samples/demo`, with two `.http` files, an env file and a small echo server to run

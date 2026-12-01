@@ -5,6 +5,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -72,5 +73,13 @@ class CommandLineTest {
                 CommandLine.parse(new String[] {"--config-dir="}).error());
         assertTrue(CommandLine.usage().contains("--config-dir"));
         assertTrue(CommandLine.usage().contains("--dev"));
+    }
+
+    /** CLI-05: --report asks for the problem report instead of the app. */
+    @Test
+    void reportAsksForTheProblemReport() {
+        assertTrue(CommandLine.parse(new String[] {"--report"}).report());
+        assertFalse(CommandLine.parse(new String[] {"~/api"}).report());
+        assertTrue(CommandLine.usage().contains("--report"));
     }
 }

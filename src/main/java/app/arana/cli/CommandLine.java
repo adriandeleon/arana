@@ -13,6 +13,7 @@ import org.jspecify.annotations.Nullable;
  * <p>{@code arana http …} and {@code arana run …} are a subcommand with options of their own (the .http runner);
  * {@code Main} hands them on before this parser runs.
  *
+ * @param report    whether {@code --report} asked for a problem report instead of the app (CLI-05)
  * @param folders   the folders or .http files named, to open (a lone {@code -} and everything after {@code --} is one)
  * @param configDir the folder {@code --config-dir} named, or null (CLI-02)
  * @param dev       whether {@code --dev} asked for {@code ~/.arana-dev} (CLI-02)
@@ -21,18 +22,20 @@ import org.jspecify.annotations.Nullable;
 public record CommandLine(
         boolean help,
         boolean version,
+        boolean report,
         List<String> folders,
         @Nullable String configDir,
         boolean dev,
         @Nullable String error) {
 
     private static CommandLine refused(String why) {
-        return new CommandLine(false, false, List.of(), null, false, why);
+        return new CommandLine(false, false, false, List.of(), null, false, why);
     }
 
     public static CommandLine parse(String[] args) {
         boolean help = false;
         boolean version = false;
+        boolean report = false;
         String configDir = null;
         boolean dev = false;
         List<String> folders = new ArrayList<>();
@@ -48,6 +51,7 @@ public record CommandLine(
                 case "-h", "--help" -> help = true;
                 case "-v", "-V", "--version" -> version = true;
                 case "--dev" -> dev = true;
+                case "--report" -> report = true;
                 case "--config-dir" -> {
                     if (i + 1 >= args.length || args[i + 1].isBlank()) {
                         return refused("--config-dir needs a folder");
@@ -72,7 +76,7 @@ public record CommandLine(
                 }
             }
         }
-        return new CommandLine(help, version, List.copyOf(folders), configDir, dev, null);
+        return new CommandLine(help, version, report, List.copyOf(folders), configDir, dev, null);
     }
 
     /** The {@code --help} text. Plain English, not translated. */
@@ -88,6 +92,8 @@ public record CommandLine(
                   -v, -V, --version Show the version and exit
                   --config-dir DIR  Keep settings in DIR instead of ~/.arana
                   --dev             Keep settings in ~/.arana-dev
+                  --report          Write a problem report to this folder and open a GitHub issue,
+                                    without starting the app
                   --                Treat every following argument as a folder or file
 
                 The config folder is ~/.arana, or ARANA_CONFIG_DIR when it is set.

@@ -1,0 +1,32 @@
+name: Bug report
+description: Something in Arana went wrong. Help → Report a Problem (or `arana --report`) fills in the details.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what Arana did instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: If you can make it happen again, how? A small .http file that shows it helps most.
+      placeholder: |
+        1. Open …
+        2. Send …
+  # Report a Problem fills the two fields below by their ids (REPO-09); keep `environment` and `report`.
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Arana version, Java, JavaFX, OS. Filled in when you report from the app; otherwise copy it from About → Copy details.
+      render: text
+  - type: textarea
+    id: report
+    attributes:
+      label: Problem report
+      description: The redacted report from the app. Read it before you submit — anything left in it becomes public.
+      render: text

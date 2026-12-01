@@ -20,6 +20,12 @@ public final class AppInfo {
     public static final String HOMEPAGE = "https://github.com/" + GITHUB_REPO;
     public static final String RELEASES = HOMEPAGE + "/releases";
     public static final String LICENSE = HOMEPAGE + "/blob/master/LICENSE";
+    /** The user docs until Arana has a website (DOCS-01 is pending): the read-me. */
+    public static final String DOCUMENTATION = HOMEPAGE + "#readme";
+    /** Where Report a Problem opens its prefilled issue (DIAG-12). */
+    public static final String NEW_ISSUE = HOMEPAGE + "/issues/new";
+    /** What the update check asks (DIAG-05). */
+    public static final String LATEST_RELEASE_API = "https://api.github.com/repos/" + GITHUB_REPO + "/releases/latest";
     /** The conformance page until Arana has a website (PAUTA-13 is pending). */
     public static final String PAUTA_DOCS = HOMEPAGE + "/blob/master/docs/pauta.md";
 

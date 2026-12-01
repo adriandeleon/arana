@@ -19,18 +19,20 @@ engine, `mvn install` a snapshot in `../editora-http` and pass `-Deditora-http.v
 | Package | What | Key classes |
 |---|---|---|
 | `app.arana` | Entry point and identity | `Main` (the command line, then `Application.launch`), `AranaApp`, `AppInfo` (version, commit, Pauta edition from `build-info.properties`), `Os` (the one class that reads `os.name`; tests run as another OS with `Os.override` or `-Darana.os`), `DebugLog` (every `java.util.logging` record and uncaught exception, in a bounded buffer and in `arana-session.log`), `PautaConformance` (the exceptions in `pauta.json` and the conformance computed from them) |
-| `cli` | The command line, pure | `CommandLine` (`--help`, `--version`, `--config-dir`, `--dev`, folders; no toolkit, no I/O) |
+| `cli` | The command line, pure | `CommandLine` (`--help`, `--version`, `--report`, `--config-dir`, `--dev`, folders; no toolkit, no I/O) |
 | `config` | Where the config folder is | `ConfigDir` (the one resolver, and the one-time copy from the old folder) |
 | `doc` | The files, pure of JavaFX | `HttpDocument` (one file's text, its requests as the engine lays them out, line replacements, undo, save jobs), `RequestForm` (one request's editable parts, read from and written back to its lines), `Sections` (directives, `###` titles, `# @name`), `Workspace` (a folder of `.http`/`.rest` files), `FolderWatcher` (file-system events on a thread of its own) |
 | `run` | Running and remembering | `Runner` (sends through the engine as Editora does: env lookup, one chaining session per file, the secret and script questions), `History` (per-file history in Editora's files, on its own thread), `Io` (the one background thread for file work, and `Io.then` back to the FX thread), `AppState` (Arana's own settings and window state) |
+| `report` | Report a Problem, pure of JavaFX | `ProblemReport` (the report and the prefilled `bug_report.yml` link, with the report left out past 7,500 characters), `Redactor` (home paths, user and host names, e-mail, credentials, tokens, IPs), `ReportCommand` (`--report`), `Browser` (opens a link without the toolkit) |
+| `update` | The update check, pure of JavaFX | `UpdateService` (GitHub's `releases/latest`, blocking, run off the FX thread), `UpdateCheck` (parsing, version order, once a day) |
 | `ui` | Everything JavaFX | see below |
 
 ## Start-up
 
 1. `Main.main` installs `DebugLog` first, allows a request's own `Host` header before any `java.net.http`
    use (`HttpClientService.allowHostHeader`), then handles the command line. `arana http …` and `arana run …`
-   go straight to the engine's `HttpCli` and exit with its status; `--help`, `--version` and an unknown
-   option (status 2) answer and exit; anything else launches the app.
+   go straight to the engine's `HttpCli` and exit with its status; `--help`, `--version`, `--report` and an
+   unknown option (status 2) answer and exit; anything else launches the app.
 2. Before `launch`, still off the FX thread, `main` resolves the config folder (`ConfigDir`), copies the old
    one the first time, attaches the session log file there, reads `state.json` (`AppState.load`),
    initialises the engine's messages and reads `pauta.json`, so the FX thread reads no file at start.
@@ -67,6 +69,11 @@ engine, `mvn install` a snapshot in `../editora-http` and pass `-Deditora-http.v
 - `Dialogs`: every question Arana asks: `confirm` (red action, Cancel the default), the secrets and
   scripts trust questions, the environment editor, the unsaved-edits choice at quit.
 - `SettingsWindow`: pages that apply and save each change as it is made.
+- Diagnostics: every message goes through `MainWindow.echo`, which styles the status bar's echo area by
+  severity and adds it to `MessageLog` (bounded, in memory). `MessageLogView` is its card above the status bar,
+  shown through `OverlayHost` (an in-scene card, never a `Popup`). `DebugLogWindow` is modeless;
+  `ReportProblemWindow` shows the redacted report. `UpdateCoordinator` runs the check once a session, five
+  seconds after the first frame, and tells the status bar and About what it found.
 - `AboutDialog`, `PautaWindow`, `PautaPage` (generates `docs/pauta.md`): after Pauta's templates.
 - `FxBatcher`: hands items from other threads to the FX thread in batches at least 16 ms apart.
 - `Icons`, `Methods`: names for icon-only buttons, colored method badges.

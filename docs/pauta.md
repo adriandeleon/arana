@@ -2,9 +2,9 @@
 
 <!-- Generated from src/main/resources/com/arana/pauta.json by PautaConformanceTest (mvn test -Dpauta.write=true). Do not edit by hand. -->
 
-Arana works toward [Pauta 6.2.0](https://pauta-project.dev/6.2.0/), the adl desktop apps guidelines. Its conformance is **Partial**: Arana does not meet every MUST yet: 66 are pending.
+Arana works toward [Pauta 6.2.0](https://pauta-project.dev/6.2.0/), the adl desktop apps guidelines. Its conformance is **Partial**: Arana does not meet every MUST yet: 51 are pending.
 
-160 pending.
+139 pending.
 
 Every rule Arana does not meet yet is listed below, as the app's Pauta window lists it (Help → Pauta Conformance). The pending ones are tracked in their linked issue.
 
@@ -13,29 +13,16 @@ Every rule Arana does not meet yet is listed below, as the app's Pauta window li
 | Rule | Level | What is different | Link |
 |---|---|---|---|
 | [ABOUT-01](https://pauta-project.dev/6.2.0/templates/about/#about-01) | MUST | On macOS, About isn't in the application menu yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [ABOUT-02](https://pauta-project.dev/6.2.0/templates/about/#about-02) | MUST | About can't show an update check result; the app doesn't check for updates yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [ABOUT-05](https://pauta-project.dev/6.2.0/templates/about/#about-05) | MUST | About's guidelines edition link is English only; there are no translations yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [ACC-01](https://pauta-project.dev/6.2.0/accessibility/#acc-01) | MUST | There is no automated check yet that every control has a name a screen reader can read. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [CLI-05](https://pauta-project.dev/6.2.0/command-line/#cli-05) | MUST | There is no --report flag to write a problem report when the app won't start. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [CLI-07](https://pauta-project.dev/6.2.0/command-line/#cli-07) | MUST | Launching again starts a second copy instead of handing off to the one already running. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [CLI-11](https://pauta-project.dev/6.2.0/command-line/#cli-11) | MUST | On Windows there is no console launcher, so --help output may not appear in the terminal. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [CONF-14](https://pauta-project.dev/6.2.0/templates/confirm-dialog/#conf-14) | MUST | Dialog buttons include stock OK and Cancel labels and fixed English words that can't be translated. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [DIAG-01](https://pauta-project.dev/6.2.0/diagnostics/#diag-01) | MUST | Status messages fade away and can't be reviewed later; there is no message log yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [DIAG-03](https://pauta-project.dev/6.2.0/diagnostics/#diag-03) | MUST | There is no Debug Log window to view, copy or export errors. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [DIAG-05](https://pauta-project.dev/6.2.0/diagnostics/#diag-05) | MUST | The app doesn't check for new versions yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [DIAG-06](https://pauta-project.dev/6.2.0/diagnostics/#diag-06) | MUST | There is no Report a Problem command to gather version and log details for a bug report. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [DIAG-09](https://pauta-project.dev/6.2.0/diagnostics/#diag-09) | MUST | The app doesn't tell you when a newer version is available. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [DIAG-10](https://pauta-project.dev/6.2.0/diagnostics/#diag-10) | MUST | There is no Check for Updates command, nor a setting for automatic checks. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [DIAG-11](https://pauta-project.dev/6.2.0/diagnostics/#diag-11) | MUST | There is no problem report yet, so nothing redacts paths, names or tokens from one. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [DIAG-12](https://pauta-project.dev/6.2.0/diagnostics/#diag-12) | MUST | There is no Report a Problem window to review a report and open a prefilled GitHub issue. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [DIAG-13](https://pauta-project.dev/6.2.0/diagnostics/#diag-13) | MUST | Problem reports can't be sent to a prefilled GitHub issue yet, long or short. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [DOCS-01](https://pauta-project.dev/6.2.0/documentation/#docs-01) | MUST | There is no user documentation yet; the app has no website. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [DOCS-02](https://pauta-project.dev/6.2.0/documentation/#docs-02) | MUST | There is no website to hold the user documentation yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [DOCS-05](https://pauta-project.dev/6.2.0/documentation/#docs-05) | MUST | There are no releases yet, so there are no release notes for users. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [DOCS-06](https://pauta-project.dev/6.2.0/documentation/#docs-06) | MUST | There is no Documentation command or Help menu row yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [FIND-01](https://pauta-project.dev/6.2.0/templates/find-bar/#find-01) | MUST | There is no find bar in the response body or the request source yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
+| [FIND-01](https://pauta-project.dev/6.2.0/templates/find-bar/#find-01) | MUST | There is no find bar in the response body, the request source or the Debug Log yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [FIND-02](https://pauta-project.dev/6.2.0/templates/find-bar/#find-02) | MUST | There is no find bar yet, so no search as you type and no match count. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [FIND-03](https://pauta-project.dev/6.2.0/templates/find-bar/#find-03) | MUST | There is no message log yet, so there is no filter to narrow one. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [FIND-06](https://pauta-project.dev/6.2.0/templates/find-bar/#find-06) | MUST | There is no find bar yet, so Enter and Shift+Enter can't step through matches. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [FIND-07](https://pauta-project.dev/6.2.0/templates/find-bar/#find-07) | MUST | There is no find bar yet to close with Escape. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [ICON-16](https://pauta-project.dev/6.2.0/icons-and-color/#icon-16) | MUST | The theme can't follow the system's light or dark mode yet; you pick Light or Dark. | [#1](https://github.com/adriandeleon/arana/issues/1) |
@@ -68,7 +55,6 @@ Every rule Arana does not meet yet is listed below, as the app's Pauta window li
 | [REL-29](https://pauta-project.dev/6.2.0/release/#rel-29) | MUST | Packaged builds aren't launched on each OS before a release yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [REL-30](https://pauta-project.dev/6.2.0/release/#rel-30) | MUST | There is no release process yet that waits for the tests to pass. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [REPO-01](https://pauta-project.dev/6.2.0/repository/#repo-01) | MUST | The read-me has no logo, screenshot, install steps or website link yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [REPO-09](https://pauta-project.dev/6.2.0/repository/#repo-09) | MUST | There is no bug report form and no Report a Problem command yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [REPO-10](https://pauta-project.dev/6.2.0/repository/#repo-10) | MUST | The app has no icon yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [SET-02](https://pauta-project.dev/6.2.0/settings/#set-02) | MUST | The Settings window has no page icons and no search field. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [SET-03](https://pauta-project.dev/6.2.0/settings/#set-03) | MUST | Settings can't be searched yet; you browse the pages to find an option. | [#1](https://github.com/adriandeleon/arana/issues/1) |
@@ -77,8 +63,7 @@ Every rule Arana does not meet yet is listed below, as the app's Pauta window li
 | [WIN-01](https://pauta-project.dev/6.2.0/window-shell/#win-01) | MUST | The status bar can't be hidden yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [WIN-03](https://pauta-project.dev/6.2.0/window-shell/#win-03) | MUST | On Windows and Linux the menu bar sits below the title bar, not in it. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [WIN-12](https://pauta-project.dev/6.2.0/window-shell/#win-12) | MUST | The interface can't be zoomed yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [WIN-16](https://pauta-project.dev/6.2.0/window-shell/#win-16) | MUST | Status messages aren't colored by severity and can't be clicked to open a message log yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [ABOUT-10](https://pauta-project.dev/6.2.0/templates/about/#about-10) | SHOULD | About has no highlighted update-available line yet, since the app doesn't check for updates. | [#1](https://github.com/adriandeleon/arana/issues/1) |
+| [ABOUT-10](https://pauta-project.dev/6.2.0/templates/about/#about-10) | SHOULD | About says when a newer version is available and links its page, but doesn't highlight the line yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [ACC-02](https://pauta-project.dev/6.2.0/accessibility/#acc-02) | SHOULD | The request title you rename by double-click isn't exposed to screen readers as a control. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [ACC-06](https://pauta-project.dev/6.2.0/accessibility/#acc-06) | SHOULD | There are no commands yet to move focus to the next or previous area of the window. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [ACC-07](https://pauta-project.dev/6.2.0/accessibility/#acc-07) | SHOULD | Releases aren't yet checked with Narrator or VoiceOver before they ship. | [#1](https://github.com/adriandeleon/arana/issues/1) |
@@ -124,13 +109,7 @@ Every rule Arana does not meet yet is listed below, as the app's Pauta window li
 | [KBD-18](https://pauta-project.dev/6.2.0/keyboard/#kbd-18) | SHOULD | On/off settings use check boxes, not switches that screen readers announce as toggles. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [MENU-03](https://pauta-project.dev/6.2.0/menus/#menu-03) | SHOULD | Menu shortcuts aren't rewritten on a keymap change, since there are no keymaps to switch yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [MENU-18](https://pauta-project.dev/6.2.0/menus/#menu-18) | SHOULD | Menu rows and popups don't use the family's spacing, rounded corners and shadow yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [MLOG-02](https://pauta-project.dev/6.2.0/templates/message-log/#mlog-02) | SHOULD | There is no command or status-bar click that opens a message log yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [MLOG-03](https://pauta-project.dev/6.2.0/templates/message-log/#mlog-03) | SHOULD | There is no message log yet to close with Escape or a click outside. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [MLOG-04](https://pauta-project.dev/6.2.0/templates/message-log/#mlog-04) | SHOULD | There is no message log yet, so past messages can't be copied. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [MLOG-05](https://pauta-project.dev/6.2.0/templates/message-log/#mlog-05) | SHOULD | Messages aren't marked as errors or warnings yet, since there is no message log. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [MLOG-06](https://pauta-project.dev/6.2.0/templates/message-log/#mlog-06) | SHOULD | There is no unread-error count yet to reset. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [MLOG-07](https://pauta-project.dev/6.2.0/templates/message-log/#mlog-07) | SHOULD | There is no unread-error count yet, so an old error can drop out of sight unnoticed. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [MLOG-08](https://pauta-project.dev/6.2.0/templates/message-log/#mlog-08) | SHOULD | There is no message log card above the status bar yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
+| [MLOG-05](https://pauta-project.dev/6.2.0/templates/message-log/#mlog-05) | SHOULD | A message's severity is set where it is posted, not read from its key: Arana's messages have no keys yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [OS-03](https://pauta-project.dev/6.2.0/same-on-every-os/#os-03) | SHOULD | Nothing yet checks that commands and settings are the same on Windows, macOS and Linux. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [PAL-06](https://pauta-project.dev/6.2.0/templates/command-palette/#pal-06) | SHOULD | In the palette, line moves use fixed Ctrl+N/J/P/K keys rather than your keymap's chords. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [PAL-08](https://pauta-project.dev/6.2.0/templates/command-palette/#pal-08) | SHOULD | There is no help key in the palette to open a command's documentation. | [#1](https://github.com/adriandeleon/arana/issues/1) |

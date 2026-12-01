@@ -15,8 +15,10 @@ module app.arana {
     exports app.arana;
     exports app.arana.config;
     exports app.arana.doc;
+    exports app.arana.report;
     exports app.arana.run;
     exports app.arana.ui;
+    exports app.arana.update;
 
     opens app.arana.run to
             com.fasterxml.jackson.databind;

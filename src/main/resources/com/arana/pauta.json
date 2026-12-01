@@ -58,14 +58,6 @@
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
-      "rule": "REPO-09",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/repository/#repo-09",
-      "kind": "pending",
-      "reason": "There is no bug report form and no Report a Problem command yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "REPO-10",
       "level": "MUST",
       "url": "https://pauta-project.dev/6.2.0/repository/#repo-10",
@@ -111,14 +103,6 @@
       "url": "https://pauta-project.dev/6.2.0/documentation/#docs-05",
       "kind": "pending",
       "reason": "There are no releases yet, so there are no release notes for users.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "DOCS-06",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/documentation/#docs-06",
-      "kind": "pending",
-      "reason": "There is no Documentation command or Help menu row yet.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
@@ -394,14 +378,6 @@
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
-      "rule": "WIN-16",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/window-shell/#win-16",
-      "kind": "pending",
-      "reason": "Status messages aren't colored by severity and can't be clicked to open a message log yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "WIN-03",
       "level": "MUST",
       "url": "https://pauta-project.dev/6.2.0/window-shell/#win-03",
@@ -586,78 +562,6 @@
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
-      "rule": "DIAG-01",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/diagnostics/#diag-01",
-      "kind": "pending",
-      "reason": "Status messages fade away and can't be reviewed later; there is no message log yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "DIAG-03",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/diagnostics/#diag-03",
-      "kind": "pending",
-      "reason": "There is no Debug Log window to view, copy or export errors.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "DIAG-05",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/diagnostics/#diag-05",
-      "kind": "pending",
-      "reason": "The app doesn't check for new versions yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "DIAG-09",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/diagnostics/#diag-09",
-      "kind": "pending",
-      "reason": "The app doesn't tell you when a newer version is available.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "DIAG-10",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/diagnostics/#diag-10",
-      "kind": "pending",
-      "reason": "There is no Check for Updates command, nor a setting for automatic checks.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "DIAG-06",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/diagnostics/#diag-06",
-      "kind": "pending",
-      "reason": "There is no Report a Problem command to gather version and log details for a bug report.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "DIAG-11",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/diagnostics/#diag-11",
-      "kind": "pending",
-      "reason": "There is no problem report yet, so nothing redacts paths, names or tokens from one.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "DIAG-12",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/diagnostics/#diag-12",
-      "kind": "pending",
-      "reason": "There is no Report a Problem window to review a report and open a prefilled GitHub issue.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "DIAG-13",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/diagnostics/#diag-13",
-      "kind": "pending",
-      "reason": "Problem reports can't be sent to a prefilled GitHub issue yet, long or short.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "DIAG-07",
       "level": "SHOULD",
       "url": "https://pauta-project.dev/6.2.0/diagnostics/#diag-07",
@@ -687,14 +591,6 @@
       "url": "https://pauta-project.dev/6.2.0/command-line/#cli-04",
       "kind": "pending",
       "reason": "There is no --no-session flag; the app always reopens your last folder and request.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "CLI-05",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/command-line/#cli-05",
-      "kind": "pending",
-      "reason": "There is no --report flag to write a problem report when the app won't start.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
@@ -914,19 +810,11 @@
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
-      "rule": "ABOUT-02",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/templates/about/#about-02",
-      "kind": "pending",
-      "reason": "About can't show an update check result; the app doesn't check for updates yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "ABOUT-10",
       "level": "SHOULD",
       "url": "https://pauta-project.dev/6.2.0/templates/about/#about-10",
       "kind": "pending",
-      "reason": "About has no highlighted update-available line yet, since the app doesn't check for updates.",
+      "reason": "About says when a newer version is available and links its page, but doesn't highlight the line yet.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
@@ -974,7 +862,7 @@
       "level": "MUST",
       "url": "https://pauta-project.dev/6.2.0/templates/find-bar/#find-01",
       "kind": "pending",
-      "reason": "There is no find bar in the response body or the request source yet.",
+      "reason": "There is no find bar in the response body, the request source or the Debug Log yet.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
@@ -983,14 +871,6 @@
       "url": "https://pauta-project.dev/6.2.0/templates/find-bar/#find-02",
       "kind": "pending",
       "reason": "There is no find bar yet, so no search as you type and no match count.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "FIND-03",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/templates/find-bar/#find-03",
-      "kind": "pending",
-      "reason": "There is no message log yet, so there is no filter to narrow one.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
@@ -1042,59 +922,11 @@
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
-      "rule": "MLOG-08",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/templates/message-log/#mlog-08",
-      "kind": "pending",
-      "reason": "There is no message log card above the status bar yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "MLOG-02",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/templates/message-log/#mlog-02",
-      "kind": "pending",
-      "reason": "There is no command or status-bar click that opens a message log yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "MLOG-03",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/templates/message-log/#mlog-03",
-      "kind": "pending",
-      "reason": "There is no message log yet to close with Escape or a click outside.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "MLOG-04",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/templates/message-log/#mlog-04",
-      "kind": "pending",
-      "reason": "There is no message log yet, so past messages can't be copied.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "MLOG-05",
       "level": "SHOULD",
       "url": "https://pauta-project.dev/6.2.0/templates/message-log/#mlog-05",
       "kind": "pending",
-      "reason": "Messages aren't marked as errors or warnings yet, since there is no message log.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "MLOG-06",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/templates/message-log/#mlog-06",
-      "kind": "pending",
-      "reason": "There is no unread-error count yet to reset.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "MLOG-07",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/templates/message-log/#mlog-07",
-      "kind": "pending",
-      "reason": "There is no unread-error count yet, so an old error can drop out of sight unnoticed.",
+      "reason": "A message's severity is set where it is posted, not read from its key: Arana's messages have no keys yet.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {

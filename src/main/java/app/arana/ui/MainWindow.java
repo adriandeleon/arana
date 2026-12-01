@@ -21,6 +21,7 @@ import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuButton;
 import javafx.scene.control.MenuItem;
@@ -85,6 +86,17 @@ public final class MainWindow {
     private final SplitPane inner;
     private final PauseTransition autosave = new PauseTransition(Duration.millis(400));
     private final PauseTransition statusFade = new PauseTransition(Duration.seconds(4));
+    /** Every echo message of this session, newest first (DIAG-01); the status bar's left side opens it (WIN-16). */
+    private final MessageLog messageLog = new MessageLog();
+
+    private final OverlayHost overlays;
+    private MessageLogView messageLogView;
+    private @Nullable DebugLogWindow debugLogWindow;
+    private final UpdateCoordinator updates;
+    /** The status bar's notice of a newer release, which opens its page (DIAG-09). */
+    private final Hyperlink updateLink = new Hyperlink();
+
+    private final Runnable updateListener = this::showUpdateNotice;
     /** The most responses kept in memory for reopening requests (PERF-11); older ones come back from history. */
     static final int MAX_KEPT_RESPONSES = 30;
 
@@ -122,7 +134,7 @@ public final class MainWindow {
         this.stage = stage;
         this.state = state;
         this.history = new History(History.configDir(state));
-        history.setOnProblem(this::status);
+        history.setOnProblem(this::warn);
         this.runner = new Runner(
                 state,
                 new Runner.Prompts() {
@@ -153,18 +165,21 @@ public final class MainWindow {
         main.setTop(topArea);
         main.setBottom(statusBar());
         var root = new StackPane(main, palette);
+        overlays = new OverlayHost(root);
+        updates = new UpdateCoordinator(state, this::echo);
         scene = Fonts.style(new Scene(root, state.windowWidth, state.windowHeight));
         scene.getStylesheets()
                 .add(Objects.requireNonNull(MainWindow.class.getResource("/app/arana/arana.css"))
                         .toExternalForm());
 
         registerCommands();
+        messageLogView = new MessageLogView(messageLog, overlays, commands);
         // The menu bar, built from the registry once every command exists (MENU-01).
         topArea.getChildren().addFirst(AppMenus.build(commands, java.util.Arrays.asList(RequestPane.CONTENT_TYPES)));
         if (themeButton != null) {
             Icons.name(themeButton, Icons.commandName(commands, "view.theme"));
         }
-        commands.setSuspended(palette::isOpen);
+        commands.setSuspended(() -> palette.isOpen() || overlays.isShowing());
         commands.install(scene);
 
         sidebar.setOnOpen(this::open);
@@ -185,7 +200,11 @@ public final class MainWindow {
         responsePane.showEmpty(cheatSheet());
 
         autosave.setOnFinished(e -> saveAll());
-        statusFade.setOnFinished(e -> statusLeft.setText(""));
+        statusFade.setOnFinished(e -> {
+            statusLeft.setText("");
+            statusLeft.getStyleClass().removeAll("warning", "error");
+        });
+        updates.addListener(updateListener);
         requestPane.setCommands(commands);
         responsePane.setCommands(commands);
         paletteChord.setText(Icons.chord(commands, "palette.show"));
@@ -211,9 +230,26 @@ public final class MainWindow {
         return commands;
     }
 
+    MessageLogView messageLogView() {
+        return messageLogView;
+    }
+
+    UpdateCoordinator updates() {
+        return updates;
+    }
+
+    Hyperlink updateLink() {
+        return updateLink;
+    }
+
+    Label echoArea() {
+        return statusLeft;
+    }
+
     public void show() {
         app.arana.DebugLog.onUncaught(this::uncaught);
         stage.show();
+        afterFirstFrame(updates::scheduleStartupCheck);
     }
 
     /**
@@ -248,6 +284,18 @@ public final class MainWindow {
                 () -> closeOtherWindows(),
                 () -> commands.run("help.pauta"),
                 () -> shot(dir, "7c-pauta"),
+                () -> closeOtherWindows(),
+                () -> {
+                    warn("⚠ A sample warning, for the tour");
+                    commands.run("view.messageLog");
+                },
+                () -> shot(dir, "7d-message-log"),
+                () -> overlays.hide(),
+                () -> commands.run("help.debugLog"),
+                () -> shot(dir, "7e-debug-log"),
+                () -> closeOtherWindows(),
+                () -> commands.run("help.reportProblem"),
+                () -> shot(dir, "7f-report"),
                 () -> {
                     for (var w : javafx.stage.Window.getWindows().stream().toList()) {
                         if (w != stage && w instanceof Stage s) {
@@ -387,11 +435,25 @@ public final class MainWindow {
     }
 
     private Node statusBar() {
-        statusLeft.getStyleClass().addAll(Styles.TEXT_SMALL);
+        // The echo area (WIN-16): one line for the last message, errors in red and warnings in amber; a click opens
+        // the Message Log.
+        statusLeft.getStyleClass().addAll(Styles.TEXT_SMALL, "echo-area");
+        statusLeft.setMinWidth(220);
+        statusLeft.setMaxWidth(Double.MAX_VALUE);
+        statusLeft.setCursor(javafx.scene.Cursor.HAND);
+        statusLeft.setTooltip(new javafx.scene.control.Tooltip("Show the message log"));
+        statusLeft.setOnMouseClicked(e -> commands.run("view.messageLog"));
+        HBox.setHgrow(statusLeft, Priority.ALWAYS);
         statusRight.getStyleClass().addAll(Styles.TEXT_SMALL, Styles.TEXT_MUTED);
-        var spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-        var bar = new HBox(statusLeft, spacer, statusRight);
+        updateLink.getStyleClass().addAll(Styles.TEXT_SMALL, "update-link");
+        updateLink.setVisible(false);
+        updateLink.setManaged(false);
+        updateLink.setOnAction(e -> {
+            var release = updates.latest();
+            openUrl.accept(release == null || release.url().isBlank() ? app.arana.AppInfo.RELEASES : release.url());
+        });
+        var bar = new HBox(12, statusLeft, updateLink, statusRight);
+        bar.setAlignment(Pos.CENTER_LEFT);
         bar.setPadding(new Insets(3, 12, 3, 12));
         bar.getStyleClass().add("status-bar");
         return bar;
@@ -605,7 +667,12 @@ public final class MainWindow {
         c.add("help.shortcuts", "Help", "Keyboard shortcuts", "F1", () -> palette.show(CommandPalette.Mode.COMMANDS));
         // About and the Pauta window (ABOUT-01, PWIN-01), and the pages their links open: each a command, so the
         // palette reaches them (KBD-01, PWIN-04).
-        c.add("help.about", "Help", "About Arana", null, () -> new AboutDialog(commands, environment(), stage).show());
+        c.add(
+                "help.about",
+                "Help",
+                "About Arana",
+                null,
+                () -> new AboutDialog(commands, environment(), stage, updates).show());
         c.add("help.pauta", "Help", "Pauta conformance", null, () -> new PautaWindow(commands, openUrl, stage).show());
         c.add(
                 "help.pautaRules",
@@ -633,6 +700,60 @@ public final class MainWindow {
                 () -> copyText(
                         PautaWindow.markdown(app.arana.PautaConformance.exceptions()), "Copied the Pauta conformance"));
         c.add("help.license", "Help", "License", null, () -> openUrl.accept(app.arana.AppInfo.LICENSE));
+        c.add(
+                "help.documentation",
+                "Help",
+                "Documentation",
+                null,
+                () -> openUrl.accept(app.arana.AppInfo.DOCUMENTATION)); // DOCS-06
+        // Diagnostics (DIAG-01, DIAG-03, DIAG-06, DIAG-10): each a command, in the palette and the Help menu.
+        c.add("help.checkForUpdates", "Help", "Check for updates", null, () -> updates.checkNow(true));
+        c.add("view.messageLog", "Help", "Message log", null, () -> messageLogView.show());
+        c.add("messageLog.copy", "Message Log", "Copy messages", null, () -> {
+            var listed = messageLogView.listed();
+            copyText(
+                    MessageLogView.asText(listed),
+                    "Copied " + listed.size() + (listed.size() == 1 ? " message" : " messages"));
+        });
+        c.add("messageLog.clear", "Message Log", "Clear messages", null, () -> {
+            messageLog.clear();
+            messageLogView.refresh();
+        });
+        c.add("help.debugLog", "Help", "Debug log", null, () -> debugLog().show());
+        c.add(
+                "debugLog.refresh",
+                "Debug Log",
+                "Refresh the debug log",
+                null,
+                () -> debugLog().refresh(),
+                this::debugLogOpen);
+        c.add(
+                "debugLog.copy",
+                "Debug Log",
+                "Copy the debug log",
+                null,
+                () -> debugLog().copy(),
+                this::debugLogOpen);
+        c.add(
+                "debugLog.clear",
+                "Debug Log",
+                "Clear the debug log",
+                null,
+                () -> debugLog().clear(),
+                this::debugLogOpen);
+        c.add(
+                "debugLog.export",
+                "Debug Log",
+                "Export the debug log…",
+                null,
+                () -> debugLog().export(),
+                this::debugLogOpen);
+        c.add(
+                "help.reportProblem",
+                "Help",
+                "Report a problem…",
+                null,
+                () -> new ReportProblemWindow(state, environment(), stage, openUrl, this::echo).show());
         c.add("help.homepage", "Help", "Homepage", null, () -> openUrl.accept(app.arana.AppInfo.HOMEPAGE));
         c.add(
                 "help.releases",
@@ -818,7 +939,7 @@ public final class MainWindow {
                     }
                 });
             } catch (java.io.IOException e) {
-                Platform.runLater(() -> status("⚠ Not watching " + folder + " for changes: " + e.getMessage()));
+                Platform.runLater(() -> warn("⚠ Not watching " + folder + " for changes: " + e.getMessage()));
             }
         });
         state.rememberFolder(folder);
@@ -934,7 +1055,7 @@ public final class MainWindow {
                         () -> HttpDocument.Stamp.of(path),
                         now -> {
                             if (doc.differsFrom(now) && doc.isDirty()) {
-                                status(changedBoth(doc.fileName()));
+                                warn(changedBoth(doc.fileName()));
                             }
                         },
                         e -> {});
@@ -995,7 +1116,7 @@ public final class MainWindow {
                     () -> HttpDocument.Stamp.of(d.path()),
                     now -> {
                         if (d.differsFrom(now)) { // a file that is gone has no stamp (size -1): it is written again
-                            status(changedBoth(d.fileName()));
+                            warn(changedBoth(d.fileName()));
                             return;
                         }
                         Io.then(
@@ -1004,7 +1125,7 @@ public final class MainWindow {
                                     d.saved(job, stamp);
                                     sidebar.requestRefresh();
                                 },
-                                e -> status("⚠ Could not save " + d.fileName() + ": " + e.getMessage()));
+                                e -> fail("⚠ Could not save " + d.fileName() + ": " + e.getMessage()));
                     },
                     e -> {});
         }
@@ -1047,7 +1168,7 @@ public final class MainWindow {
                                     sidebar.requestRefresh();
                                     status("Saved " + d.fileName());
                                 },
-                                e -> status("⚠ Could not save " + d.fileName() + ": " + e.getMessage()));
+                                e -> fail("⚠ Could not save " + d.fileName() + ": " + e.getMessage()));
                     },
                     e -> {});
         }
@@ -1284,7 +1405,9 @@ public final class MainWindow {
                 if (currentDoc() == doc && key(doc, requestPane.index()).equals(k)) {
                     responsePane.showExchange(ex, s.at());
                 } else {
-                    status((ex.result().failed() ? "✗ " : "✓ ") + title + " finished");
+                    echo(
+                            (ex.result().failed() ? "✗ " : "✓ ") + title + " finished",
+                            ex.result().failed() ? MessageLog.Severity.WARNING : MessageLog.Severity.INFO);
                 }
             });
         } catch (RuntimeException e) {
@@ -1473,7 +1596,7 @@ public final class MainWindow {
     private void importCurl() {
         String text = Clipboard.getSystemClipboard().getString();
         if (text == null || !text.strip().startsWith("curl")) {
-            status("⚠ The clipboard holds no curl command");
+            warn("⚠ The clipboard holds no curl command");
             return;
         }
         Io.then(
@@ -1485,7 +1608,7 @@ public final class MainWindow {
                         appendImported(currentDoc(), request);
                     }
                 },
-                e -> status("⚠ Could not read that curl command: " + e.getMessage()));
+                e -> fail("⚠ Could not read that curl command: " + e.getMessage()));
     }
 
     private void appendImported(HttpDocument doc, String request) {
@@ -1566,7 +1689,7 @@ public final class MainWindow {
             envButton.getStyleClass().add("env-active");
         }
         if (!files.problems().isEmpty()) {
-            status("⚠ " + String.join("; ", files.problems()));
+            warn("⚠ " + String.join("; ", files.problems()));
         }
     }
 
@@ -1696,14 +1819,80 @@ public final class MainWindow {
     }
 
     private void status(String text) {
+        echo(text, MessageLog.Severity.INFO);
+    }
+
+    private void warn(String text) {
+        echo(text, MessageLog.Severity.WARNING);
+    }
+
+    private void fail(String text) {
+        echo(text, MessageLog.Severity.ERROR);
+    }
+
+    /**
+     * Every message for the user goes through here (WIN-16): the echo area shows it, styled by its severity, and the
+     * Message Log keeps it (DIAG-01). It never takes the focus or waits for an answer.
+     */
+    void echo(String text, MessageLog.Severity severity) {
         statusLeft.setText(text);
+        statusLeft.getStyleClass().removeAll("warning", "error");
+        switch (severity) {
+            case WARNING -> statusLeft.getStyleClass().add("warning");
+            case ERROR -> statusLeft.getStyleClass().add("error");
+            case INFO -> {}
+        }
+        messageLog.add(text, severity, LocalTime.now());
+        if (messageLogView.isShowing()) {
+            messageLogView.refresh();
+        }
         statusFade.playFromStart();
+    }
+
+    /** The status bar's notice of a newer release (DIAG-09): its version, and a click opens its page. */
+    private void showUpdateNotice() {
+        var release = updates.latest();
+        boolean show = updates.state() == UpdateCoordinator.State.AVAILABLE && release != null;
+        updateLink.setText(release == null ? "" : app.arana.AppInfo.NAME + " " + release.version() + " is available");
+        updateLink.setVisible(show);
+        updateLink.setManaged(show);
+    }
+
+    /** Runs {@code work} once, after the window's first frame has been laid out (PERF-15). */
+    private void afterFirstFrame(Runnable work) {
+        var once = new Runnable() {
+            boolean done;
+
+            @Override
+            public void run() {
+                if (done) {
+                    return;
+                }
+                done = true;
+                Platform.runLater(() -> scene.removePostLayoutPulseListener(this));
+                work.run();
+            }
+        };
+        scene.addPostLayoutPulseListener(once);
+    }
+
+    private DebugLogWindow debugLog() {
+        DebugLogWindow window = debugLogWindow;
+        if (window == null) {
+            window = new DebugLogWindow(stage, commands, this::echo);
+            debugLogWindow = window;
+        }
+        return window;
+    }
+
+    private boolean debugLogOpen() {
+        return debugLogWindow != null && debugLogWindow.isShowing();
     }
 
     /** An uncaught exception, already in the Debug Log, as an echo message: never a dialog (DIAG-04). */
     private void uncaught(Throwable error) {
         javafx.application.Platform.runLater(
-                () -> status("Something went wrong: " + error + " (details in " + app.arana.DebugLog.FILE + ")"));
+                () -> fail("Something went wrong: " + error + " (details in Help › Debug log)"));
     }
 
     /**
@@ -1790,6 +1979,11 @@ public final class MainWindow {
     private void dispose() {
         autosave.stop();
         statusFade.stop();
+        updates.cancel();
+        updates.removeListener(updateListener);
+        if (debugLogWindow != null) {
+            debugLogWindow.close();
+        }
         diskEvents.stop();
         if (watcher != null) {
             watcher.close();

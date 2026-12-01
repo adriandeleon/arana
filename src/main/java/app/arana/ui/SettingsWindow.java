@@ -76,7 +76,8 @@ final class SettingsWindow {
         stage.initModality(Modality.WINDOW_MODAL);
         stage.setTitle("Settings");
 
-        List<String> sections = List.of("Appearance", "Requests & scripts", "History", "Trusted folders", "Keyboard");
+        List<String> sections =
+                List.of("Appearance", "Requests & scripts", "History", "Trusted folders", "Keyboard", "Updates");
         nav.setItems(FXCollections.observableArrayList(sections));
         nav.getStyleClass().addAll("settings-nav", Styles.DENSE);
         nav.setPrefWidth(190);
@@ -126,6 +127,7 @@ final class SettingsWindow {
             case 2 -> history();
             case 3 -> trusted();
             case 4 -> keyboard();
+            case 5 -> updates();
             default -> new Label("");
         };
         page.getChildren().setAll(content);
@@ -178,6 +180,24 @@ final class SettingsWindow {
         grid.addRow(0, label("Theme"), new HBox(16, dark, light), hint(Icons.commandName(commands, "view.theme")));
         grid.addRow(1, label("Code font size"), size, hint("URL, bodies and responses"));
         return page("Appearance", grid, wrap, numbers);
+    }
+
+    /** The automatic update check's off switch (DIAG-10); Check now runs the command. */
+    private Node updates() {
+        var auto = new CheckBox("Check for updates automatically");
+        auto.setSelected(state.checkForUpdates);
+        auto.selectedProperty().addListener((obs, o, n) -> {
+            state.checkForUpdates = n;
+            state.saveSoon();
+        });
+        var now = new Button("Check now");
+        now.setOnAction(e -> commands.run("help.checkForUpdates"));
+        Icons.command(now, commands, "help.checkForUpdates");
+        var about = hint("Once a day, a few seconds after Arana starts, it asks GitHub for the latest release and says "
+                + "in the status bar when there is a newer one. It never downloads or installs anything.");
+        about.setWrapText(true);
+        about.setMaxWidth(520);
+        return page("Updates", auto, about, now);
     }
 
     private Node requests() {

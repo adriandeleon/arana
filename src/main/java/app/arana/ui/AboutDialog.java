@@ -24,7 +24,7 @@ final class AboutDialog {
 
     private final Dialog<Void> dialog = new Dialog<>();
 
-    AboutDialog(Commands commands, String environment, Window owner) {
+    AboutDialog(Commands commands, String environment, Window owner, UpdateCoordinator updates) {
         Dialogs.styled(dialog, owner);
         dialog.setTitle("About " + AppInfo.NAME);
 
@@ -36,9 +36,22 @@ final class AboutDialog {
         tagline.setWrapText(true);
         var head = new VBox(2, name, version, tagline);
 
-        // ABOUT-04: no update check yet, so nothing claims "up to date".
-        var update = new Label("Not checked for updates yet.");
+        // ABOUT-02: the update check's last answer, whatever it was, kept current while About is open; a newer
+        // release links its page.
+        var update = new Label(updates.summary());
         update.getStyleClass().add(Styles.TEXT_MUTED);
+        var getIt = link(commands, "Download page", "help.releases");
+        getIt.setVisible(updates.state() == UpdateCoordinator.State.AVAILABLE);
+        getIt.setManaged(getIt.isVisible());
+        Runnable onUpdate = () -> {
+            update.setText(updates.summary());
+            getIt.setVisible(updates.state() == UpdateCoordinator.State.AVAILABLE);
+            getIt.setManaged(getIt.isVisible());
+        };
+        updates.addListener(onUpdate);
+        dialog.setOnHidden(e -> updates.removeListener(onUpdate)); // a closed About leaves no listener (PERF-13)
+        var updateRow = new javafx.scene.layout.HBox(8, update, getIt);
+        updateRow.setAlignment(Pos.CENTER_LEFT);
 
         var copyright = new Label(AppInfo.COPYRIGHT);
         copyright.getStyleClass().add(Styles.TEXT_MUTED);
@@ -64,7 +77,7 @@ final class AboutDialog {
             copy.setText("Copied");
         });
 
-        var content = new VBox(14, head, update, copyright, links, env, copy);
+        var content = new VBox(14, head, updateRow, copyright, links, env, copy);
         content.setPadding(new Insets(6, 8, 2, 8));
         content.setPrefWidth(480);
         content.setAlignment(Pos.TOP_LEFT);

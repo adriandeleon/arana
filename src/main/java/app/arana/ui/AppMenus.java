@@ -128,12 +128,19 @@ final class AppMenus {
                                 new Sub("Request Tabs", requestTabs),
                                 SEP,
                                 cmd("view.theme"))),
-                // DOCS-07's order: Command Palette · the keyboard reference · Pauta Conformance · About.
+                // DOCS-07's order: Command Palette · Documentation · the keyboard reference · Check for Updates ·
+                // Message Log · Debug Log · Report a Problem · Pauta Conformance · About.
                 menus.menu(
                         "_Help",
                         List.of(
                                 cmd("palette.show"),
+                                cmd("help.documentation"),
                                 cmd("help.shortcuts"),
+                                SEP,
+                                cmd("help.checkForUpdates"),
+                                cmd("view.messageLog"),
+                                cmd("help.debugLog"),
+                                cmd("help.reportProblem"),
                                 SEP,
                                 cmd("help.pauta"),
                                 cmd("help.about"))));

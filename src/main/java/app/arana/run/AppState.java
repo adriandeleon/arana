@@ -58,6 +58,11 @@ public final class AppState {
     /** Size of the monospaced text (URL, bodies, responses). */
     public double codeFontSize = 13;
 
+    /** Look for a newer release once a day, a few seconds after start (DIAG-05, DIAG-10). */
+    public boolean checkForUpdates = true;
+    /** When the update check last ran, in epoch milliseconds; 0 for never. */
+    public long lastUpdateCheck;
+
     public boolean wrapResponse = false;
     public boolean lineNumbers = true;
     public double windowWidth = 1360;
@@ -129,6 +134,28 @@ public final class AppState {
         }
     }
 
+    /**
+     * Reads the state in {@code dir} for a look only, as {@code --report} does: a missing, newer or damaged file gives
+     * the defaults and, unlike {@link #load()}, is left where it is.
+     */
+    public static AppState peek(Path dir) {
+        Path file = dir.resolve("state.json");
+        try {
+            if (!Files.isRegularFile(file)
+                    || !(MAPPER.readTree(file.toFile()) instanceof ObjectNode node)
+                    || node.path("schemaVersion").asInt(0) > SCHEMA_VERSION) {
+                return new AppState();
+            }
+            for (int v = Math.max(0, node.path("schemaVersion").asInt(0)); v < SCHEMA_VERSION; v++) {
+                node = MIGRATIONS.get(v).apply(node);
+                node.put("schemaVersion", v + 1);
+            }
+            return MAPPER.treeToValue(node, AppState.class).clamped();
+        } catch (IOException | RuntimeException e) {
+            return new AppState();
+        }
+    }
+
     /** Keeps {@code file} as {@code <name>.<tag>.bak} beside it, and gives defaults. */
     private static AppState backUp(Path file, String tag, @Nullable Exception why) {
         Path backup = file.resolveSibling(file.getFileName() + "." + tag + ".bak");
@@ -172,6 +199,7 @@ public final class AppState {
         sidebarDivider = clamp(sidebarDivider, 0.05, 0.9, defaults.sidebarDivider);
         editorDivider = clamp(editorDivider, 0.1, 0.9, defaults.editorDivider);
         lastRequestIndex = Math.max(-1, lastRequestIndex);
+        lastUpdateCheck = Math.max(0, lastUpdateCheck);
         return this;
     }
 

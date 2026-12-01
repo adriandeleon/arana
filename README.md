@@ -20,6 +20,7 @@ show (comments, scripts, spacing) is written back exactly as it was.
 ./arana http -e dev api.http   # the command-line runner: same options, output and exit codes as `editora http`
 ./arana http --help
 ./arana --version
+./arana --report               # a redacted problem report in this folder, and a prefilled GitHub issue
 ```
 
 `samples/demo` has a small workspace (two `.http` files and an env file) for trying it out.
@@ -37,6 +38,10 @@ RichTextFX and Flowless, so a checkout builds on its own. To try unreleased engi
 Everything is a command, every command is in the palette (**Ctrl+K**), and most have a key. The menu bar
 (File, Edit, Request, Response, Environment, View, Help; **F10** or **Alt** opens it) shows each command's
 shortcut. Help → About Arana and Help → Pauta Conformance show the version and the guidelines Arana follows.
+
+The status bar's left side says what just happened, errors in red and warnings in amber; click it (or Help →
+Message Log) for every message of this session. Help → Debug Log shows the session log, and Help → Report a
+Problem turns it into a redacted GitHub issue that you read and edit before you submit it.
 
 | Key | Command |
 |---|---|
@@ -115,6 +120,7 @@ numbers are set in Settings.
 | History | Share with Editora, where history is kept, clear this file's history |
 | Trusted folders | Folders whose secrets and scripts run without asking (remove with Delete) |
 | Keyboard | Every command and its shortcut, filterable |
+| Updates | The once-a-day update check (on by default), and Check now |
 
 Settings apply immediately and are saved as you change them.
 
@@ -124,6 +130,9 @@ Arana keeps its own state in `~/.arana/state.json` (`ARANA_CONFIG_DIR`, `--confi
 choose another folder): the last folder, settings, the trusted folders, the window layout, and an environment
 choice for files that have no history yet. The first run copies the old `~/.config/arana` there. The folder also
 holds `arana-session.log`, this run's log, for bug reports.
+
+The update check is Arana's only request of its own: once a day it asks GitHub's API for the latest release
+of `adriandeleon/arana`, and nothing else. Turn it off in Settings → Updates.
 The `.http` files, `http-client*.env.json` and the shared history hold everything else.
 
 ## Smoke tour

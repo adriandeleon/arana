@@ -25,7 +25,8 @@ The surefire configuration runs the tests on the class path (`useModulePath=fals
 - **No sleeps.** Wait for background results with a bounded wait on a condition.
 - **A test writes only inside its temp folders** (`@TempDir`). The suite sets `arana.configDir` into
   `target/`, so nothing reaches the real `~/.arana`.
-- **No network beyond loopback.** A test that sends runs its own local server.
+- **No network beyond loopback.** A test that sends runs its own local server. The suite sets
+  `arana.updateCheck=off` and points `arana.updateUrl` at a closed local port, so no test reaches GitHub.
 - **Run as another OS** with `Os.override(kind)` (reset it with `null`) or `-Darana.os=windows|mac|linux`.
 
 ## Guard tests
