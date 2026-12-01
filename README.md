@@ -26,7 +26,8 @@ show (comments, scripts, spacing) is written back exactly as it was.
 Start its echo server with `python3 samples/demo/server.py`, then open the folder:
 `./arana samples/demo`.
 
-`mvn javafx:run` starts the app too. `mvn verify` runs the tests.
+`./mvnw javafx:run` starts the app too. `./mvnw verify` runs the tests (the Maven Wrapper fetches Maven; see
+[CONTRIBUTING.md](CONTRIBUTING.md)).
 The engine is a pinned release (`editora-http.version` in `pom.xml`), vendored in `m2-repo` with
 RichTextFX and Flowless, so a checkout builds on its own. To try unreleased engine changes,
 `mvn install` a snapshot in `../editora-http` and pass `-Deditora-http.version=<its version>`.
@@ -119,8 +120,10 @@ Settings apply immediately and are saved as you change them.
 
 ## State
 
-Arana keeps its own state in `$XDG_CONFIG_HOME/arana/state.json`: the last folder, settings, the
-trusted folders, the window layout, and an environment choice for files that have no history yet.
+Arana keeps its own state in `~/.arana/state.json` (`ARANA_CONFIG_DIR`, `--config-dir <dir>` or `--dev`
+choose another folder): the last folder, settings, the trusted folders, the window layout, and an environment
+choice for files that have no history yet. The first run copies the old `~/.config/arana` there. The folder also
+holds `arana-session.log`, this run's log, for bug reports.
 The `.http` files, `http-client*.env.json` and the shared history hold everything else.
 
 ## Smoke tour

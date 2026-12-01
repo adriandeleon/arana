@@ -1,16 +1,5 @@
 package app.arana.ui;
 
-import app.arana.doc.HttpDocument;
-import app.arana.doc.RequestForm;
-import app.arana.doc.RequestForm.Auth;
-import app.arana.doc.RequestForm.AuthKind;
-import app.arana.doc.RequestForm.Header;
-import app.arana.doc.Sections;
-
-import atlantafx.base.theme.Styles;
-
-import com.editora.http.HttpLayout;
-
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -43,6 +32,14 @@ import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.util.Duration;
 
+import app.arana.doc.HttpDocument;
+import app.arana.doc.RequestForm;
+import app.arana.doc.RequestForm.Auth;
+import app.arana.doc.RequestForm.AuthKind;
+import app.arana.doc.RequestForm.Header;
+import app.arana.doc.Sections;
+import atlantafx.base.theme.Styles;
+import com.editora.http.HttpLayout;
 import org.jspecify.annotations.Nullable;
 import org.kordamp.ikonli.javafx.FontIcon;
 import org.kordamp.ikonli.material2.Material2MZ;
@@ -53,7 +50,15 @@ import org.kordamp.ikonli.material2.Material2MZ;
  */
 public final class RequestPane extends VBox {
 
-    public enum Section { PARAMS, HEADERS, BODY, AUTH, OPTIONS, SCRIPTS, SOURCE }
+    public enum Section {
+        PARAMS,
+        HEADERS,
+        BODY,
+        AUTH,
+        OPTIONS,
+        SCRIPTS,
+        SOURCE
+    }
 
     private final Label title = new Label();
     private final TextField titleEditor = new TextField();
@@ -65,8 +70,8 @@ public final class RequestPane extends VBox {
     private final TextField url = new TextField();
     private final Button send = new Button("Send");
 
-    private final KeyValueEditor params = new KeyValueEditor("name", "value", false, "Remove param (Ctrl+Delete)");
-    private final KeyValueEditor headers = new KeyValueEditor("Header-Name", "value", true, "Remove header (Ctrl+Delete)");
+    private final KeyValueEditor params = new KeyValueEditor("name", "value", false);
+    private final KeyValueEditor headers = new KeyValueEditor("Header-Name", "value", true);
 
     /** The Content-Type rows of the Body tab: command id suffix, title, header value. */
     static final String[][] CONTENT_TYPES = {
@@ -83,6 +88,7 @@ public final class RequestPane extends VBox {
     private final javafx.animation.PauseTransition commitTimer = new javafx.animation.PauseTransition(COMMIT_DELAY);
     /** Edits typed but not yet written into the file, by what they write ("form", "prelude"…), oldest first. */
     private final java.util.LinkedHashMap<String, Runnable> pending = new java.util.LinkedHashMap<>();
+
     private @Nullable Commands commands;
     private java.util.function.Consumer<String> onUndoable = s -> {};
     private String beforeRemove = "";
@@ -136,13 +142,11 @@ public final class RequestPane extends VBox {
         method.setButtonCell(new MethodCell());
         method.setCellFactory(lv -> new MethodCell());
         method.getStyleClass().add("method-combo");
-        method.setTooltip(new Tooltip("Method (Ctrl+M cycles)"));
         url.setPromptText("https://api.example.com/items   ·   {{variable}} for environment values");
         url.getStyleClass().addAll("mono", "url-field");
         HBox.setHgrow(url, Priority.ALWAYS);
         send.getStyleClass().add(Styles.ACCENT);
         send.setGraphic(new FontIcon(Material2MZ.SEND));
-        send.setTooltip(new Tooltip("Send (Ctrl+Enter)"));
         send.setOnAction(e -> onSend.run());
         url.setOnAction(e -> onSend.run());
         var urlBar = new HBox(6, method, url, send);
@@ -201,7 +205,7 @@ public final class RequestPane extends VBox {
         send.setGraphic(new FontIcon(running ? Material2MZ.STOP : Material2MZ.SEND));
         send.getStyleClass().removeAll(Styles.ACCENT, Styles.DANGER);
         send.getStyleClass().add(running ? Styles.DANGER : Styles.ACCENT);
-        send.setTooltip(new Tooltip(running ? "Cancel (Esc)" : "Send (Ctrl+Enter)"));
+        nameSend(running);
     }
 
     /** Shows request {@code index} of {@code doc}, or the empty state for null. */
@@ -277,7 +281,11 @@ public final class RequestPane extends VBox {
         title.setVisible(true);
         flushEdits();
         HttpLayout.Layout l = doc == null ? null : doc.request(index);
-        if (commit && l != null && !titleEditor.getText().isBlank() && !titleEditor.getText().equals(title.getText())) {
+        if (commit
+                && doc != null
+                && l != null
+                && !titleEditor.getText().isBlank()
+                && !titleEditor.getText().equals(title.getText())) {
             Sections.rename(doc, l, titleEditor.getText());
             onTitleChanged.run();
         }
@@ -307,7 +315,7 @@ public final class RequestPane extends VBox {
     /** Fills every field from the file. Skipped for the field being typed in (that is where the edit came from). */
     private void reloadFromDoc() {
         HttpLayout.Layout l = doc == null ? null : doc.request(index);
-        if (l == null || writing) {
+        if (doc == null || l == null || writing) {
             return;
         }
         loading = true;
@@ -327,7 +335,8 @@ public final class RequestPane extends VBox {
                 e.getValue().setSelected(Sections.directive(doc, l, e.getKey()).isPresent());
             }
             timeout.setText(Sections.directive(doc, l, "timeout").orElse(""));
-            connectTimeout.setText(Sections.directive(doc, l, "connection-timeout").orElse(""));
+            connectTimeout.setText(
+                    Sections.directive(doc, l, "connection-timeout").orElse(""));
             referenceName.setText(Sections.directive(doc, l, "name").orElse(""));
             setIfChanged(prelude, Sections.prelude(doc, l));
             setIfChanged(trailer, Sections.trailer(doc, l));
@@ -351,25 +360,33 @@ public final class RequestPane extends VBox {
         method.setValue(m);
     }
 
+    /** The tab of {@code section}: every section has one from the start. */
+    private Tab tab(Section section) {
+        return java.util.Objects.requireNonNull(tabBySection.get(section));
+    }
+
     private void refreshChrome() {
         HttpLayout.Layout l = doc == null ? null : doc.request(index);
-        if (l == null) {
+        if (doc == null || l == null) {
             return;
         }
         title.setText(Sections.title(l));
         location.setText(doc.fileName() + ":" + (l.requestLine() + 1));
         dirtyMark.setVisible(doc.isDirty());
-        tabBySection.get(Section.PARAMS).setText(counted("Params", form.params().size()));
-        tabBySection.get(Section.HEADERS).setText(counted("Headers", (int) form.headers.stream().filter(h -> h.enabled && !h.isBlank()).count()));
-        tabBySection.get(Section.BODY).setText(form.body.isBlank() ? "Body" : "Body •");
+        tab(Section.PARAMS).setText(counted("Params", form.params().size()));
+        tab(Section.HEADERS).setText(counted("Headers", (int)
+                form.headers.stream().filter(h -> h.enabled && !h.isBlank()).count()));
+        tab(Section.BODY).setText(form.body.isBlank() ? "Body" : "Body •");
         AuthKind kind = form.auth().kind();
-        tabBySection.get(Section.AUTH).setText(kind == AuthKind.NONE ? "Auth" : "Auth •");
-        long options = flags.keySet().stream().filter(f -> Sections.directive(doc, l, f).isPresent()).count()
+        tab(Section.AUTH).setText(kind == AuthKind.NONE ? "Auth" : "Auth •");
+        long options = flags.keySet().stream()
+                        .filter(f -> Sections.directive(doc, l, f).isPresent())
+                        .count()
                 + (Sections.directive(doc, l, "timeout").isPresent() ? 1 : 0)
                 + (Sections.directive(doc, l, "connection-timeout").isPresent() ? 1 : 0);
-        tabBySection.get(Section.OPTIONS).setText(counted("Options", (int) options));
+        tab(Section.OPTIONS).setText(counted("Options", (int) options));
         int scripts = l.request().preScripts().size() + (l.trailerStart() <= l.endLine() ? 1 : 0);
-        tabBySection.get(Section.SCRIPTS).setText(scripts == 0 ? "Scripts" : "Scripts •");
+        tab(Section.SCRIPTS).setText(scripts == 0 ? "Scripts" : "Scripts •");
     }
 
     private static String counted(String name, int n) {
@@ -383,7 +400,7 @@ public final class RequestPane extends VBox {
         }
         schedule("form", () -> {
             HttpLayout.Layout l = current();
-            if (l != null) {
+            if (doc != null && l != null) {
                 form.hasTrailer = l.trailerStart() <= l.endLine();
                 form.writeTo(doc, l);
             }
@@ -568,18 +585,19 @@ public final class RequestPane extends VBox {
                 <@ ./template.json      sends a file with {{variables}} filled in
                 Lines starting with # or // are comments.""");
 
-        var type = new MenuButton("Content-Type");
+        var type = contentType;
         type.getStyleClass().addAll(Styles.FLAT, Styles.SMALL);
-        // Each row and button runs its command (KBD-01): the palette and the keys reach the same work.
+        // Each row and button runs its command (KBD-01): the palette and the keys reach the same work. The rows are
+        // built from the registry in setCommands, so each shows its command's chord (MENU-15).
         for (String[] t : CONTENT_TYPES) {
             var item = new MenuItem(t[1] + "   " + t[2]);
             item.setOnAction(e -> run("request.contentType." + t[0]));
             type.getItems().add(item);
         }
-        var format = new Button("Format JSON");
+        var format = formatJson;
         format.getStyleClass().addAll(Styles.FLAT, Styles.SMALL);
         format.setOnAction(e -> run("request.formatJson"));
-        var file = new Button("Send a file…");
+        var file = bodyFromFile;
         file.getStyleClass().addAll(Styles.FLAT, Styles.SMALL);
         file.setOnAction(e -> run("request.bodyFromFile"));
         var spacer = new Region();
@@ -600,8 +618,36 @@ public final class RequestPane extends VBox {
     }
 
     /** The registry the toolbar buttons run their commands through (set by the window). */
+    private final MenuButton contentType = new MenuButton("Content-Type");
+
+    private final Button formatJson = new Button("Format JSON");
+    private final Button bodyFromFile = new Button("Send a file…");
+
     public void setCommands(Commands commands) {
         this.commands = commands;
+        contentType.getItems().clear();
+        for (String[] t : CONTENT_TYPES) {
+            contentType.getItems().add(AppMenus.row(commands, "request.contentType." + t[0], t[1] + "   " + t[2]));
+        }
+        Icons.command(formatJson, commands, "request.formatJson");
+        Icons.command(bodyFromFile, commands, "request.bodyFromFile");
+        // Tooltips name the command and its chord from the registry, never typed in (TBAR-03).
+        Icons.command(method, commands, "request.cycleMethod");
+        nameSend(false);
+        params.setNames(
+                Icons.commandName(commands, "request.removeRow"),
+                Icons.commandName(commands, "request.toggleRow"),
+                Icons.commandName(commands, "request.tab.source"));
+        headers.setNames(
+                Icons.commandName(commands, "request.removeRow"),
+                Icons.commandName(commands, "request.toggleRow"),
+                Icons.commandName(commands, "request.tab.source"));
+    }
+
+    private void nameSend(boolean running) {
+        if (commands != null) {
+            Icons.command(send, commands, running ? "request.cancel" : "request.send");
+        }
     }
 
     /** Called with a description ("Removed header Accept") when a step that can be undone was taken. */
@@ -618,11 +664,14 @@ public final class RequestPane extends VBox {
     /** Pretty-prints the body when it is JSON; the parsing runs off the FX thread (PERF-01). */
     public void formatJson() {
         String text = body.getText();
-        app.arana.run.Io.then(() -> Json.pretty(text), pretty -> {
-            if (body.getText().equals(text) && !pretty.equals(text)) {
-                body.setText(pretty);
-            }
-        }, e -> {});
+        app.arana.run.Io.then(
+                () -> Json.pretty(text),
+                pretty -> {
+                    if (body.getText().equals(text) && !pretty.equals(text)) {
+                        body.setText(pretty);
+                    }
+                },
+                e -> {});
     }
 
     /** Sets the Content-Type header to {@code value}. */
@@ -656,12 +705,17 @@ public final class RequestPane extends VBox {
             return;
         }
         Path rel = doc.folder().relativize(chosen.toPath().toAbsolutePath().normalize());
-        String ref = rel.startsWith("..") ? chosen.getAbsolutePath() : "./" + rel.toString().replace('\\', '/');
+        String ref = rel.startsWith("..")
+                ? chosen.getAbsolutePath()
+                : "./" + rel.toString().replace('\\', '/');
         body.setText("< " + ref);
     }
 
     private void setHeader(String name, String value) {
-        Header existing = form.headers.stream().filter(h -> h.enabled && h.name.equalsIgnoreCase(name)).findFirst().orElse(null);
+        Header existing = form.headers.stream()
+                .filter(h -> h.enabled && h.name.equalsIgnoreCase(name))
+                .findFirst()
+                .orElse(null);
         if (existing != null) {
             existing.value = value;
         } else {
@@ -717,7 +771,9 @@ public final class RequestPane extends VBox {
             case OTHER -> grid.addRow(0, new Label("Value"), authRaw);
             default -> {}
         }
-        grid.getChildren().stream().filter(n -> n instanceof TextField).forEach(n -> GridPane.setHgrow(n, Priority.ALWAYS));
+        grid.getChildren().stream()
+                .filter(n -> n instanceof TextField)
+                .forEach(n -> GridPane.setHgrow(n, Priority.ALWAYS));
         authFields.getChildren().setAll(grid);
     }
 
@@ -771,8 +827,9 @@ public final class RequestPane extends VBox {
             flags.put(l[0], cb);
             cb.selectedProperty().addListener((obs, o, n) -> {
                 HttpLayout.Layout lay = current();
-                if (!loading && lay != null) {
-                    write(() -> Sections.setDirective(doc, lay, l[0], n ? "" : null));
+                HttpDocument d = doc;
+                if (!loading && d != null && lay != null) {
+                    write(() -> Sections.setDirective(d, lay, l[0], n ? "" : null));
                 }
             });
             var row = new HBox(10, cb, code);
@@ -815,7 +872,7 @@ public final class RequestPane extends VBox {
         String v = value;
         schedule("directive:" + name, () -> {
             HttpLayout.Layout now = current();
-            if (now != null) {
+            if (doc != null && now != null) {
                 Sections.setDirective(doc, now, name, v);
             }
         });
@@ -847,7 +904,7 @@ public final class RequestPane extends VBox {
             if (!loading && current() != null) {
                 schedule("prelude", () -> {
                     HttpLayout.Layout l = current();
-                    if (l != null) {
+                    if (doc != null && l != null) {
                         Sections.setPrelude(doc, l, prelude.getText());
                     }
                 });
@@ -857,14 +914,16 @@ public final class RequestPane extends VBox {
             if (!loading && current() != null) {
                 schedule("trailer", () -> {
                     HttpLayout.Layout l = current();
-                    if (l != null) {
+                    if (doc != null && l != null) {
                         Sections.setTrailer(doc, l, trailer.getText());
                     }
                 });
             }
         });
-        var top = labelled("Before the request — directives, checks, captures, variables and pre-request scripts", prelude);
-        var bottom = labelled("After the response — handlers (> {% … %} or > ./file.js) and >> / >>! response files", trailer);
+        var top = labelled(
+                "Before the request — directives, checks, captures, variables and pre-request scripts", prelude);
+        var bottom = labelled(
+                "After the response — handlers (> {% … %} or > ./file.js) and >> / >>! response files", trailer);
         VBox.setVgrow(top, Priority.ALWAYS);
         VBox.setVgrow(bottom, Priority.ALWAYS);
         var box = new VBox(10, top, bottom);
@@ -887,7 +946,7 @@ public final class RequestPane extends VBox {
             if (!loading && current() != null) {
                 schedule("source", () -> {
                     HttpLayout.Layout l = current();
-                    if (l != null) {
+                    if (doc != null && l != null) {
                         Sections.setSource(doc, l, source.getText());
                     }
                 });

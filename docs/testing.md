@@ -1,0 +1,57 @@
+# Testing
+
+```bash
+./mvnw test                          # everything: the pure suite and the headless FX tests
+./mvnw test -DexcludedGroups=fx      # the pure suite only, fast
+./mvnw test -Dtest=RoundTripTest     # one class
+./mvnw verify                        # plus the coverage floors
+./mvnw test -Dpauta.write=true       # regenerate docs/pauta.md from pauta.json
+```
+
+## Two kinds of test
+
+- **Pure** (most of them): JUnit Jupiter, no toolkit. Decisions are pulled into classes that need no
+  JavaFX (`CommandLine`, `ConfigDir`, `Os`, `RequestForm`, `Sections`, `HttpDocument`, `Highlight`,
+  `AppState`, `PautaConformance`) so they are tested directly.
+- **Headless FX**, tagged `@Tag("fx")`: they boot JavaFX on its built-in Headless glass platform (set in the
+  pom's surefire configuration), so they need no display, no xvfb and no Monocle. Write one when toolkit
+  behavior is the point; otherwise pull the decision out and test it pure.
+
+The surefire configuration runs the tests on the class path (`useModulePath=false`), not as the
+`app.arana` module: see [gotchas.md](gotchas.md).
+
+## Rules
+
+- **No sleeps.** Wait for background results with a bounded wait on a condition.
+- **A test writes only inside its temp folders** (`@TempDir`). The suite sets `arana.configDir` into
+  `target/`, so nothing reaches the real `~/.arana`.
+- **No network beyond loopback.** A test that sends runs its own local server.
+- **Run as another OS** with `Os.override(kind)` (reset it with `null`) or `-Darana.os=windows|mac|linux`.
+
+## Guard tests
+
+| Test | Guards |
+|---|---|
+| `RoundTripTest` | Rewriting every request of Editora's sample files (`src/test/resources/samples/`) through the form keeps what the engine sends; an untouched request leaves the file byte for byte; switched-off headers are comments Editora skips; directives and names are written as Editora reads them; add, duplicate, move and delete |
+| `UndoTest` | A removal can be taken back while nothing changed since; the undo stack keeps its newest steps |
+| `AppStateTest` | The caps on environment choices and trusted folders keep the newest |
+| `CommandLineTest`, `MainTest` | `--help`, `--version`, folders, `-` and `--`, launcher JVM options skipped; an unknown option exits 2 |
+| `HighlightTest` | JSON and XML highlighting covers the whole text, unterminated input included |
+| `PautaConformanceTest` | `pauta.json` against the edition's `rules.json` (`src/test/resources/pauta-rules.json`); the conformance computed from it; the README's badge and "Working toward" line; `docs/pauta.md` generated from it; `AGENTS.md`'s Pauta section names the edition and links its `llms.txt` files |
+
+## Coverage
+
+JaCoCo measures coverage at `verify` and fails the build below the floors set in `pom.xml` (see the
+`jacoco-maven-plugin` configuration there for the numbers). Floors are a regression net, not a target:
+ratchet a floor up as coverage rises, never down. The HTML report is `target/site/jacoco/index.html`.
+
+## CI
+
+`.github/workflows/ci.yml` runs on every push to `master` and every pull request:
+
+- **Format**: `./mvnw spotless:check`.
+- **Build & Test**: `./mvnw verify` (NullAway, every test, the coverage floors), then the demo requests
+  through `arana http` against `samples/demo/server.py`; the pure suite also runs on macOS and Windows.
+  The surefire and JaCoCo reports are uploaded as artifacts.
+
+Dependabot proposes Maven and GitHub Actions updates weekly.

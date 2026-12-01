@@ -1,8 +1,5 @@
 package app.arana;
 
-import app.arana.run.AppState;
-import app.arana.ui.MainWindow;
-
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -10,25 +7,34 @@ import java.util.List;
 import javafx.application.Application;
 import javafx.stage.Stage;
 
+import app.arana.run.AppState;
+import app.arana.ui.MainWindow;
+import org.jspecify.annotations.Nullable;
+
 /** The desktop app. {@code arana [folder]} opens a folder of .http files; with none, the last one. */
 public final class AranaApp extends Application {
 
     @Override
     public void start(Stage stage) {
-        AppState state = AppState.load();
+        // Inter before any stylesheet, then on every window's scene (ICON-01, ICON-02).
+        app.arana.ui.Fonts.load();
+        app.arana.ui.Fonts.install();
+        AppState state = Main.state;
         var window = new MainWindow(stage, state);
         window.setUrlOpener(getHostServices()::showDocument);
         window.show();
         // Which folder to open is a look at the disk: made off the FX thread (PERF-01).
-        app.arana.run.Io.then(() -> java.util.Optional.ofNullable(folderFrom(Main.folders, state)),
-                folder -> folder.ifPresent(window::openFolder), e -> {});
+        app.arana.run.Io.then(
+                () -> java.util.Optional.ofNullable(folderFrom(Main.folders, state)),
+                folder -> folder.ifPresent(window::openFolder),
+                e -> {});
         String tour = System.getProperty("arana.tour");
         if (tour != null && !tour.isBlank()) {
             window.tourWhenOpen(Path.of(tour));
         }
     }
 
-    private static Path folderFrom(List<String> args, AppState state) {
+    private static @Nullable Path folderFrom(List<String> args, AppState state) {
         for (String a : args) {
             Path p = Path.of(a).toAbsolutePath().normalize();
             if (Files.isDirectory(p)) {

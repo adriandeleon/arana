@@ -2,14 +2,6 @@
   "template": false,
   "exceptions": [
     {
-      "rule": "OS-02",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/same-on-every-os/#os-02",
-      "kind": "pending",
-      "reason": "The app doesn't yet decide in one place which OS it runs on, so per-OS behavior can drift.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "OS-03",
       "level": "SHOULD",
       "url": "https://pauta-project.dev/6.2.0/same-on-every-os/#os-03",
@@ -50,43 +42,11 @@
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
-      "rule": "PLAT-08",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/platform/#plat-08",
-      "kind": "pending",
-      "reason": "Building from source needs Maven installed; there is no bundled Maven wrapper yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "PLAT-09",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/platform/#plat-09",
-      "kind": "pending",
-      "reason": "Missing-value mistakes aren't caught when the app is compiled yet, so they can surface as crashes.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "PLAT-10",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/platform/#plat-10",
-      "kind": "pending",
-      "reason": "Code formatting isn't enforced yet; CI doesn't check that changes are formatted.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "PLAT-11",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/platform/#plat-11",
-      "kind": "pending",
-      "reason": "Tests can't run the interface without a display yet, so window behavior isn't tested.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "PLAT-12",
       "level": "MUST",
       "url": "https://pauta-project.dev/6.2.0/platform/#plat-12",
       "kind": "pending",
-      "reason": "Test coverage isn't measured or enforced by the build yet.",
+      "reason": "Test coverage is measured and the build fails if it drops, but it is not yet at the 90% the guidelines ask for.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
@@ -95,46 +55,6 @@
       "url": "https://pauta-project.dev/6.2.0/repository/#repo-01",
       "kind": "pending",
       "reason": "The read-me has no logo, screenshot, install steps or website link yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "REPO-02",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/repository/#repo-02",
-      "kind": "pending",
-      "reason": "There is no changelog yet, so changes aren't listed for users.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "REPO-04",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/repository/#repo-04",
-      "kind": "pending",
-      "reason": "There is no notice listing the bundled components and their licenses yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "REPO-05",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/repository/#repo-05",
-      "kind": "pending",
-      "reason": "The guide for coding agents doesn't cover worktrees or the change checklist yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "REPO-06",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/repository/#repo-06",
-      "kind": "pending",
-      "reason": "There is no contributing guide yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "REPO-07",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/repository/#repo-07",
-      "kind": "pending",
-      "reason": "The contributor guides on architecture, conventions, testing and releasing aren't written yet.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
@@ -210,27 +130,11 @@
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
-      "rule": "DOCS-12",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/documentation/#docs-12",
-      "kind": "pending",
-      "reason": "The contributor docs folder has no index yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "DOCS-13",
       "level": "SHOULD",
       "url": "https://pauta-project.dev/6.2.0/documentation/#docs-13",
       "kind": "pending",
       "reason": "Design choices, such as the vendored text viewer, have no written decision records yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "DOCS-14",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/documentation/#docs-14",
-      "kind": "pending",
-      "reason": "There is no contributing guide pointing into the contributor docs yet.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
@@ -242,22 +146,6 @@
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
-      "rule": "DOCS-16",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/documentation/#docs-16",
-      "kind": "pending",
-      "reason": "Changes aren't recorded in a changelog as they land yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "DOCS-17",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/documentation/#docs-17",
-      "kind": "pending",
-      "reason": "The contributor guides don't yet say that the code wins when docs and code disagree.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "DOCS-18",
       "level": "SHOULD",
       "url": "https://pauta-project.dev/6.2.0/documentation/#docs-18",
@@ -266,35 +154,11 @@
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
-      "rule": "QUAL-03",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/quality/#qual-03",
-      "kind": "pending",
-      "reason": "There is no branch or per-area coverage floor yet, so coverage can quietly slip.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "QUAL-05",
       "level": "SHOULD",
       "url": "https://pauta-project.dev/6.2.0/quality/#qual-05",
       "kind": "pending",
       "reason": "The rules for when a command is enabled live inside the window code and aren't tested yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "QUAL-06",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/quality/#qual-06",
-      "kind": "pending",
-      "reason": "There are no interface tests yet, so none are tagged to run apart from the plain tests.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "QUAL-08",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/quality/#qual-08",
-      "kind": "pending",
-      "reason": "No test opens a window yet, so nothing guarantees tests stay out of your real config folder.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
@@ -458,35 +322,11 @@
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
-      "rule": "KBD-13",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/keyboard/#kbd-13",
-      "kind": "pending",
-      "reason": "Shortcut hints are written into the text, so they say Ctrl even on macOS.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "KBD-14",
       "level": "SHOULD",
       "url": "https://pauta-project.dev/6.2.0/keyboard/#kbd-14",
       "kind": "pending",
       "reason": "There are no multi-key shortcuts yet, so there is no hint listing the possible next keys.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "KBD-16",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/keyboard/#kbd-16",
-      "kind": "pending",
-      "reason": "Not every button and field shows a clear focus ring when you reach it with the keyboard yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "KBD-22",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/keyboard/#kbd-22",
-      "kind": "pending",
-      "reason": "Focus rings aren't drawn at a consistent width and position yet.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
@@ -570,22 +410,6 @@
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
-      "rule": "WIN-04",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/window-shell/#win-04",
-      "kind": "pending",
-      "reason": "Dialogs don't all share the app's own styling yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "WIN-11",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/window-shell/#win-11",
-      "kind": "pending",
-      "reason": "Dialog buttons follow each system's order rather than one order on every system.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "WIN-08",
       "level": "SHOULD",
       "url": "https://pauta-project.dev/6.2.0/window-shell/#win-08",
@@ -618,22 +442,6 @@
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
-      "rule": "ICON-01",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/icons-and-color/#icon-01",
-      "kind": "pending",
-      "reason": "The Inter typeface isn't applied to windows, dialogs and tooltips yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "ICON-02",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/icons-and-color/#icon-02",
-      "kind": "pending",
-      "reason": "Inter isn't bundled yet, so the interface uses whatever font the system provides.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "ICON-04",
       "level": "SHOULD",
       "url": "https://pauta-project.dev/6.2.0/icons-and-color/#icon-04",
@@ -650,75 +458,11 @@
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
-      "rule": "ICON-06",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/icons-and-color/#icon-06",
-      "kind": "pending",
-      "reason": "Shortcut chips are muted gray rather than the dedicated periwinkle keyboard color.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "ICON-07",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/icons-and-color/#icon-07",
-      "kind": "pending",
-      "reason": "Status colors aren't defined in one place yet, so a theme can't adjust them consistently.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "ICON-08",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/icons-and-color/#icon-08",
-      "kind": "pending",
-      "reason": "The palette's backdrop and shadow use fixed colors that don't follow the theme.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "ICON-09",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/icons-and-color/#icon-09",
-      "kind": "pending",
-      "reason": "Some readable text, like comments and palette labels, uses a faint color with too little contrast.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "ICON-10",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/icons-and-color/#icon-10",
-      "kind": "pending",
-      "reason": "Colored status text isn't yet checked for readable contrast in either theme.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "ICON-11",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/icons-and-color/#icon-11",
-      "kind": "pending",
-      "reason": "Text on strong colored fills isn't yet checked for readable contrast.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "ICON-12",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/icons-and-color/#icon-12",
-      "kind": "pending",
-      "reason": "There is no single focus ring color yet, nor a check that it stands out on every background.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "ICON-13",
       "level": "SHOULD",
       "url": "https://pauta-project.dev/6.2.0/icons-and-color/#icon-13",
       "kind": "pending",
       "reason": "The purple for PATCH and JSON booleans is a fixed pair of shades, not derived from the background.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "ICON-14",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/icons-and-color/#icon-14",
-      "kind": "pending",
-      "reason": "No automated test checks the themes' color contrast yet.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
@@ -746,22 +490,6 @@
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
-      "rule": "ICON-24",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/icons-and-color/#icon-24",
-      "kind": "pending",
-      "reason": "The icon set the app ships isn't credited with its license yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "TBAR-03",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/toolbars-and-tooltips/#tbar-03",
-      "kind": "pending",
-      "reason": "Button tooltips have their shortcuts written in, so they say Ctrl even on macOS.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "TBAR-14",
       "level": "SHOULD",
       "url": "https://pauta-project.dev/6.2.0/toolbars-and-tooltips/#tbar-14",
@@ -775,14 +503,6 @@
       "url": "https://pauta-project.dev/6.2.0/tabs-and-panels/#tabs-10",
       "kind": "pending",
       "reason": "The window title names the folder and the app but not the open file, and doesn't mark unsaved changes.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "TABS-13",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/tabs-and-panels/#tabs-13",
-      "kind": "pending",
-      "reason": "The sidebar's show/hide command doesn't use the standard tool panel name yet.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
@@ -802,19 +522,11 @@
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
-      "rule": "MENU-15",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/menus/#menu-15",
-      "kind": "pending",
-      "reason": "Menu shortcuts aren't drawn in a keyboard color, and the environment menu's shortcut is fixed text.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "MENU-16",
       "level": "MUST",
       "url": "https://pauta-project.dev/6.2.0/menus/#menu-16",
       "kind": "pending",
-      "reason": "Menus use the theme's font at fixed sizes rather than the family font, and don't scale with a zoom.",
+      "reason": "Menus are drawn at fixed sizes and don't scale with a UI zoom yet.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
@@ -858,43 +570,11 @@
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
-      "rule": "SET-07",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/settings/#set-07",
-      "kind": "pending",
-      "reason": "Config is kept in the XDG config folder rather than ~/.arana, and can't be pointed elsewhere.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "SET-08",
       "level": "SHOULD",
       "url": "https://pauta-project.dev/6.2.0/settings/#set-08",
       "kind": "pending",
       "reason": "Preferences and window/session state share one file, so they can't be reset separately.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "SET-09",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/settings/#set-09",
-      "kind": "pending",
-      "reason": "The settings file has no version, so future upgrades can't migrate it safely.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "SET-10",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/settings/#set-10",
-      "kind": "pending",
-      "reason": "A settings file from a newer version isn't backed up before this version overwrites it.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "SET-11",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/settings/#set-11",
-      "kind": "pending",
-      "reason": "Out-of-range settings aren't corrected on load, and a damaged settings file is overwritten without a backup.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
@@ -914,27 +594,11 @@
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
-      "rule": "DIAG-02",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/diagnostics/#diag-02",
-      "kind": "pending",
-      "reason": "Errors aren't kept in a log file, so a crash leaves nothing to look at on the next launch.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "DIAG-03",
       "level": "MUST",
       "url": "https://pauta-project.dev/6.2.0/diagnostics/#diag-03",
       "kind": "pending",
       "reason": "There is no Debug Log window to view, copy or export errors.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "DIAG-04",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/diagnostics/#diag-04",
-      "kind": "pending",
-      "reason": "Unexpected errors aren't caught and reported in the app; they only reach the console.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
@@ -1007,14 +671,6 @@
       "url": "https://pauta-project.dev/6.2.0/diagnostics/#diag-08",
       "kind": "pending",
       "reason": "Unsaved edits aren't snapshotted, so nothing is offered back after a crash.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "CLI-02",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/command-line/#cli-02",
-      "kind": "pending",
-      "reason": "There are no --config-dir or --dev flags to run with a separate config folder.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
@@ -1167,14 +823,6 @@
       "url": "https://pauta-project.dev/6.2.0/i18n/#intl-14",
       "kind": "pending",
       "reason": "Messages from the bundled HTTP engine stay in English even when your system uses Spanish, French or German.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "PAL-01",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/templates/command-palette/#pal-01",
-      "kind": "pending",
-      "reason": "The command that opens the palette isn't under its standard name yet, so shared keymaps won't find it.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
@@ -1478,7 +1126,7 @@
       "level": "SHOULD",
       "url": "https://pauta-project.dev/6.2.0/release/#rel-04",
       "kind": "pending",
-      "reason": "There is no changelog yet, so releases would come without notes.",
+      "reason": "There are no releases yet, so no version's changelog section has been published as its notes.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
@@ -1598,15 +1246,7 @@
       "level": "MUST",
       "url": "https://pauta-project.dev/6.2.0/release/#rel-19",
       "kind": "pending",
-      "reason": "CI doesn't check formatting or enforce test coverage yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "REL-20",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/release/#rel-20",
-      "kind": "pending",
-      "reason": "Tests run only on Linux, so Windows- or macOS-only bugs can slip through.",
+      "reason": "CI has separate Format and Build & Test checks, but they aren't yet required before a change can merge.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
@@ -1623,22 +1263,6 @@
       "url": "https://pauta-project.dev/6.2.0/release/#rel-30",
       "kind": "pending",
       "reason": "There is no release process yet that waits for the tests to pass.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "REL-23",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/release/#rel-23",
-      "kind": "pending",
-      "reason": "Dependencies and CI actions aren't updated automatically yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "REL-27",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/release/#rel-27",
-      "kind": "pending",
-      "reason": "CI keeps test reports only when tests fail and doesn't publish coverage yet.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {

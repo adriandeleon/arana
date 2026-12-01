@@ -1,12 +1,12 @@
 package app.arana.cli;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CommandLineTest {
 
@@ -24,7 +24,9 @@ class CommandLineTest {
 
     @Test
     void anUnknownOptionWithOneOrTwoDashesIsRefused() {
-        assertEquals("unknown option --frobnicate", CommandLine.parse(new String[] {"--frobnicate"}).error());
+        assertEquals(
+                "unknown option --frobnicate",
+                CommandLine.parse(new String[] {"--frobnicate"}).error());
         assertEquals("unknown option -x", CommandLine.parse(new String[] {"-x"}).error());
         assertEquals(List.of(), CommandLine.parse(new String[] {"~/api", "-x"}).folders());
     }
@@ -40,12 +42,35 @@ class CommandLineTest {
     @Test
     void skipsTheLaunchersJvmOptionsWithTheirValues() {
         CommandLine c = CommandLine.parse(new String[] {
-            "--add-exports", "javafx.graphics/com.sun.glass.ui=ALL-UNNAMED",
+            "--add-exports",
+            "javafx.graphics/com.sun.glass.ui=ALL-UNNAMED",
             "--add-opens=java.base/java.lang=ALL-UNNAMED",
-            "-p", "/opt/arana/lib",
+            "-p",
+            "/opt/arana/lib",
             "--add-exports=a/b=c",
-            "~/api"});
+            "~/api"
+        });
         assertNull(c.error());
         assertEquals(List.of("~/api"), c.folders());
+    }
+
+    @Test
+    void configDirAndDevChooseTheConfigFolder() {
+        CommandLine c = CommandLine.parse(new String[] {"--config-dir", "/tmp/a", "~/api"});
+        assertNull(c.error());
+        assertEquals("/tmp/a", c.configDir());
+        assertEquals(List.of("~/api"), c.folders());
+        assertEquals(
+                "/tmp/b",
+                CommandLine.parse(new String[] {"--config-dir=/tmp/b"}).configDir());
+        assertTrue(CommandLine.parse(new String[] {"--dev"}).dev());
+        assertEquals(
+                "--config-dir needs a folder",
+                CommandLine.parse(new String[] {"--config-dir"}).error());
+        assertEquals(
+                "--config-dir needs a folder",
+                CommandLine.parse(new String[] {"--config-dir="}).error());
+        assertTrue(CommandLine.usage().contains("--config-dir"));
+        assertTrue(CommandLine.usage().contains("--dev"));
     }
 }

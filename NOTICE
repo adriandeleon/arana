@@ -1,0 +1,74 @@
+Arana
+Copyright (c) 2026 Adrián Arturo De León Saldivar
+
+Arana is licensed under the MIT License (see LICENSE).
+
+This product includes the following third-party components, each under its own
+licence. Keep this list in step with the pom: every bundled dependency, its
+transitive dependencies, every font and every glyph set appears here.
+
+--------------------------------------------------------------------------------
+editora-http — https://github.com/adriandeleon/editora-http
+io.github.adriandeleon:editora-http (the .http engine shared with Editora)
+By the author of Arana. Licensed under the MIT License.
+
+OpenJFX (JavaFX) — https://openjdk.org/projects/openjfx/
+org.openjfx:javafx-controls, with javafx-graphics and javafx-base and their
+native libraries
+Copyright Oracle and/or its affiliates.
+Licensed under the GNU General Public License, version 2, with the Classpath
+Exception (GPL-2.0-only WITH Classpath-exception-2.0), used unmodified. Their own
+third-party notices:
+https://github.com/openjdk/jfx/tree/master/modules/javafx.graphics/src/main/legal
+
+AtlantaFX — https://github.com/mkpaz/atlantafx
+io.github.mkpaz:atlantafx-base
+Copyright (c) 2022 mkpaz. Licensed under the MIT License.
+
+Ikonli — https://github.com/kordamp/ikonli
+org.kordamp.ikonli:ikonli-core, ikonli-javafx and ikonli-material2-pack
+Copyright Andres Almiray. Licensed under the Apache License, Version 2.0.
+
+Material Design Icons — https://github.com/google/material-design-icons
+The icon fonts inside ikonli-material2-pack (MaterialIcons, Outlined, Round,
+Sharp). Copyright Google LLC. Licensed under the Apache License, Version 2.0.
+
+Jackson (jackson-core, jackson-databind, jackson-annotations)
+https://github.com/FasterXML/jackson
+com.fasterxml.jackson.core:jackson-databind, with jackson-core and
+jackson-annotations
+Copyright FasterXML, LLC. Licensed under the Apache License, Version 2.0.
+
+RichTextFX (Editora's fork) — https://github.com/FXMisc/RichTextFX
+io.github.adriandeleon:richtextfx (0.11.7-inlay.4), vendored in m2-repo
+Copyright (c) Tomas Mikula and contributors. Licensed under the BSD 2-Clause
+License (the project is also offered under GPLv2 with the Classpath Exception;
+Arana uses it under BSD-2-Clause).
+
+Flowless (Editora's fork) — https://github.com/FXMisc/Flowless
+io.github.adriandeleon:flowless (0.7.4-editora.1), vendored in m2-repo
+Copyright (c) 2014, Tomas Mikula. Licensed under the BSD 2-Clause
+License.
+
+ReactFX — http://www.reactfx.org/
+org.reactfx:reactfx (2.0-M5), used by RichTextFX and Flowless
+Copyright (c) Tomas Mikula. Licensed under the BSD 2-Clause License.
+
+UndoFX — https://github.com/FXMisc/UndoFX
+org.fxmisc.undo:undofx (2.1.1), used by RichTextFX
+Copyright (c) Tomas Mikula. Licensed under the BSD 2-Clause License.
+
+WellBehavedFX — https://github.com/FXMisc/WellBehavedFX
+org.fxmisc.wellbehaved:wellbehavedfx (0.3.3), used by RichTextFX
+Copyright (c) Tomas Mikula. Licensed under the BSD 2-Clause License.
+
+Inter — https://rsms.me/inter/
+The interface typeface, designed by Rasmus Andersson.
+Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter).
+Licensed under the SIL Open Font License, Version 1.1 (OFL-1.1); the licence
+travels beside the font files (app/arana/fonts/inter/OFL.txt).
+
+--------------------------------------------------------------------------------
+Build-time only (not shipped): JSpecify (Apache-2.0), Error Prone (Apache-2.0),
+NullAway (MIT), JUnit (EPL-2.0), JaCoCo (EPL-2.0), Spotless (Apache-2.0),
+Palantir Java Format (Apache-2.0), Maven Wrapper (Apache-2.0).

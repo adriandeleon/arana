@@ -1,9 +1,5 @@
 package app.arana.run;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -13,20 +9,47 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.UnaryOperator;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+import app.arana.config.ConfigDir;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import org.jspecify.annotations.Nullable;
 
 /**
- * What Arana remembers between runs, in {@code $XDG_CONFIG_HOME/arana/state.json}. Nothing here is needed to
- * read or run a {@code .http} file: the files carry everything that matters, so Editora sees the same requests.
+ * What Arana remembers between runs, in {@code state.json} in the config folder ({@code ~/.arana}, SET-07). Nothing
+ * here is needed to read or run a {@code .http} file: the files carry everything that matters, so Editora sees the
+ * same requests.
+ *
+ * <p>The file carries a schema version with a migration step per version (SET-09). A file from a newer Arana is kept
+ * as {@code state.json.v<n>.bak} and defaults load (SET-10); one that can't be decoded is kept as
+ * {@code state.json.corrupt.bak} and defaults load; every value is clamped to its range when read (SET-11).
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public final class AppState {
-    public String lastFolder;
+    /** The schema this build writes; {@link #MIGRATIONS} has one step per older version. */
+    public static final int SCHEMA_VERSION = 1;
+
+    /**
+     * Step {@code i} turns a version-{@code i} file into version {@code i + 1}. Version 0 is every file written
+     * before the field existed: the same shape, so its step is the identity.
+     */
+    static final List<UnaryOperator<ObjectNode>> MIGRATIONS = List.of(UnaryOperator.identity());
+
+    public int schemaVersion = SCHEMA_VERSION;
+    public @Nullable String lastFolder;
     public List<String> recentFolders = new ArrayList<>();
     public boolean darkMode = true;
     /** The environment chosen per .http file (absolute path → name; "" for none), as Editora keeps it per file. */
     public Map<String, String> environments = new LinkedHashMap<>();
     /** Folders whose secrets ($env, $dotenv) and scripts may be used without asking. */
     public List<String> trustedFolders = new ArrayList<>();
+
     public String nodePath = "";
     /** How long a JavaScript handler or pre-request script may run, in seconds (Editora's default: 10). */
     public int scriptTimeoutSeconds = 10;
@@ -34,13 +57,14 @@ public final class AppState {
     public boolean shareHistoryWithEditora = true;
     /** Size of the monospaced text (URL, bodies, responses). */
     public double codeFontSize = 13;
+
     public boolean wrapResponse = false;
     public boolean lineNumbers = true;
     public double windowWidth = 1360;
     public double windowHeight = 860;
     public double sidebarDivider = 0.2;
     public double editorDivider = 0.52;
-    public String lastRequestFile;
+    public @Nullable String lastRequestFile;
     public int lastRequestIndex = -1;
 
     /** The most environment choices kept; the oldest is dropped past it (PERF-11). */
@@ -53,11 +77,19 @@ public final class AppState {
     private final transient AtomicBoolean saveQueued = new AtomicBoolean();
 
     private static final ObjectMapper MAPPER = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
+    private static final Logger LOG = Logger.getLogger(AppState.class.getName());
 
+    private static volatile @Nullable Path configDir;
+
+    /** Uses {@code dir} as the config folder for the rest of the run (set once, by {@code Main}). */
+    public static void useConfigDir(Path dir) {
+        configDir = dir;
+    }
+
+    /** The config folder: the one {@code Main} chose, else the default resolution (SET-07). */
     public static Path configDir() {
-        String xdg = System.getenv("XDG_CONFIG_HOME");
-        Path base = xdg != null && !xdg.isBlank() ? Path.of(xdg) : Path.of(System.getProperty("user.home"), ".config");
-        return base.resolve("arana");
+        Path dir = configDir;
+        return dir != null ? dir : ConfigDir.resolve(null, false);
     }
 
     private static Path file() {
@@ -65,14 +97,103 @@ public final class AppState {
     }
 
     public static AppState load() {
+        return load(file());
+    }
+
+    /** Reads {@code file}; a missing, newer or damaged one gives defaults and never stops the app starting. */
+    static AppState load(Path file) {
+        if (!Files.isRegularFile(file)) {
+            return new AppState();
+        }
+        JsonNode tree;
         try {
-            if (Files.isRegularFile(file())) {
-                return MAPPER.readValue(file().toFile(), AppState.class);
-            }
+            tree = MAPPER.readTree(file.toFile());
         } catch (IOException | RuntimeException e) {
-            System.err.println("arana: ignoring unreadable " + file() + ": " + e.getMessage());
+            return backUp(file, "corrupt", e);
+        }
+        if (!(tree instanceof ObjectNode node)) {
+            return backUp(file, "corrupt", null);
+        }
+        int version = node.path("schemaVersion").asInt(0);
+        if (version > SCHEMA_VERSION) {
+            return backUp(file, "v" + version, null);
+        }
+        for (int v = Math.max(0, version); v < SCHEMA_VERSION; v++) {
+            node = MIGRATIONS.get(v).apply(node);
+            node.put("schemaVersion", v + 1);
+        }
+        try {
+            return MAPPER.treeToValue(node, AppState.class).clamped();
+        } catch (IOException | RuntimeException e) {
+            return backUp(file, "corrupt", e);
+        }
+    }
+
+    /** Keeps {@code file} as {@code <name>.<tag>.bak} beside it, and gives defaults. */
+    private static AppState backUp(Path file, String tag, @Nullable Exception why) {
+        Path backup = file.resolveSibling(file.getFileName() + "." + tag + ".bak");
+        try {
+            Files.copy(file, backup, StandardCopyOption.REPLACE_EXISTING);
+            LOG.log(Level.WARNING, "Kept " + file + " as " + backup + " and loaded the defaults", why);
+        } catch (IOException e) {
+            LOG.log(Level.WARNING, "Could not back up " + file, e);
         }
         return new AppState();
+    }
+
+    /** Every value in its range (SET-11): what an older build, a hand edit or a damaged file may have put there. */
+    AppState clamped() {
+        var defaults = new AppState();
+        schemaVersion = SCHEMA_VERSION;
+        recentFolders = recentFolders == null ? new ArrayList<>() : new ArrayList<>(recentFolders);
+        recentFolders.removeIf(java.util.Objects::isNull);
+        while (recentFolders.size() > MAX_RECENT_FOLDERS) {
+            recentFolders.removeLast();
+        }
+        trustedFolders = trustedFolders == null ? new ArrayList<>() : new ArrayList<>(trustedFolders);
+        trustedFolders.removeIf(java.util.Objects::isNull);
+        while (trustedFolders.size() > MAX_TRUSTED_FOLDERS) {
+            trustedFolders.removeFirst();
+        }
+        environments = environments == null ? new LinkedHashMap<>() : new LinkedHashMap<>(environments);
+        environments.entrySet().removeIf(e -> e.getKey() == null || e.getValue() == null);
+        var it = environments.keySet().iterator();
+        while (environments.size() > MAX_ENVIRONMENT_CHOICES && it.hasNext()) {
+            it.next();
+            it.remove();
+        }
+        if (nodePath == null) {
+            nodePath = "";
+        }
+        scriptTimeoutSeconds = clamp(scriptTimeoutSeconds, MIN_SCRIPT_TIMEOUT, MAX_SCRIPT_TIMEOUT);
+        codeFontSize = clamp(codeFontSize, MIN_CODE_FONT, MAX_CODE_FONT, defaults.codeFontSize);
+        windowWidth = clamp(windowWidth, 400, 20_000, defaults.windowWidth);
+        windowHeight = clamp(windowHeight, 300, 20_000, defaults.windowHeight);
+        sidebarDivider = clamp(sidebarDivider, 0.05, 0.9, defaults.sidebarDivider);
+        editorDivider = clamp(editorDivider, 0.1, 0.9, defaults.editorDivider);
+        lastRequestIndex = Math.max(-1, lastRequestIndex);
+        return this;
+    }
+
+    /** The script timeout's range, in seconds; the Settings window offers the same. */
+    public static final int MIN_SCRIPT_TIMEOUT = 1;
+
+    public static final int MAX_SCRIPT_TIMEOUT = 600;
+    /** The code font size's range, in pixels; the Settings window offers the same. */
+    public static final double MIN_CODE_FONT = 9;
+
+    public static final double MAX_CODE_FONT = 24;
+
+    static int clamp(int v, int min, int max) {
+        return Math.min(max, Math.max(min, v));
+    }
+
+    /** {@code v} within [min, max]; a value that is no number at all falls back to {@code fallback}. */
+    static double clamp(double v, double min, double max, double fallback) {
+        if (Double.isNaN(v) || Double.isInfinite(v)) {
+            return fallback;
+        }
+        return Math.min(max, Math.max(min, v));
     }
 
     /**
@@ -96,7 +217,7 @@ public final class AppState {
             MAPPER.writeValue(tmp.toFile(), this);
             Files.move(tmp, file(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         } catch (IOException e) {
-            System.err.println("arana: could not save " + file() + ": " + e.getMessage());
+            LOG.log(Level.WARNING, "Could not save " + file(), e);
         }
     }
 

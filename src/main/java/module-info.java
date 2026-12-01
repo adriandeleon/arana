@@ -1,5 +1,6 @@
 module app.arana {
     requires static org.jspecify;
+    requires java.logging;
     requires java.net.http;
     requires java.desktop; // ImageIO, for the -Darana.tour screenshots only
     requires javafx.controls;
@@ -12,8 +13,11 @@ module app.arana {
     requires org.fxmisc.flowless;
 
     exports app.arana;
+    exports app.arana.config;
     exports app.arana.doc;
     exports app.arana.run;
     exports app.arana.ui;
-    opens app.arana.run to com.fasterxml.jackson.databind;
+
+    opens app.arana.run to
+            com.fasterxml.jackson.databind;
 }

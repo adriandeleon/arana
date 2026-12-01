@@ -1,0 +1,120 @@
+# Conventions
+
+## Commands
+
+- Every user-facing action is a command, registered in `MainWindow#registerCommands` through
+  `ui/Commands`. Ids are dotted and grouped by area: `request.send`, `env.choose`, `view.theme`,
+  `help.about`. A command has a category (the palette's group), a title and, where it makes sense, a key.
+- Keys are `KeyCombination` strings: `Shortcut+Enter`, `Alt+Shift+Up`, `F2`. `Shortcut` is Cmd on macOS
+  and Ctrl elsewhere.
+- A command that cannot run now passes an enabled supplier (`this::hasRequest`). One scene-wide key
+  filter runs the **first enabled** command whose key matches; when two commands share a key (Esc cancels
+  a run, else goes back to Run All), registration order decides.
+- The menu bar (`ui/AppMenus`), the palette, buttons and keys all run commands by id. A button runs its
+  command, never its own copy of the action; a menu row is a command id in `AppMenus`'s table, and a
+  destructive row is marked red there.
+- Before changing the UI's structure (a new window, menu, toolbar or pane), agree on it first.
+
+## Threading
+
+- No file, network, parsing or JSON work on the FX thread (Pauta PERF-01). Use `Io.run(work)` for
+  fire-and-forget work and `Io.then(work, onFx, onError)` when the FX thread needs the result. `Io` is one
+  daemon thread (`arana-io`), so file work stays in order.
+- A blocking method says so in its comment ("Blocking: off the FX thread"), as `HttpDocument.DiskText.read`
+  and `Runner.envFiles` do.
+- A background answer that a newer request can supersede checks a generation counter inside its FX
+  callback (`openGeneration`, `reloadGeneration`, `renderGeneration` and the like): increment on ask,
+  compare on answer, drop the answer when they differ (PERF-03).
+- Items that stream in from another thread (watcher events, Run All progress) reach the FX thread through
+  `ui/FxBatcher`, never one `Platform.runLater` per item (PERF-07).
+- A view that many events can ask to refresh sets a pending flag and refreshes once per pass (the
+  sidebar's reveal, the request pane's queued views), instead of rebuilding per event.
+- Only the quit method's last save may write on the FX thread (`AppState.save`, `HttpDocument.save`).
+
+## Bounded stores
+
+Every map, list or deque that grows with use has a named cap, `MAX_*`, with a comment citing PERF-11:
+`AppState.MAX_ENVIRONMENT_CHOICES`, `MAX_TRUSTED_FOLDERS`, `MAX_RECENT_FOLDERS`, `HttpDocument.MAX_UNDO`,
+`History.MAX_FILES` and `MAX_SEEN`, `Runner.MAX_SESSIONS`, `MainWindow.MAX_KEPT_RESPONSES`,
+`KeyValueEditor.MAX_ROWS`. An LRU map is a `LinkedHashMap` in access order with `removeEldestEntry`.
+A closed window releases its timers, watcher, workers and listeners (PERF-13).
+
+## The `.http` file
+
+- The file is the source of truth. A form edit becomes a line replacement (`HttpDocument.replaceLines`) of
+  the one request it touches; the request's boundaries come from the engine (`HttpLayout`). Never
+  re-serialise a whole file.
+- What the form does not show (comments, spacing, scripts, directives it does not know) is written back
+  exactly as it was. A switched-off header is `# Name: value`, a comment Editora skips.
+- Directives go where Editora reads them: `# @name`, `# @no-log`, `# @timeout` and the rest directly above
+  the request line (`doc/Sections`).
+- Line endings and the trailing newline are the file's own.
+
+## Asking before something is lost
+
+Anything that discards or overwrites what the user made asks first through `Dialogs#confirm`: the action
+button worded with its own verb and red, Cancel the default, so Enter keeps what is there. Where an undo
+fits better than a question (removing a header row), record one instead (`HttpDocument.recordUndo`).
+
+## Settings
+
+- Arana's own settings are public fields of `run/AppState` with their defaults, saved to `state.json` in
+  the config folder. A new field gets its range in `AppState.clamped()`, which corrects every value as the file is read
+  (SET-11), and a schema change bumps
+  `AppState.SCHEMA_VERSION` with a step in `AppState.MIGRATIONS` (the identity step for a purely additive
+  field).
+- `SettingsWindow` applies and saves each change as it is made; there is no OK or Cancel. A value it
+  cannot accept (a bad Node.js path, a number out of range) is marked and not saved.
+- `AppState.saveSoon()` coalesces saves onto `Io`.
+
+## Null safety
+
+Every package has a `package-info.java` with `@NullMarked`. Mark what may be null with
+`org.jspecify.annotations.Nullable` and handle it; NullAway (on Error Prone) fails the build otherwise. Do
+not suppress a report.
+
+## Formatting
+
+Java is formatted by Palantir Java Format through Spotless: `./mvnw spotless:apply` before you push.
+CI's Format job runs `./mvnw spotless:check` and fails on unformatted code.
+
+## OS differences
+
+Ask `app.arana.Os` (`isMac()`, `isWindows()`, `isLinux()`), never `System.getProperty("os.name")`. Keep
+the differences few and in one place; the menu bar's macOS form (`AppMenus`) is the main one.
+
+## UI
+
+- The stylesheet is `src/main/resources/app/arana/arana.css`, on top of AtlantaFX. Colors come from the
+  theme's looked-up colors (`-color-*`) so light and dark both work; method badges are `method-<name>`
+  (`ui/Methods`) and response highlighting `.hl-*` (`ui/Highlight`).
+- The Inter typeface is bundled under `app/arana/fonts/inter/` and applied by a scene stylesheet; the
+  monospaced text (URL, bodies, responses) uses the `.mono` class.
+- Glyphs are Ikonli's Material2 pack. An icon-only button gets its tooltip and accessible text from one
+  string through `Icons.name` (TBAR-01).
+- UI text is plain English in the code; there are no message catalogs yet.
+
+## Logging and failures
+
+`java.util.logging` (`Logger.getLogger(X.class.getName())`); `DebugLog` keeps the records and any uncaught
+exception in `arana-session.log`. A failure the user should know about also reaches the status bar.
+Nothing fails silently; nothing shows a stack trace dialog.
+
+## Pauta
+
+Cite a rule by its ID, and by its edition where it is not obvious: "KBD-07 (Pauta 6.2.0)". A rule met
+removes its entry in `src/main/resources/com/arana/pauta.json` in the same change, and
+`./mvnw test -Dpauta.write=true` regenerates `docs/pauta.md`.
+
+## Docs in the same PR
+
+A change that affects behavior updates, in the same pull request, never as a follow-up:
+
+- `CHANGELOG.md`, under `## [Unreleased]` (Added, Changed, Fixed or Removed), an entry opening with a bold
+  one-line summary for users;
+- the contributor guides in `docs/` it touches;
+- the README, while it is the user's guide (there is no website yet);
+- `NOTICE`, for a new bundled dependency, font or icon set.
+
+A reviewer treats a behavior change with no docs change as incomplete. When docs and code disagree, the
+code wins and the docs are fixed in the same change.

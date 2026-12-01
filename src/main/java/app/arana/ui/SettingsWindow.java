@@ -1,11 +1,5 @@
 package app.arana.ui;
 
-import app.arana.run.AppState;
-
-import atlantafx.base.theme.Styles;
-
-import com.editora.http.history.HttpHistory;
-
 import java.util.List;
 import java.util.Locale;
 
@@ -37,6 +31,11 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
+import app.arana.run.AppState;
+import atlantafx.base.theme.Styles;
+import com.editora.http.history.HttpHistory;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Arana's settings, one section per page. Every change applies at once and is saved when made: there is no
  * OK/Cancel. Keyboard: Up/Down (or Ctrl+1…5) pick a section, Tab moves through it, Esc closes.
@@ -67,7 +66,7 @@ final class SettingsWindow {
     private final ListView<String> nav = new ListView<>();
     private final StackPane page = new StackPane();
     /** The label bound to the main window's Detect result, unbound when Settings closes. */
-    private @org.jspecify.annotations.Nullable Label nodeFound;
+    private @Nullable Label nodeFound;
 
     SettingsWindow(Stage owner, AppState state, Commands commands, Hooks hooks) {
         this.state = state;
@@ -96,7 +95,8 @@ final class SettingsWindow {
                 e.consume();
             }
             for (int i = 0; i < sections.size(); i++) {
-                if (new KeyCodeCombination(KeyCode.getKeyCode(String.valueOf(i + 1)), KeyCombination.SHORTCUT_DOWN).match(e)) {
+                if (new KeyCodeCombination(KeyCode.getKeyCode(String.valueOf(i + 1)), KeyCombination.SHORTCUT_DOWN)
+                        .match(e)) {
                     nav.getSelectionModel().select(i);
                     nav.requestFocus();
                     e.consume();
@@ -146,7 +146,7 @@ final class SettingsWindow {
             hooks.themeChanged();
         });
 
-        var size = new Spinner<Double>(9, 24, state.codeFontSize, 0.5);
+        var size = new Spinner<Double>(AppState.MIN_CODE_FONT, AppState.MAX_CODE_FONT, state.codeFontSize, 0.5);
         size.setEditable(true);
         size.setPrefWidth(100);
         validated(size, 9, 24, false, "a size from 9 to 24");
@@ -175,7 +175,7 @@ final class SettingsWindow {
         });
 
         var grid = grid();
-        grid.addRow(0, label("Theme"), new HBox(16, dark, light), hint("Ctrl+Alt+T"));
+        grid.addRow(0, label("Theme"), new HBox(16, dark, light), hint(Icons.commandName(commands, "view.theme")));
         grid.addRow(1, label("Code font size"), size, hint("URL, bodies and responses"));
         return page("Appearance", grid, wrap, numbers);
     }
@@ -192,18 +192,22 @@ final class SettingsWindow {
         Runnable applyNode = () -> {
             String typed = node.getText().strip();
             long asked = ++nodeCheck[0];
-            // A path that is not a program is marked and not kept (SET-04); the check reads the disk, off the FX thread.
-            app.arana.run.Io.then(() -> typed.isEmpty() || isProgram(typed), ok -> {
-                if (asked != nodeCheck[0]) {
-                    return; // a newer check is on its way (PERF-03)
-                }
-                node.pseudoClassStateChanged(Styles.STATE_DANGER, !ok);
-                nodeProblem.setText(ok ? "" : "Not a program: " + typed);
-                if (ok && !typed.equals(state.nodePath)) {
-                    state.nodePath = typed;
-                    state.saveSoon();
-                }
-            }, e -> {});
+            // A path that is not a program is marked and not kept (SET-04); the check reads the disk, off the FX
+            // thread.
+            app.arana.run.Io.then(
+                    () -> typed.isEmpty() || isProgram(typed),
+                    ok -> {
+                        if (asked != nodeCheck[0]) {
+                            return; // a newer check is on its way (PERF-03)
+                        }
+                        node.pseudoClassStateChanged(Styles.STATE_DANGER, !ok);
+                        nodeProblem.setText(ok ? "" : "Not a program: " + typed);
+                        if (ok && !typed.equals(state.nodePath)) {
+                            state.nodePath = typed;
+                            state.saveSoon();
+                        }
+                    },
+                    e -> {});
         };
         node.setOnAction(e -> applyNode.run());
         node.focusedProperty().addListener((obs, o, focused) -> {
@@ -224,7 +228,8 @@ final class SettingsWindow {
         var detect = new Button("Detect");
         detect.setOnAction(e -> commands.run("node.detect"));
 
-        var timeout = new Spinner<Integer>(1, 600, state.scriptTimeoutSeconds, 1);
+        var timeout = new Spinner<Integer>(
+                AppState.MIN_SCRIPT_TIMEOUT, AppState.MAX_SCRIPT_TIMEOUT, state.scriptTimeoutSeconds, 1);
         timeout.setEditable(true);
         timeout.setPrefWidth(100);
         validated(timeout, 1, 600, true, "a whole number of seconds from 1 to 600");
@@ -239,7 +244,8 @@ final class SettingsWindow {
         var grid = grid();
         grid.addRow(0, label("Node.js"), new HBox(6, node, browse, detect));
         grid.add(new VBox(2, found, nodeProblem), 1, 1);
-        grid.addRow(2, label("Script timeout"), new HBox(8, timeout, hint("seconds, per handler or pre-request script")));
+        grid.addRow(
+                2, label("Script timeout"), new HBox(8, timeout, hint("seconds, per handler or pre-request script")));
         var note = hint("Response handlers (> {% %}) and pre-request scripts (< {% %}) run with Node.js, "
                 + "as in Editora. Connect and request timeouts are set per request with # @timeout and "
                 + "# @connection-timeout (the Options tab).");
@@ -251,8 +257,9 @@ final class SettingsWindow {
         var share = new CheckBox("Share response history with Editora");
         share.setSelected(state.shareHistoryWithEditora);
         var where = hint("");
-        Runnable describe = () -> where.setText("Kept in " + (state.shareHistoryWithEditora
-                ? HttpHistory.editoraConfigDir() : AppState.configDir()).resolve("http-history"));
+        Runnable describe = () -> where.setText("Kept in "
+                + (state.shareHistoryWithEditora ? HttpHistory.editoraConfigDir() : AppState.configDir())
+                        .resolve("http-history"));
         describe.run();
         share.selectedProperty().addListener((obs, o, n) -> {
             state.shareHistoryWithEditora = n;
@@ -275,7 +282,8 @@ final class SettingsWindow {
         list.getStyleClass().add("mono");
         list.setPrefHeight(280);
         var remove = new Button("Remove");
-        remove.disableProperty().bind(list.getSelectionModel().selectedItemProperty().isNull());
+        remove.disableProperty()
+                .bind(list.getSelectionModel().selectedItemProperty().isNull());
         Runnable removeSelected = () -> {
             String s = list.getSelectionModel().getSelectedItem();
             if (s != null && hooks.removeTrusted(s)) {
@@ -337,11 +345,16 @@ final class SettingsWindow {
                 filterPending[0] = false;
                 String q = filter.getText().toLowerCase(Locale.ROOT);
                 table.setItems(rows.filtered(r -> (r.command() + " " + r.category() + " " + r.shortcut())
-                        .toLowerCase(Locale.ROOT).contains(q)));
+                        .toLowerCase(Locale.ROOT)
+                        .contains(q)));
             });
         });
         VBox.setVgrow(table, Priority.ALWAYS);
-        return page("Keyboard", filter, table, hint("Every command is also in the command palette (Ctrl+K)."));
+        return page(
+                "Keyboard",
+                filter,
+                table,
+                hint("Every command is also in the command palette (" + Icons.chord(commands, "palette.show") + ")."));
     }
 
     // ----------------------------------------------------------------------------------------- helpers
@@ -352,7 +365,9 @@ final class SettingsWindow {
             java.nio.file.Path p = java.nio.file.Path.of(typed);
             return java.nio.file.Files.isRegularFile(p) && java.nio.file.Files.isExecutable(p);
         }
-        return !com.editora.http.support.ProcessRunner.resolveExecutable(List.of(typed)).getFirst().equals(typed);
+        return !com.editora.http.support.ProcessRunner.resolveExecutable(List.of(typed))
+                .getFirst()
+                .equals(typed);
     }
 
     /**
@@ -366,7 +381,7 @@ final class SettingsWindow {
         java.util.regex.Pattern shape = java.util.regex.Pattern.compile(whole ? "\\d+" : "\\d+(\\.\\d+)?");
         // The text's one reading, the same for the mark and for what Enter commits: digits and a dot, whatever
         // the locale, in range; anything else is null.
-        java.util.function.Function<String, Double> read = text -> {
+        java.util.function.Function<String, @Nullable Double> read = text -> {
             String t = text == null ? "" : text.strip();
             if (!shape.matcher(t).matches()) {
                 return null;

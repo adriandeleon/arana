@@ -1,18 +1,5 @@
 package app.arana.run;
 
-import app.arana.doc.HttpDocument;
-
-import com.editora.http.CapturedResponses;
-import com.editora.http.HttpClientService;
-import com.editora.http.HttpEnvironments;
-import com.editora.http.HttpExchange;
-import com.editora.http.HttpFile;
-import com.editora.http.HttpLayout;
-import com.editora.http.NodeResponseScripts;
-import com.editora.http.ResponseScripts;
-import com.editora.http.RunEnvironment;
-import com.editora.http.SecretGate;
-
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
@@ -26,6 +13,17 @@ import java.util.function.Supplier;
 
 import javafx.application.Platform;
 
+import app.arana.doc.HttpDocument;
+import com.editora.http.CapturedResponses;
+import com.editora.http.HttpClientService;
+import com.editora.http.HttpEnvironments;
+import com.editora.http.HttpExchange;
+import com.editora.http.HttpFile;
+import com.editora.http.HttpLayout;
+import com.editora.http.NodeResponseScripts;
+import com.editora.http.ResponseScripts;
+import com.editora.http.RunEnvironment;
+import com.editora.http.SecretGate;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -44,7 +42,11 @@ public final class Runner {
         Answer scripts(Path folder);
     }
 
-    public enum Answer { ALLOW_ONCE, TRUST_FOLDER, REFUSE }
+    public enum Answer {
+        ALLOW_ONCE,
+        TRUST_FOLDER,
+        REFUSE
+    }
 
     private final HttpClientService service = new HttpClientService(Platform::runLater);
     /**
@@ -81,7 +83,8 @@ public final class Runner {
 
     /** The folder holding {@code doc}'s env files, where new ones are created. Blocking: off the FX thread. */
     public Path envDir(HttpDocument doc) {
-        return HttpEnvironments.envDir(doc.path(), projectRoot.get());
+        return java.util.Objects.requireNonNullElse(
+                HttpEnvironments.envDir(doc.path(), projectRoot.get()), doc.folder());
     }
 
     /** {@code doc}'s env files as last read off the FX thread (FX thread only), or null before the first read. */
@@ -94,12 +97,15 @@ public final class Runner {
     /** Reads {@code doc}'s env files off the FX thread, keeps them, then runs {@code then} on the FX thread. */
     public void loadEnv(HttpDocument doc, Runnable then) {
         long asked = envGeneration;
-        Io.then(() -> envFiles(doc), files -> {
-            if (asked == envGeneration) { // not forgotten since: an env file did not change meanwhile (PERF-03)
-                envCache.put(doc.path(), files);
-            }
-            then.run();
-        }, e -> then.run());
+        Io.then(
+                () -> envFiles(doc),
+                files -> {
+                    if (asked == envGeneration) { // not forgotten since: an env file did not change meanwhile (PERF-03)
+                        envCache.put(doc.path(), files);
+                    }
+                    then.run();
+                },
+                e -> then.run());
     }
 
     /** Counts forgets, so an env read begun before an env file changed is not kept. */
@@ -143,12 +149,18 @@ public final class Runner {
         return service.run(parsed, environmentOf(doc), doc.folder(), session(doc), secretGate(doc), scripts(doc), done);
     }
 
-    public HttpClientService.Handle runAll(
-            HttpDocument doc, IntConsumer onStart, Consumer<List<HttpExchange>> done) {
-        List<HttpFile.Parsed> parsed =
-                doc.requests().stream().map(l -> HttpFile.parseRequest(l.request())).toList();
+    public HttpClientService.Handle runAll(HttpDocument doc, IntConsumer onStart, Consumer<List<HttpExchange>> done) {
+        List<HttpFile.Parsed> parsed = doc.requests().stream()
+                .map(l -> HttpFile.parseRequest(l.request()))
+                .toList();
         return batchService.runAll(
-                parsed, environmentOf(doc), doc.folder(), session(doc), secretGate(doc), scripts(doc), onStart,
+                parsed,
+                environmentOf(doc),
+                doc.folder(),
+                session(doc),
+                secretGate(doc),
+                scripts(doc),
+                onStart,
                 results -> Platform.runLater(() -> done.accept(results)));
     }
 

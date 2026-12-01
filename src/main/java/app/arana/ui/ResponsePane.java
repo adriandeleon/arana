@@ -1,13 +1,5 @@
 package app.arana.ui;
 
-import atlantafx.base.theme.Styles;
-
-import com.editora.http.HttpClientService;
-import com.editora.http.HttpExchange;
-import com.editora.http.HttpResponseFormat;
-import com.editora.http.HttpResult;
-import com.editora.http.HttpTests;
-
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -27,7 +19,6 @@ import javafx.scene.control.TabPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
-import javafx.scene.control.Tooltip;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.HBox;
@@ -36,6 +27,12 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
+import atlantafx.base.theme.Styles;
+import com.editora.http.HttpClientService;
+import com.editora.http.HttpExchange;
+import com.editora.http.HttpResponseFormat;
+import com.editora.http.HttpResult;
+import com.editora.http.HttpTests;
 import org.fxmisc.flowless.VirtualizedScrollPane;
 import org.fxmisc.richtext.CodeArea;
 import org.fxmisc.richtext.LineNumberFactory;
@@ -47,7 +44,13 @@ import org.kordamp.ikonli.material2.Material2MZ;
 /** The response of the selected request, a Run All list, a run in progress, or the keyboard cheat sheet. */
 public final class ResponsePane extends StackPane {
 
-    public enum Section { BODY, HEADERS, TESTS, REQUEST, NOTES }
+    public enum Section {
+        BODY,
+        HEADERS,
+        TESTS,
+        REQUEST,
+        NOTES
+    }
 
     private static final int MAX_BODY_CHARS = 2_000_000;
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm:ss");
@@ -55,8 +58,8 @@ public final class ResponsePane extends StackPane {
     private final Label status = new Label();
     private final Label stats = new Label();
     private final Label when = new Label();
-    private final Button copyCurl = iconButton(Material2AL.CONTENT_COPY, "Copy as cURL (Ctrl+Shift+C)");
-    private final Button saveBody = iconButton(Material2MZ.SAVE_ALT, "Save response body… (Ctrl+Shift+S)");
+    private final Button copyCurl = iconButton(Material2AL.CONTENT_COPY, "Copy as cURL");
+    private final Button saveBody = iconButton(Material2MZ.SAVE_ALT, "Save response body…");
     private final CodeArea body = new CodeArea();
     private final VirtualizedScrollPane<CodeArea> bodyScroll = new VirtualizedScrollPane<>(body);
     private final TableView<HeaderRow> headers = new TableView<>();
@@ -121,7 +124,8 @@ public final class ResponsePane extends StackPane {
         nameCol.setPrefWidth(200);
         var valueCol = new TableColumn<HeaderRow, String>("Value");
         valueCol.setCellValueFactory(new PropertyValueFactory<>("value"));
-        valueCol.prefWidthProperty().bind(headers.widthProperty().subtract(nameCol.widthProperty()).subtract(4));
+        valueCol.prefWidthProperty()
+                .bind(headers.widthProperty().subtract(nameCol.widthProperty()).subtract(4));
         headers.getColumns().setAll(List.of(nameCol, valueCol));
         headers.getStyleClass().addAll(Styles.DENSE, "mono");
         headers.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
@@ -155,6 +159,16 @@ public final class ResponsePane extends StackPane {
         showOnly(emptyView);
     }
 
+    /** Names the buttons after the commands they run, chords read from the registry (TBAR-03). */
+    public void setCommands(Commands commands) {
+        Icons.command(copyCurl, commands, "response.copyCurl");
+        Icons.command(saveBody, commands, "response.saveBody");
+        saveHint = Icons.chord(commands, "response.saveBody");
+    }
+
+    /** The save command's chord, for the binary-body note. */
+    private volatile String saveHint = "";
+
     public void setOnCopyCurl(Runnable r) {
         copyCurl.setOnAction(e -> r.run());
     }
@@ -168,13 +182,15 @@ public final class ResponsePane extends StackPane {
     }
 
     public void select(Section s) {
-        tabs.getSelectionModel().select(switch (s) {
-            case BODY -> bodyTab;
-            case HEADERS -> headersTab;
-            case TESTS -> testsTab;
-            case REQUEST -> requestTab;
-            case NOTES -> notesTab;
-        });
+        tabs.getSelectionModel()
+                .select(
+                        switch (s) {
+                            case BODY -> bodyTab;
+                            case HEADERS -> headersTab;
+                            case TESTS -> testsTab;
+                            case REQUEST -> requestTab;
+                            case NOTES -> notesTab;
+                        });
         Node content = tabs.getSelectionModel().getSelectedItem().getContent();
         (content == bodyScroll ? body : content).requestFocus();
     }
@@ -191,7 +207,8 @@ public final class ResponsePane extends StackPane {
         setBody(text, text.isEmpty() || kind == Highlight.Kind.PLAIN ? null : Highlight.spans(kind, text));
     }
 
-    private void setBody(String text, org.fxmisc.richtext.model.@Nullable StyleSpans<java.util.Collection<String>> spans) {
+    private void setBody(
+            String text, org.fxmisc.richtext.model.@Nullable StyleSpans<java.util.Collection<String>> spans) {
         body.replaceText(text);
         if (spans != null && !text.isEmpty()) {
             body.setStyleSpans(0, spans);
@@ -201,7 +218,8 @@ public final class ResponsePane extends StackPane {
     }
 
     /** What the body view shows: its text, and the colours worked out for it. */
-    private record Rendered(String text, org.fxmisc.richtext.model.@Nullable StyleSpans<java.util.Collection<String>> spans) {}
+    private record Rendered(
+            String text, org.fxmisc.richtext.model.@Nullable StyleSpans<java.util.Collection<String>> spans) {}
 
     /** Counts body renders, so a slow render of an older response never replaces a newer one (PERF-03). */
     private long renderGeneration;
@@ -210,26 +228,36 @@ public final class ResponsePane extends StackPane {
     private void renderBody(HttpResult r) {
         long generation = ++renderGeneration;
         setBody("", (org.fxmisc.richtext.model.StyleSpans<java.util.Collection<String>>) null);
-        app.arana.run.Io.then(() -> {
-            HttpResponseFormat.BodyView view = HttpResponseFormat.view(r, MAX_BODY_CHARS);
-            if (view.binary()) {
-                return new Rendered("Binary response (" + HttpResponseFormat.humanSize(r.sizeBytes()) + ", "
-                        + r.contentType() + ").\nSave it with Ctrl+Shift+S.", null);
-            }
-            String text = view.text() + (view.clipped()
-                    ? "\n\n… cut at " + MAX_BODY_CHARS + " of " + view.totalChars() + " characters; save the body to see all of it."
-                    : "");
-            Highlight.Kind kind = Highlight.kindOf(r.contentType(), view.text());
-            return new Rendered(text, kind == Highlight.Kind.PLAIN || text.isEmpty() ? null : Highlight.spans(kind, text));
-        }, rendered -> {
-            if (generation == renderGeneration) {
-                setBody(rendered.text(), rendered.spans());
-            }
-        }, e -> {
-            if (generation == renderGeneration) {
-                setBody("Could not show the body: " + e.getMessage(), Highlight.Kind.PLAIN);
-            }
-        });
+        app.arana.run.Io.then(
+                () -> {
+                    HttpResponseFormat.BodyView view = HttpResponseFormat.view(r, MAX_BODY_CHARS);
+                    if (view.binary()) {
+                        return new Rendered(
+                                "Binary response (" + HttpResponseFormat.humanSize(r.sizeBytes()) + ", "
+                                        + r.contentType() + ").\nSave it with Save response body"
+                                        + (saveHint.isEmpty() ? "" : " (" + saveHint + ")")
+                                        + ".",
+                                null);
+                    }
+                    String text = view.text()
+                            + (view.clipped()
+                                    ? "\n\n… cut at " + MAX_BODY_CHARS + " of " + view.totalChars()
+                                            + " characters; save the body to see all of it."
+                                    : "");
+                    Highlight.Kind kind = Highlight.kindOf(r.contentType(), view.text());
+                    return new Rendered(
+                            text, kind == Highlight.Kind.PLAIN || text.isEmpty() ? null : Highlight.spans(kind, text));
+                },
+                rendered -> {
+                    if (generation == renderGeneration) {
+                        setBody(rendered.text(), rendered.spans());
+                    }
+                },
+                e -> {
+                    if (generation == renderGeneration) {
+                        setBody("Could not show the body: " + e.getMessage(), Highlight.Kind.PLAIN);
+                    }
+                });
     }
 
     public void showEmpty(Node content) {
@@ -298,7 +326,13 @@ public final class ResponsePane extends StackPane {
             status.getStyleClass().add("failed");
         } else {
             status.setText(r.status() + " " + reason(r.status()));
-            status.getStyleClass().add(r.status() < 300 ? "ok" : r.status() < 400 ? "redirect" : r.status() < 500 ? "client-error" : "server-error");
+            status.getStyleClass()
+                    .add(
+                            r.status() < 300
+                                    ? "ok"
+                                    : r.status() < 400
+                                            ? "redirect"
+                                            : r.status() < 500 ? "client-error" : "server-error");
         }
         stats.setText(r.elapsedMs() + " ms  ·  " + HttpResponseFormat.humanSize(r.sizeBytes())
                 + (r.protocol() == null || r.protocol().isBlank() ? "" : "  ·  " + r.protocol()));
@@ -306,20 +340,22 @@ public final class ResponsePane extends StackPane {
 
         if (r.failed()) {
             renderGeneration++;
-            setBody(r.shownError(), Highlight.Kind.PLAIN);
+            setBody(String.valueOf(r.shownError()), Highlight.Kind.PLAIN);
         } else {
             renderBody(r);
         }
 
         headers.setItems(FXCollections.observableArrayList(
                 r.headers().stream().map(h -> new HeaderRow(h[0], h[1])).toList()));
-        headersTab.setText(r.headers().isEmpty() ? "Headers" : "Headers  " + r.headers().size());
+        headersTab.setText(
+                r.headers().isEmpty() ? "Headers" : "Headers  " + r.headers().size());
 
         HttpTests t = r.tests();
         var lines = FXCollections.<String>observableArrayList();
         if (t != null && !t.isEmpty()) {
             for (HttpTests.Test test : t.tests()) {
-                lines.add((test.passed() ? "✓  " : "✗  ") + test.name()
+                lines.add((test.passed() ? "✓  " : "✗  ")
+                        + test.name()
                         + (test.message() == null || test.message().isBlank() ? "" : "   — " + test.message()));
             }
             if (t.error() != null && !t.error().isBlank()) {
@@ -352,7 +388,10 @@ public final class ResponsePane extends StackPane {
             n.append("The response was cut at the size limit.\n");
         }
         notes.setText(n.isEmpty() ? "Nothing to note." : n.toString());
-        notesTab.setText(r.warnings().isEmpty() && !r.failed() ? "Notes" : "Notes  " + Math.max(1, r.warnings().size()));
+        notesTab.setText(
+                r.warnings().isEmpty() && !r.failed()
+                        ? "Notes"
+                        : "Notes  " + Math.max(1, r.warnings().size()));
 
         showOnly(resultView);
         boolean testFailed = t != null && t.hasFailures();

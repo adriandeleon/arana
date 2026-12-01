@@ -28,7 +28,8 @@ public final class Io {
             try {
                 work.run();
             } catch (RuntimeException e) {
-                System.err.println("arana: background work failed: " + e);
+                java.util.logging.Logger.getLogger(Io.class.getName())
+                        .log(java.util.logging.Level.WARNING, "Background work failed", e);
             }
         });
     }

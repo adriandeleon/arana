@@ -1,12 +1,5 @@
 package app.arana.ui;
 
-import app.arana.run.Runner;
-
-import atlantafx.base.theme.Styles;
-
-import com.editora.http.HttpEnv;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -28,17 +21,48 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.stage.Window;
 
-/** The few questions Arana asks. Each is answerable from the keyboard: Enter for the default, Esc to cancel. */
+import app.arana.run.Runner;
+import atlantafx.base.theme.Styles;
+import com.editora.http.HttpEnv;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+/**
+ * The few questions Arana asks. Each is answerable from the keyboard: Enter for the default, Esc to cancel. Every
+ * dialog goes through {@link #styled}, which gives it its owner, the app stylesheet and one button order on every
+ * OS, Cancel left of every action (WIN-11).
+ */
 final class Dialogs {
 
+    /**
+     * One {@code ButtonBar} order for every OS (WIN-11): help at the left, then Cancel ({@code C}) before every
+     * action, so an unsaved-changes question reads Cancel, Save ({@code Y}), Don't Save ({@code N}) (CONF-05).
+     * JavaFX's own default changes with the OS. The Pauta app template's order.
+     */
+    static final String BUTTON_ORDER = "L_HE+CUYNBXIAO_R";
+
     private Dialogs() {}
+
+    /** Owner, app stylesheet and the one button order (WIN-11): every dialog is made through here. */
+    static <T extends javafx.scene.control.Dialog<?>> T styled(
+            T dialog, @org.jspecify.annotations.Nullable Window owner) {
+        if (owner != null) {
+            dialog.initOwner(owner);
+            if (owner.getScene() != null) {
+                dialog.getDialogPane().getStylesheets().addAll(owner.getScene().getStylesheets());
+            }
+        }
+        if (dialog.getDialogPane().lookup(".button-bar") instanceof ButtonBar bar) {
+            bar.setButtonOrder(BUTTON_ORDER);
+        }
+        return dialog;
+    }
 
     static Runner.Answer trust(Window owner, String title, String header, String detail) {
         var allowOnce = new ButtonType("Allow once", ButtonBar.ButtonData.OK_DONE);
         var trustFolder = new ButtonType("Trust folder", ButtonBar.ButtonData.OTHER);
         var cancel = new ButtonType("Don't send", ButtonBar.ButtonData.CANCEL_CLOSE);
         var alert = new Alert(Alert.AlertType.WARNING, detail, allowOnce, trustFolder, cancel);
-        alert.initOwner(owner);
+        styled(alert, owner);
         alert.setTitle(title);
         alert.setHeaderText(header);
         alert.getDialogPane().setMinWidth(560);
@@ -64,7 +88,9 @@ final class Dialogs {
     }
 
     static Runner.Answer scripts(Window owner, Path folder) {
-        return trust(owner, "Run scripts?",
+        return trust(
+                owner,
+                "Run scripts?",
                 "This file has JavaScript handlers or pre-request scripts.",
                 "They run with Node.js on this computer.\n\nFolder: " + folder);
     }
@@ -78,7 +104,7 @@ final class Dialogs {
         var action = new ButtonType(actionLabel, ButtonBar.ButtonData.OK_DONE);
         var cancel = new ButtonType("Cancel", ButtonBar.ButtonData.CANCEL_CLOSE);
         var alert = new Alert(Alert.AlertType.CONFIRMATION, text, action, cancel);
-        alert.initOwner(owner);
+        styled(alert, owner);
         alert.setTitle(title);
         alert.setHeaderText(null);
         Button act = (Button) alert.getDialogPane().lookupButton(action);
@@ -89,7 +115,11 @@ final class Dialogs {
     }
 
     /** What to do with unsaved edits to a file that also changed on disk, as the app quits. */
-    enum Unsaved { SAVE, DISCARD, CANCEL }
+    enum Unsaved {
+        SAVE,
+        DISCARD,
+        CANCEL
+    }
 
     /**
      * Asks about {@code file}'s unsaved edits when the file also changed on disk: Save (the default, CONF-05)
@@ -99,11 +129,14 @@ final class Dialogs {
         var save = new ButtonType("Save mine", ButtonBar.ButtonData.YES);
         var discard = new ButtonType("Don't Save", ButtonBar.ButtonData.NO);
         var cancel = new ButtonType("Cancel", ButtonBar.ButtonData.CANCEL_CLOSE);
-        var alert = new Alert(Alert.AlertType.WARNING,
+        var alert = new Alert(
+                Alert.AlertType.WARNING,
                 file + " has unsaved changes here, and it was also changed on disk by another program.\n"
                         + "Save mine replaces the other changes with yours.",
-                save, discard, cancel);
-        alert.initOwner(owner);
+                save,
+                discard,
+                cancel);
+        styled(alert, owner);
         alert.setTitle("Unsaved changes");
         alert.setHeaderText("Save your changes to " + file + "?");
         Button dont = (Button) alert.getDialogPane().lookupButton(discard);
@@ -116,7 +149,7 @@ final class Dialogs {
 
     static Optional<String> ask(Window owner, String title, String label, String initial) {
         var d = new TextInputDialog(initial);
-        d.initOwner(owner);
+        styled(d, owner);
         d.setTitle(title);
         d.setHeaderText(null);
         d.setContentText(label);
@@ -125,7 +158,7 @@ final class Dialogs {
 
     static void error(Window owner, String title, String text) {
         var alert = new Alert(Alert.AlertType.ERROR, text, ButtonType.OK);
-        alert.initOwner(owner);
+        styled(alert, owner);
         alert.setTitle(title);
         alert.setHeaderText(null);
         alert.showAndWait();
@@ -139,7 +172,10 @@ final class Dialogs {
     record EnvTexts(Path dir, String publicJson, String privateJson) {
         /** Reads them (an absent public file gets an example). Blocking: off the FX thread. */
         static EnvTexts read(Path dir) {
-            return new EnvTexts(dir, Dialogs.read(dir.resolve(HttpEnv.PUBLIC_FILE), EXAMPLE), Dialogs.read(dir.resolve(HttpEnv.PRIVATE_FILE), ""));
+            return new EnvTexts(
+                    dir,
+                    Dialogs.read(dir.resolve(HttpEnv.PUBLIC_FILE), EXAMPLE),
+                    Dialogs.read(dir.resolve(HttpEnv.PRIVATE_FILE), ""));
         }
 
         /** Writes them; an empty private file is not created. Blocking: off the FX thread. */
@@ -149,6 +185,7 @@ final class Dialogs {
         }
 
         /** The first file that is not JSON, with why; null when both are. Off the FX thread. */
+        @org.jspecify.annotations.Nullable
         String problem() {
             var mapper = new ObjectMapper();
             for (String[] f : new String[][] {{HttpEnv.PUBLIC_FILE, publicJson}, {HttpEnv.PRIVATE_FILE, privateJson}}) {
@@ -191,8 +228,7 @@ final class Dialogs {
 
                 Secrets go here: keep this file out of version control.""");
         var tabs = new TabPane(
-                new Tab(HttpEnv.PUBLIC_FILE, pubArea),
-                new Tab(HttpEnv.PRIVATE_FILE + "  (secrets)", privArea));
+                new Tab(HttpEnv.PUBLIC_FILE, pubArea), new Tab(HttpEnv.PRIVATE_FILE + "  (secrets)", privArea));
         tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
         tabs.getStyleClass().add(Styles.DENSE);
         var note = new Label("Folder: " + dir + "\n\"$shared\" holds values every environment gets. "
@@ -206,7 +242,7 @@ final class Dialogs {
         box.setPrefSize(720, 520);
 
         var dialog = new Dialog<ButtonType>();
-        dialog.initOwner(owner);
+        styled(dialog, owner);
         dialog.setTitle("Environments");
         dialog.setResizable(true);
         dialog.getDialogPane().setContent(box);
@@ -222,18 +258,21 @@ final class Dialogs {
             var edited = new EnvTexts(dir, pubArea.getText(), privArea.getText());
             saveButton.setDisable(true);
             error.setText("Checking…");
-            app.arana.run.Io.then(edited::problem, problem -> {
-                saveButton.setDisable(false);
-                if (problem != null) {
-                    error.setText(problem);
-                } else {
-                    checked[0] = true;
-                    ((Button) saveButton).fire();
-                }
-            }, ex -> {
-                saveButton.setDisable(false);
-                error.setText(String.valueOf(ex.getMessage()));
-            });
+            app.arana.run.Io.then(
+                    edited::problem,
+                    problem -> {
+                        saveButton.setDisable(false);
+                        if (problem != null) {
+                            error.setText(problem);
+                        } else {
+                            checked[0] = true;
+                            ((Button) saveButton).fire();
+                        }
+                    },
+                    ex -> {
+                        saveButton.setDisable(false);
+                        error.setText(String.valueOf(ex.getMessage()));
+                    });
         });
         if (dialog.showAndWait().filter(b -> b == save).isEmpty()) {
             return Optional.empty();

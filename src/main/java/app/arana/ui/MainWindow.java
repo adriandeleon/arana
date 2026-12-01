@@ -1,28 +1,5 @@
 package app.arana.ui;
 
-import app.arana.doc.FolderWatcher;
-import app.arana.doc.HttpDocument;
-import app.arana.doc.Sections;
-import app.arana.doc.Workspace;
-import app.arana.run.AppState;
-import app.arana.run.History;
-import app.arana.run.Io;
-import app.arana.run.Runner;
-
-import atlantafx.base.theme.PrimerDark;
-import atlantafx.base.theme.PrimerLight;
-import atlantafx.base.theme.Styles;
-
-import com.editora.http.CurlExport;
-import com.editora.http.CurlImport;
-import com.editora.http.HttpClientService;
-import com.editora.http.HttpEnvironments;
-import com.editora.http.HttpExchange;
-import com.editora.http.HttpFile;
-import com.editora.http.HttpLayout;
-import com.editora.http.history.HistoryEntries;
-import com.editora.http.history.HttpHistory;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -63,6 +40,26 @@ import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
+import app.arana.doc.FolderWatcher;
+import app.arana.doc.HttpDocument;
+import app.arana.doc.Sections;
+import app.arana.doc.Workspace;
+import app.arana.run.AppState;
+import app.arana.run.History;
+import app.arana.run.Io;
+import app.arana.run.Runner;
+import atlantafx.base.theme.PrimerDark;
+import atlantafx.base.theme.PrimerLight;
+import atlantafx.base.theme.Styles;
+import com.editora.http.CurlExport;
+import com.editora.http.CurlImport;
+import com.editora.http.HttpClientService;
+import com.editora.http.HttpEnvironments;
+import com.editora.http.HttpExchange;
+import com.editora.http.HttpFile;
+import com.editora.http.HttpLayout;
+import com.editora.http.history.HistoryEntries;
+import com.editora.http.history.HttpHistory;
 import org.jspecify.annotations.Nullable;
 import org.kordamp.ikonli.javafx.FontIcon;
 import org.kordamp.ikonli.material2.Material2AL;
@@ -98,7 +95,8 @@ public final class MainWindow {
         }
     };
     private final FxBatcher<Path> diskEvents = new FxBatcher<>(this::onDiskChanges);
-    private final javafx.beans.property.StringProperty nodeDetection = new javafx.beans.property.SimpleStringProperty("");
+    private final javafx.beans.property.StringProperty nodeDetection =
+            new javafx.beans.property.SimpleStringProperty("");
     private @Nullable FolderWatcher watcher;
     /** The open folder's project root (its VCS root), worked out off the FX thread when it opens. */
     private volatile @Nullable Path projectRoot;
@@ -108,6 +106,7 @@ public final class MainWindow {
     private long reloadGeneration;
     /** A quit has started and is asking or checking the files: another quit request waits for its answer. */
     private boolean quitAsked;
+
     private boolean quitting;
     private final Map<HttpDocument, Runnable> docListeners = new HashMap<>();
     private final Map<HttpDocument, String> sidebarShape = new HashMap<>();
@@ -124,17 +123,21 @@ public final class MainWindow {
         this.state = state;
         this.history = new History(History.configDir(state));
         history.setOnProblem(this::status);
-        this.runner = new Runner(state, new Runner.Prompts() {
-            @Override
-            public Runner.Answer secrets(Path folder, List<String> reads, List<String> hosts) {
-                return Dialogs.secrets(stage, folder, reads, hosts);
-            }
+        this.runner = new Runner(
+                state,
+                new Runner.Prompts() {
+                    @Override
+                    public Runner.Answer secrets(Path folder, List<String> reads, List<String> hosts) {
+                        return Dialogs.secrets(stage, folder, reads, hosts);
+                    }
 
-            @Override
-            public Runner.Answer scripts(Path folder) {
-                return Dialogs.scripts(stage, folder);
-            }
-        }, () -> projectRoot, history);
+                    @Override
+                    public Runner.Answer scripts(Path folder) {
+                        return Dialogs.scripts(stage, folder);
+                    }
+                },
+                () -> projectRoot,
+                history);
         this.palette = new CommandPalette(this::commandItems, this::requestItems, this::environmentItems);
         palette.setHistory(this::historyItems);
 
@@ -150,8 +153,10 @@ public final class MainWindow {
         main.setTop(topArea);
         main.setBottom(statusBar());
         var root = new StackPane(main, palette);
-        scene = new Scene(root, state.windowWidth, state.windowHeight);
-        scene.getStylesheets().add(Objects.requireNonNull(MainWindow.class.getResource("/app/arana/arana.css")).toExternalForm());
+        scene = Fonts.style(new Scene(root, state.windowWidth, state.windowHeight));
+        scene.getStylesheets()
+                .add(Objects.requireNonNull(MainWindow.class.getResource("/app/arana/arana.css"))
+                        .toExternalForm());
 
         registerCommands();
         // The menu bar, built from the registry once every command exists (MENU-01).
@@ -182,7 +187,11 @@ public final class MainWindow {
         autosave.setOnFinished(e -> saveAll());
         statusFade.setOnFinished(e -> statusLeft.setText(""));
         requestPane.setCommands(commands);
-        requestPane.setOnUndoable(what -> status(what + " · " + commands.byId("edit.undo").map(c -> c.shortcutText()).orElse("") + " undoes it"));
+        responsePane.setCommands(commands);
+        paletteChord.setText(Icons.chord(commands, "palette.show"));
+        statusRight.setText(hints());
+        requestPane.setOnUndoable(what -> status(what + " · "
+                + commands.byId("edit.undo").map(c -> c.shortcutText()).orElse("") + " undoes it"));
 
         stage.setTitle("Arana");
         stage.setScene(scene);
@@ -197,7 +206,13 @@ public final class MainWindow {
         responsePane.setLineNumbers(state.lineNumbers);
     }
 
+    /** The command registry, for the FX tests. */
+    Commands commands() {
+        return commands;
+    }
+
     public void show() {
+        app.arana.DebugLog.onUncaught(this::uncaught);
         stage.show();
     }
 
@@ -212,7 +227,7 @@ public final class MainWindow {
                 () -> shot(dir, "2-response"),
                 () -> commands.run("request.tab.headers"),
                 () -> shot(dir, "3-headers"),
-                () -> commands.run("palette.open"),
+                () -> commands.run("palette.show"),
                 () -> shot(dir, "4-palette"),
                 () -> palette.hide(),
                 () -> commands.run("request.tab.body"),
@@ -304,7 +319,7 @@ public final class MainWindow {
         var search = new Button("Search or run a command…");
         search.getStyleClass().add("palette-launcher");
         search.setGraphic(new FontIcon(Material2MZ.SEARCH));
-        var kbd = new Label("Ctrl+K");
+        var kbd = paletteChord;
         kbd.getStyleClass().add("kbd");
         search.setContentDisplay(javafx.scene.control.ContentDisplay.LEFT);
         var searchBox = new HBox(search);
@@ -351,10 +366,29 @@ public final class MainWindow {
         this.openUrl = openUrl;
     }
 
+    /** The palette's chord beside the search box, read from the registry. */
+    private final Label paletteChord = new Label();
+
+    /** The status bar's reminder of the main chords, each read from the registry, never typed in. */
+    private String hints() {
+        var parts = new ArrayList<String>();
+        for (String[] hint : new String[][] {
+            {"palette.show", "commands"},
+            {"palette.requests", "go to request"},
+            {"request.send", "send"},
+            {"help.shortcuts", "shortcuts"}
+        }) {
+            String chord = Icons.chord(commands, hint[0]);
+            if (!chord.isEmpty()) {
+                parts.add(chord + " " + hint[1]);
+            }
+        }
+        return String.join("  ·  ", parts);
+    }
+
     private Node statusBar() {
         statusLeft.getStyleClass().addAll(Styles.TEXT_SMALL);
         statusRight.getStyleClass().addAll(Styles.TEXT_SMALL, Styles.TEXT_MUTED);
-        statusRight.setText("Ctrl+K commands  ·  Ctrl+P go to request  ·  Ctrl+Enter send  ·  F1 shortcuts");
         var spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
         var bar = new HBox(statusLeft, spacer, statusRight);
@@ -366,12 +400,13 @@ public final class MainWindow {
     private Node welcome() {
         var title = new Label("No request selected");
         title.getStyleClass().add(Styles.TITLE_3);
-        var text = new Label(workspace == null
-                ? "Open a folder with .http files, or start a new one."
-                : "Pick a request in the sidebar, or create one.");
+        var text = new Label(
+                workspace == null
+                        ? "Open a folder with .http files, or start a new one."
+                        : "Pick a request in the sidebar, or create one.");
         text.getStyleClass().add(Styles.TEXT_MUTED);
         var grid = shortcutGrid(List.of(
-                "folder.open", "file.new", "request.new", "request.importCurl", "palette.requests", "palette.open"));
+                "folder.open", "file.new", "request.new", "request.importCurl", "palette.requests", "palette.show"));
         var box = new VBox(12, title, text, grid);
         box.setAlignment(Pos.CENTER);
         return box;
@@ -381,9 +416,20 @@ public final class MainWindow {
         var title = new Label("Keyboard first");
         title.getStyleClass().add(Styles.TITLE_3);
         var grid = shortcutGrid(List.of(
-                "request.send", "request.runAll", "palette.open", "palette.requests", "env.choose",
-                "request.focusUrl", "request.cycleMethod", "request.next", "request.new", "request.duplicate",
-                "request.rename", "response.copyCurl", "view.focusSidebar", "help.shortcuts"));
+                "request.send",
+                "request.runAll",
+                "palette.show",
+                "palette.requests",
+                "env.choose",
+                "request.focusUrl",
+                "request.cycleMethod",
+                "request.next",
+                "request.new",
+                "request.duplicate",
+                "request.rename",
+                "response.copyCurl",
+                "view.focusSidebar",
+                "help.shortcuts"));
         var box = new VBox(14, title, grid);
         box.setAlignment(Pos.CENTER);
         return box;
@@ -413,27 +459,69 @@ public final class MainWindow {
         var c = commands;
         c.add("request.send", "Request", "Send request", "Shortcut+Enter", this::send, this::hasRequest);
         c.add("request.cancel", "Request", "Cancel request", "Esc", this::cancel, () -> running != null);
-        c.add("response.backToRunAll", "Response", "Back to Run All results", "Esc", responsePane::backToRunAll,
+        c.add(
+                "response.backToRunAll",
+                "Response",
+                "Back to Run All results",
+                "Esc",
+                responsePane::backToRunAll,
                 () -> running == null && !responsePane.isShowingRunAll() && lastRunAll);
-        c.add("request.runAll", "Request", "Run all requests in this file", "Shortcut+Shift+Enter", this::runAll,
+        c.add(
+                "request.runAll",
+                "Request",
+                "Run all requests in this file",
+                "Shortcut+Shift+Enter",
+                this::runAll,
                 () -> currentDoc() != null && running == null);
-        c.add("palette.open", "General", "Command palette", "Shortcut+K", () -> palette.show(CommandPalette.Mode.ALL));
-        c.add("palette.commands", "General", "Run a command", "Shortcut+Shift+P", () -> palette.show(CommandPalette.Mode.COMMANDS));
-        c.add("palette.requests", "General", "Go to request", "Shortcut+P", () -> palette.show(CommandPalette.Mode.REQUESTS));
-        c.add("env.choose", "Environment", "Choose environment", "Shortcut+E", () -> palette.show(CommandPalette.Mode.ENVIRONMENTS),
+        c.add("palette.show", "General", "Command palette", "Shortcut+K", () -> palette.show(CommandPalette.Mode.ALL));
+        c.add(
+                "palette.commands",
+                "General",
+                "Run a command",
+                "Shortcut+Shift+P",
+                () -> palette.show(CommandPalette.Mode.COMMANDS));
+        c.add(
+                "palette.requests",
+                "General",
+                "Go to request",
+                "Shortcut+P",
+                () -> palette.show(CommandPalette.Mode.REQUESTS));
+        c.add(
+                "env.choose",
+                "Environment",
+                "Choose environment",
+                "Shortcut+E",
+                () -> palette.show(CommandPalette.Mode.ENVIRONMENTS),
                 () -> currentDoc() != null);
-        c.add("env.edit", "Environment", "Edit environments (http-client.env.json)", "Shortcut+Shift+E", this::editEnvironments,
+        c.add(
+                "env.edit",
+                "Environment",
+                "Edit environments (http-client.env.json)",
+                "Shortcut+Shift+E",
+                this::editEnvironments,
                 () -> currentDoc() != null || workspace != null);
         c.add("request.new", "Request", "New request", "Shortcut+N", this::newRequest, () -> workspace != null);
         c.add("request.duplicate", "Request", "Duplicate request", "Shortcut+D", this::duplicate, this::hasRequest);
         c.add("request.rename", "Request", "Rename request", "F2", requestPane::startRename, this::hasRequest);
-        c.add("request.delete", "Request", "Delete request", "Shortcut+Shift+Delete", this::deleteRequest, this::hasRequest);
+        c.add(
+                "request.delete",
+                "Request",
+                "Delete request",
+                "Shortcut+Shift+Delete",
+                this::deleteRequest,
+                this::hasRequest);
         c.add("request.moveUp", "Request", "Move request up", "Alt+Shift+Up", () -> move(-1), this::hasRequest);
         c.add("request.moveDown", "Request", "Move request down", "Alt+Shift+Down", () -> move(1), this::hasRequest);
         c.add("request.prev", "Request", "Previous request", "Alt+Up", () -> step(-1), () -> workspace != null);
         c.add("request.next", "Request", "Next request", "Alt+Down", () -> step(1), () -> workspace != null);
         c.add("request.focusUrl", "Request", "Focus URL", "Shortcut+L", requestPane::focusUrl, this::hasRequest);
-        c.add("request.cycleMethod", "Request", "Next method", "Shortcut+M", requestPane::cycleMethod, this::hasRequest);
+        c.add(
+                "request.cycleMethod",
+                "Request",
+                "Next method",
+                "Shortcut+M",
+                requestPane::cycleMethod,
+                this::hasRequest);
         for (String m : Methods.COMMON) {
             c.add("method." + m, "Method", "Method: " + m, null, () -> requestPane.setMethod(m), this::hasRequest);
         }
@@ -441,27 +529,53 @@ public final class MainWindow {
         String[] rsNames = {"Params", "Headers", "Body", "Auth", "Options", "Scripts", "Source"};
         for (int i = 0; i < rs.length; i++) {
             RequestPane.Section s = rs[i];
-            c.add("request.tab." + s.name().toLowerCase(), "Request", "Show " + rsNames[i], "Shortcut+" + (i + 1),
-                    () -> requestPane.select(s), this::hasRequest);
+            c.add(
+                    "request.tab." + s.name().toLowerCase(),
+                    "Request",
+                    "Show " + rsNames[i],
+                    "Shortcut+" + (i + 1),
+                    () -> requestPane.select(s),
+                    this::hasRequest);
         }
         ResponsePane.Section[] ps = ResponsePane.Section.values();
         String[] psNames = {"Body", "Headers", "Tests", "Request as sent", "Notes"};
         for (int i = 0; i < ps.length; i++) {
             ResponsePane.Section s = ps[i];
-            c.add("response.tab." + s.name().toLowerCase(), "Response", "Show response " + psNames[i], "Alt+" + (i + 1),
-                    () -> responsePane.select(s), () -> responsePane.shown() != null);
+            c.add(
+                    "response.tab." + s.name().toLowerCase(),
+                    "Response",
+                    "Show response " + psNames[i],
+                    "Alt+" + (i + 1),
+                    () -> responsePane.select(s),
+                    () -> responsePane.shown() != null);
         }
-        c.add("response.copyCurl", "Response", "Copy as cURL", "Shortcut+Shift+C", this::copyCurl,
+        c.add(
+                "response.copyCurl",
+                "Response",
+                "Copy as cURL",
+                "Shortcut+Shift+C",
+                this::copyCurl,
                 () -> responsePane.shown() != null);
-        c.add("response.saveBody", "Response", "Save response body…", "Shortcut+Shift+S", this::saveBody,
-                () -> responsePane.shown() != null && !responsePane.shown().result().failed());
-        c.add("request.importCurl", "Request", "Import cURL from clipboard", "Shortcut+Shift+I", this::importCurl,
+        c.add(
+                "response.saveBody",
+                "Response",
+                "Save response body…",
+                "Shortcut+Shift+S",
+                this::saveBody,
+                () -> responsePane.shown() != null
+                        && !responsePane.shown().result().failed());
+        c.add(
+                "request.importCurl",
+                "Request",
+                "Import cURL from clipboard",
+                "Shortcut+Shift+I",
+                this::importCurl,
                 () -> workspace != null);
         c.add("file.new", "File", "New .http file", "Shortcut+Shift+N", this::newFile, () -> workspace != null);
         c.add("file.save", "File", "Save", "Shortcut+S", this::saveAllForced);
         c.add("file.reload", "File", "Reload from disk", "Shortcut+R", this::reloadAll, () -> workspace != null);
         c.add("folder.open", "File", "Open folder…", "Shortcut+O", this::chooseFolder);
-        c.add("view.sidebar", "View", "Toggle sidebar", "Shortcut+B", this::toggleSidebar);
+        c.add("tool.sidebar", "View", "Toggle sidebar", "Shortcut+B", this::toggleSidebar);
         c.add("view.focusSidebar", "View", "Focus sidebar", "Shortcut+0", () -> {
             if (!sidebarVisible) {
                 toggleSidebar();
@@ -473,9 +587,19 @@ public final class MainWindow {
             applyTheme();
             state.saveSoon();
         });
-        c.add("history.show", "History", "Response history of this file", "Shortcut+H",
-                () -> palette.show(CommandPalette.Mode.HISTORY), () -> currentDoc() != null);
-        c.add("history.clear", "History", "Clear response history of this file", null, this::clearHistory,
+        c.add(
+                "history.show",
+                "History",
+                "Response history of this file",
+                "Shortcut+H",
+                () -> palette.show(CommandPalette.Mode.HISTORY),
+                () -> currentDoc() != null);
+        c.add(
+                "history.clear",
+                "History",
+                "Clear response history of this file",
+                null,
+                this::clearHistory,
                 () -> currentDoc() != null);
         c.add("settings.open", "General", "Settings", "Shortcut+COMMA", this::openSettings);
         c.add("help.shortcuts", "Help", "Keyboard shortcuts", "F1", () -> palette.show(CommandPalette.Mode.COMMANDS));
@@ -483,36 +607,94 @@ public final class MainWindow {
         // palette reaches them (KBD-01, PWIN-04).
         c.add("help.about", "Help", "About Arana", null, () -> new AboutDialog(commands, environment(), stage).show());
         c.add("help.pauta", "Help", "Pauta conformance", null, () -> new PautaWindow(commands, openUrl, stage).show());
-        c.add("help.pautaRules", "Help", "Pauta " + app.arana.AppInfo.PAUTA_EDITION + " rules", null,
+        c.add(
+                "help.pautaRules",
+                "Help",
+                "Pauta " + app.arana.AppInfo.PAUTA_EDITION + " rules",
+                null,
                 () -> openUrl.accept(app.arana.AppInfo.pautaUrl()));
-        c.add("help.pautaDocs", "Help", "Pauta conformance in the docs", null,
+        c.add(
+                "help.pautaDocs",
+                "Help",
+                "Pauta conformance in the docs",
+                null,
                 () -> openUrl.accept(app.arana.AppInfo.PAUTA_DOCS));
-        c.add("help.copyDetails", "Help", "Copy environment details", null, () -> copyText(environment(), "Copied the environment details"));
-        c.add("help.copyPauta", "Help", "Copy Pauta conformance as text", null, () -> copyText(
-                PautaWindow.markdown(app.arana.PautaConformance.exceptions()), "Copied the Pauta conformance"));
+        c.add(
+                "help.copyDetails",
+                "Help",
+                "Copy environment details",
+                null,
+                () -> copyText(environment(), "Copied the environment details"));
+        c.add(
+                "help.copyPauta",
+                "Help",
+                "Copy Pauta conformance as text",
+                null,
+                () -> copyText(
+                        PautaWindow.markdown(app.arana.PautaConformance.exceptions()), "Copied the Pauta conformance"));
         c.add("help.license", "Help", "License", null, () -> openUrl.accept(app.arana.AppInfo.LICENSE));
         c.add("help.homepage", "Help", "Homepage", null, () -> openUrl.accept(app.arana.AppInfo.HOMEPAGE));
-        c.add("help.releases", "Help", "Source code and releases", null, () -> openUrl.accept(app.arana.AppInfo.RELEASES));
+        c.add(
+                "help.releases",
+                "Help",
+                "Source code and releases",
+                null,
+                () -> openUrl.accept(app.arana.AppInfo.RELEASES));
         // The Body tab's buttons and rows, the rows of the header and param tables, and the Settings buttons:
         // each is a command, so the keys and the palette reach what the mouse does (KBD-01).
-        c.add("request.formatJson", "Request", "Format JSON body", "Shortcut+Shift+F", requestPane::formatJson,
+        c.add(
+                "request.formatJson",
+                "Request",
+                "Format JSON body",
+                "Shortcut+Shift+F",
+                requestPane::formatJson,
                 this::hasRequest);
-        c.add("request.bodyFromFile", "Request", "Send a file as the body…", null, requestPane::chooseBodyFile,
+        c.add(
+                "request.bodyFromFile",
+                "Request",
+                "Send a file as the body…",
+                null,
+                requestPane::chooseBodyFile,
                 this::hasRequest);
         for (String[] t : RequestPane.CONTENT_TYPES) {
-            c.add("request.contentType." + t[0], "Request", "Content-Type: " + t[1], null,
-                    () -> requestPane.setContentType(t[2]), this::hasRequest);
+            c.add(
+                    "request.contentType." + t[0],
+                    "Request",
+                    "Content-Type: " + t[1],
+                    null,
+                    () -> requestPane.setContentType(t[2]),
+                    this::hasRequest);
         }
-        c.add("request.removeRow", "Request", "Remove header or param row", "Shortcut+Delete",
-                requestPane::removeFocusedRow, requestPane::hasFocusedRow);
-        c.add("request.toggleRow", "Request", "Switch header on or off", "Shortcut+Space",
-                requestPane::toggleFocusedRow, requestPane::hasFocusedRow);
-        c.add("edit.undo", "Edit", "Undo removal", "Shortcut+Alt+Z", this::undo,
+        c.add(
+                "request.removeRow",
+                "Request",
+                "Remove header or param row",
+                "Shortcut+Delete",
+                requestPane::removeFocusedRow,
+                requestPane::hasFocusedRow);
+        c.add(
+                "request.toggleRow",
+                "Request",
+                "Switch header on or off",
+                "Shortcut+Space",
+                requestPane::toggleFocusedRow,
+                requestPane::hasFocusedRow);
+        c.add(
+                "edit.undo",
+                "Edit",
+                "Undo removal",
+                "Shortcut+Alt+Z",
+                this::undo,
                 () -> currentDoc() != null && currentDoc().undoLabel().isPresent());
         c.add("node.choose", "Settings", "Choose Node.js…", null, this::chooseNode);
         c.add("node.detect", "Settings", "Detect Node.js", null, this::detectNode);
-        c.add("trust.remove", "Settings", "Stop trusting a folder…", null, () -> palette.pick(
-                "Stop trusting which folder?", trustedFolderItems()), () -> !state.trustedFolders.isEmpty());
+        c.add(
+                "trust.remove",
+                "Settings",
+                "Stop trusting a folder…",
+                null,
+                () -> palette.pick("Stop trusting which folder?", trustedFolderItems()),
+                () -> !state.trustedFolders.isEmpty());
         c.add("app.quit", "General", "Quit", "Shortcut+Q", this::quit);
     }
 
@@ -539,8 +721,12 @@ public final class MainWindow {
                 HttpLayout.Layout l = rs.get(i);
                 int index = i;
                 out.add(new CommandPalette.Item(
-                        "Request", Sections.title(l), workspace.relative(doc) + "  " + l.request().url(), "",
-                        Methods.badge(l.request().method()), () -> {
+                        "Request",
+                        Sections.title(l),
+                        workspace.relative(doc) + "  " + l.request().url(),
+                        "",
+                        Methods.badge(l.request().method()),
+                        () -> {
                             open(doc, index);
                             sidebar.select(doc, index);
                             requestPane.focusUrl();
@@ -557,14 +743,29 @@ public final class MainWindow {
             return out;
         }
         String current = runner.environment(doc);
-        out.add(new CommandPalette.Item("Environment", "No environment", current.isEmpty() ? "● current" : "", "", null,
+        out.add(new CommandPalette.Item(
+                "Environment",
+                "No environment",
+                current.isEmpty() ? "● current" : "",
+                "",
+                null,
                 () -> setEnvironment(doc, "")));
         for (String name : envNames(doc)) {
-            out.add(new CommandPalette.Item("Environment", name, name.equals(current) ? "● current" : "", "", null,
+            out.add(new CommandPalette.Item(
+                    "Environment",
+                    name,
+                    name.equals(current) ? "● current" : "",
+                    "",
+                    null,
                     () -> setEnvironment(doc, name)));
         }
-        out.add(new CommandPalette.Item("Environment", "Edit environments…", "http-client.env.json",
-                "Ctrl+Shift+E", null, this::editEnvironments));
+        out.add(new CommandPalette.Item(
+                "Environment",
+                "Edit environments…",
+                "http-client.env.json",
+                Icons.chord(commands, "env.edit"),
+                null,
+                this::editEnvironments));
         return out;
     }
 
@@ -575,18 +776,21 @@ public final class MainWindow {
         saveAll();
         status("Opening " + folder.getFileName() + "…");
         long generation = ++openGeneration;
-        Io.then(() -> {
-            var ws = new Workspace(folder);
-            ws.scan();
-            Path root = Runner.projectRootFor(folder);
-            return java.util.Map.entry(ws, root);
-        }, opened -> {
-            if (generation != openGeneration) {
-                return; // another folder was asked for since: that one wins (PERF-03)
-            }
-            projectRoot = opened.getValue();
-            showWorkspace(opened.getKey());
-        }, e -> Dialogs.error(stage, "Open folder", "Could not read " + folder + ": " + e.getMessage()));
+        Io.then(
+                () -> {
+                    var ws = new Workspace(folder);
+                    ws.scan();
+                    Path root = Runner.projectRootFor(folder);
+                    return java.util.Map.entry(ws, root);
+                },
+                opened -> {
+                    if (generation != openGeneration) {
+                        return; // another folder was asked for since: that one wins (PERF-03)
+                    }
+                    projectRoot = opened.getValue();
+                    showWorkspace(opened.getKey());
+                },
+                e -> Dialogs.error(stage, "Open folder", "Could not read " + folder + ": " + e.getMessage()));
     }
 
     private void showWorkspace(Workspace ws) {
@@ -634,7 +838,9 @@ public final class MainWindow {
                 index = state.lastRequestIndex;
             }
         }
-        if (reopen == null && !ws.documents().isEmpty() && !ws.documents().getFirst().requests().isEmpty()) {
+        if (reopen == null
+                && !ws.documents().isEmpty()
+                && !ws.documents().getFirst().requests().isEmpty()) {
             reopen = ws.documents().getFirst();
             index = 0;
         }
@@ -677,7 +883,10 @@ public final class MainWindow {
     private static String shape(HttpDocument doc) {
         var sb = new StringBuilder();
         for (HttpLayout.Layout l : doc.requests()) {
-            sb.append(l.request().method()).append(' ').append(Sections.title(l)).append('\n');
+            sb.append(l.request().method())
+                    .append(' ')
+                    .append(Sections.title(l))
+                    .append('\n');
         }
         return sb.toString();
     }
@@ -721,47 +930,52 @@ public final class MainWindow {
             Path path = p.toAbsolutePath().normalize();
             HttpDocument doc = ws.get(path);
             if (doc != null && doc.isDirty()) {
-                Io.then(() -> HttpDocument.Stamp.of(path), now -> {
-                    if (doc.differsFrom(now) && doc.isDirty()) {
-                        status("⚠ " + doc.fileName() + " changed on disk and here — Ctrl+R reloads it, Ctrl+S keeps yours.");
-                    }
-                }, e -> {});
+                Io.then(
+                        () -> HttpDocument.Stamp.of(path),
+                        now -> {
+                            if (doc.differsFrom(now) && doc.isDirty()) {
+                                status(changedBoth(doc.fileName()));
+                            }
+                        },
+                        e -> {});
                 continue;
             }
-            Io.then(() -> java.nio.file.Files.isRegularFile(path)
-                    ? java.util.Map.entry(HttpDocument.DiskText.read(path), HttpDocument.load(path)) : null, read -> {
-                var disk = read == null ? null : read.getKey();
-                if (workspace != ws) {
-                    return;
-                }
-                HttpDocument known = ws.get(path);
-                if (disk == null) {
-                    if (known != null && !known.isDirty()) {
-                        ws.remove(known);
-                        Runnable l = docListeners.remove(known);
-                        if (l != null) {
-                            known.removeListener(l);
+            Io.then(
+                    () -> java.nio.file.Files.isRegularFile(path)
+                            ? java.util.Map.entry(HttpDocument.DiskText.read(path), HttpDocument.load(path))
+                            : null,
+                    read -> {
+                        var disk = read == null ? null : read.getKey();
+                        if (workspace != ws) {
+                            return;
                         }
-                        sidebar.requestRefresh();
-                    }
-                } else if (known == null) {
-                    HttpDocument added = read.getValue(); // read and laid out off the FX thread
-                    ws.add(added);
-                    watch(added);
-                    sidebar.requestRefresh();
-                } else if (!known.isDirty() && known.differsFrom(disk.stamp())) {
-                    known.applyDisk(disk);
-                    status("Reloaded " + known.fileName() + " (changed on disk)");
-                }
-            }, e -> {});
+                        HttpDocument known = ws.get(path);
+                        if (disk == null) {
+                            if (known != null && !known.isDirty()) {
+                                ws.remove(known);
+                                Runnable l = docListeners.remove(known);
+                                if (l != null) {
+                                    known.removeListener(l);
+                                }
+                                sidebar.requestRefresh();
+                            }
+                        } else if (known == null) {
+                            HttpDocument added = read.getValue(); // read and laid out off the FX thread
+                            ws.add(added);
+                            watch(added);
+                            sidebar.requestRefresh();
+                        } else if (!known.isDirty() && known.differsFrom(disk.stamp())) {
+                            known.applyDisk(disk);
+                            status("Reloaded " + known.fileName() + " (changed on disk)");
+                        }
+                    },
+                    e -> {});
         }
         if (envChanged) {
             runner.forgetEnvironments();
             updateEnvButton();
         }
     }
-
-
 
     /**
      * Saves every file with unsaved edits, off the FX thread (PERF-01). A file that changed on disk since it was
@@ -777,17 +991,29 @@ public final class MainWindow {
                 continue;
             }
             var job = d.saveJob();
-            Io.then(() -> HttpDocument.Stamp.of(d.path()), now -> {
-                if (d.differsFrom(now)) { // a file that is gone has no stamp (size -1): it is written again
-                    status("⚠ " + d.fileName() + " changed on disk and here — Ctrl+R reloads it, Ctrl+S keeps yours.");
-                    return;
-                }
-                Io.then(job::write, stamp -> {
-                    d.saved(job, stamp);
-                    sidebar.requestRefresh();
-                }, e -> status("⚠ Could not save " + d.fileName() + ": " + e.getMessage()));
-            }, e -> {});
+            Io.then(
+                    () -> HttpDocument.Stamp.of(d.path()),
+                    now -> {
+                        if (d.differsFrom(now)) { // a file that is gone has no stamp (size -1): it is written again
+                            status(changedBoth(d.fileName()));
+                            return;
+                        }
+                        Io.then(
+                                job::write,
+                                stamp -> {
+                                    d.saved(job, stamp);
+                                    sidebar.requestRefresh();
+                                },
+                                e -> status("⚠ Could not save " + d.fileName() + ": " + e.getMessage()));
+                    },
+                    e -> {});
         }
+    }
+
+    /** The message for a file changed both on disk and here, with the reload and save chords from the registry. */
+    private String changedBoth(String file) {
+        return "⚠ " + file + " changed on disk and here — " + Icons.commandName(commands, "file.reload")
+                + " reloads it, " + Icons.commandName(commands, "file.save") + " keeps yours.";
     }
 
     /** Ctrl+S: saves every file, keeping this app's version of a file that also changed on disk. */
@@ -800,20 +1026,30 @@ public final class MainWindow {
             if (!d.isDirty()) {
                 continue;
             }
-            Io.then(() -> HttpDocument.Stamp.of(d.path()), now -> {
-                // Writing over a file another program changed throws its changes away: ask first (CONF-01).
-                if (d.differsFrom(now) && !Dialogs.confirm(stage, "Save",
-                        d.fileName() + " was changed on disk by another program.\nReplace those changes with yours?",
-                        "Replace")) {
-                    return;
-                }
-                var job = d.saveJob();
-                Io.then(job::write, stamp -> {
-                    d.saved(job, stamp);
-                    sidebar.requestRefresh();
-                    status("Saved " + d.fileName());
-                }, e -> status("⚠ Could not save " + d.fileName() + ": " + e.getMessage()));
-            }, e -> {});
+            Io.then(
+                    () -> HttpDocument.Stamp.of(d.path()),
+                    now -> {
+                        // Writing over a file another program changed throws its changes away: ask first (CONF-01).
+                        if (d.differsFrom(now)
+                                && !Dialogs.confirm(
+                                        stage,
+                                        "Save",
+                                        d.fileName()
+                                                + " was changed on disk by another program.\nReplace those changes with yours?",
+                                        "Replace")) {
+                            return;
+                        }
+                        var job = d.saveJob();
+                        Io.then(
+                                job::write,
+                                stamp -> {
+                                    d.saved(job, stamp);
+                                    sidebar.requestRefresh();
+                                    status("Saved " + d.fileName());
+                                },
+                                e -> status("⚠ Could not save " + d.fileName() + ": " + e.getMessage()));
+                    },
+                    e -> {});
         }
     }
 
@@ -824,22 +1060,35 @@ public final class MainWindow {
         if (ws == null) {
             return;
         }
-        List<HttpDocument> dirty = ws.documents().stream().filter(HttpDocument::isDirty).toList();
-        if (!dirty.isEmpty() && !Dialogs.confirm(stage, "Reload from disk",
-                "Discard your unsaved changes to " + String.join(", ", dirty.stream().map(HttpDocument::fileName).toList())
-                        + " and read the files again from disk?", "Discard and reload")) {
+        List<HttpDocument> dirty =
+                ws.documents().stream().filter(HttpDocument::isDirty).toList();
+        if (!dirty.isEmpty()
+                && !Dialogs.confirm(
+                        stage,
+                        "Reload from disk",
+                        "Discard your unsaved changes to "
+                                + String.join(
+                                        ", ",
+                                        dirty.stream()
+                                                .map(HttpDocument::fileName)
+                                                .toList()) + " and read the files again from disk?",
+                        "Discard and reload")) {
             return;
         }
         long generation = ++reloadGeneration;
         for (HttpDocument d : ws.documents()) {
             Path path = d.path();
             String asked = d.text();
-            Io.then(() -> HttpDocument.DiskText.read(path), disk -> {
-                // Only the newest Reload's reads apply (PERF-03), and never over edits typed after it was asked for.
-                if (generation == reloadGeneration && (d.text().equals(asked) || !d.isDirty())) {
-                    d.applyDisk(disk);
-                }
-            }, e -> {});
+            Io.then(
+                    () -> HttpDocument.DiskText.read(path),
+                    disk -> {
+                        // Only the newest Reload's reads apply (PERF-03), and never over edits typed after it was asked
+                        // for.
+                        if (generation == reloadGeneration && (d.text().equals(asked) || !d.isDirty())) {
+                            d.applyDisk(disk);
+                        }
+                    },
+                    e -> {});
         }
         status("Reloaded from disk");
     }
@@ -888,8 +1137,12 @@ public final class MainWindow {
         }
         history.load(doc, h -> {
             updateEnvButton();
-            if (!historyLoaded && running == null && currentDoc() == doc && requestPane.index() == index
-                    && lastExchange.get(key(doc, index)) == null && !responsePane.isShowingRunAll()) {
+            if (!historyLoaded
+                    && running == null
+                    && currentDoc() == doc
+                    && requestPane.index() == index
+                    && lastExchange.get(key(doc, index)) == null
+                    && !responsePane.isShowingRunAll()) {
                 showSaved(doc, index);
             }
         });
@@ -901,7 +1154,8 @@ public final class MainWindow {
         if (l == null) {
             return false;
         }
-        HttpHistory.Response r = history.latest(doc, l.name(), index, l.request().method());
+        HttpHistory.Response r =
+                history.latest(doc, l.name(), index, l.request().method());
         if (r == null) {
             return false;
         }
@@ -911,7 +1165,9 @@ public final class MainWindow {
 
     private void showStored(HttpHistory.Response r) {
         HistoryEntries.Restored back = HistoryEntries.fromStored(r);
-        LocalTime at = java.time.Instant.ofEpochMilli(r.at()).atZone(java.time.ZoneId.systemDefault()).toLocalTime();
+        LocalTime at = java.time.Instant.ofEpochMilli(r.at())
+                .atZone(java.time.ZoneId.systemDefault())
+                .toLocalTime();
         responsePane.showExchange(back.exchange(), at, "from history ·");
     }
 
@@ -919,17 +1175,19 @@ public final class MainWindow {
         List<CommandPalette.Item> out = new ArrayList<>();
         HttpDocument doc = currentDoc();
         History.FileHistory h = doc == null ? null : history.get(doc);
-        if (h == null) {
+        if (doc == null || h == null) {
             return out;
         }
         var fmt = java.time.format.DateTimeFormatter.ofPattern("MMM d HH:mm:ss");
         for (HttpHistory.Response r : h.responses) {
-            String when = java.time.Instant.ofEpochMilli(r.at()).atZone(java.time.ZoneId.systemDefault()).format(fmt);
+            String when = java.time.Instant.ofEpochMilli(r.at())
+                    .atZone(java.time.ZoneId.systemDefault())
+                    .format(fmt);
             String state = r.error() != null && !r.error().isBlank() ? "ERR" : String.valueOf(r.status());
             String title = state + "  " + (r.name() != null ? r.name() : r.method() + " " + r.url());
             String env = r.environment() == null || r.environment().isEmpty() ? "" : "  · " + r.environment();
-            out.add(new CommandPalette.Item("History", title, when + env + "  " + r.elapsedMs() + " ms", "",
-                    Methods.badge(r.method()), () -> {
+            out.add(new CommandPalette.Item(
+                    "History", title, when + env + "  " + r.elapsedMs() + " ms", "", Methods.badge(r.method()), () -> {
                         if (r.requestIndex() >= 0 && doc.request(r.requestIndex()) != null) {
                             requestPane.show(doc, r.requestIndex());
                             sidebar.select(doc, r.requestIndex());
@@ -938,15 +1196,20 @@ public final class MainWindow {
                     }));
         }
         if (out.isEmpty()) {
-            out.add(new CommandPalette.Item("History", "No saved responses for " + doc.fileName(), "", "", null, () -> {}));
+            out.add(new CommandPalette.Item(
+                    "History", "No saved responses for " + doc.fileName(), "", "", null, () -> {}));
         }
         return out;
     }
 
     private void clearHistory() {
         HttpDocument doc = currentDoc();
-        if (doc == null || !Dialogs.confirm(stage, "Clear history",
-                "Clear the saved responses of " + doc.fileName() + "?\nThis clears them in Editora too.", "Clear")) {
+        if (doc == null
+                || !Dialogs.confirm(
+                        stage,
+                        "Clear history",
+                        "Clear the saved responses of " + doc.fileName() + "?\nThis clears them in Editora too.",
+                        "Clear")) {
             return;
         }
         history.clear(doc);
@@ -973,7 +1236,10 @@ public final class MainWindow {
         HttpDocument doc = currentDoc();
         int d = doc == null ? -1 : docs.indexOf(doc);
         int i = doc == null ? -1 : requestPane.index();
-        if (d >= 0 && i + delta >= 0 && i + delta < doc.requests().size()) {
+        if (doc != null
+                && d >= 0
+                && i + delta >= 0
+                && i + delta < doc.requests().size()) {
             open(doc, i + delta);
             sidebar.select(doc, i + delta);
             return;
@@ -999,9 +1265,10 @@ public final class MainWindow {
             return;
         }
         saveAll();
-        String title = Sections.title(doc.request(index));
+        HttpLayout.Layout layout = java.util.Objects.requireNonNull(doc.request(index));
+        String title = Sections.title(layout);
         String k = key(doc, index);
-        HttpFile.Parsed parsed = HttpFile.parseRequest(doc.request(index).request());
+        HttpFile.Parsed parsed = HttpFile.parseRequest(layout.request());
         long at = System.currentTimeMillis();
         String env = runner.environment(doc);
         responsePane.showRunning("Sending " + title + "…");
@@ -1036,7 +1303,9 @@ public final class MainWindow {
         saveAll();
         int n = doc.requests().size();
         long start = System.currentTimeMillis();
-        List<HttpFile.Parsed> parsed = doc.requests().stream().map(l -> HttpFile.parseRequest(l.request())).toList();
+        List<HttpFile.Parsed> parsed = doc.requests().stream()
+                .map(l -> HttpFile.parseRequest(l.request()))
+                .toList();
         String env = runner.environment(doc);
         requestPane.setRunning(true);
         responsePane.showRunning("Running 1 of " + n + " in " + doc.fileName() + "…");
@@ -1046,23 +1315,22 @@ public final class MainWindow {
                 responsePane.showRunning("Running " + (i + 1) + " of " + n + " in " + doc.fileName() + "…");
             }
         });
-        running = runner.runAll(doc,
-                progress::offer,
-                exchanges -> {
-                    running = null;
-                    requestPane.setRunning(false);
-                    lastRunAll = true;
-                    LocalTime now = LocalTime.now();
-                    for (int i = 0; i < exchanges.size() && i < doc.requests().size(); i++) {
-                        lastExchange.put(key(doc, i), new Shown(exchanges.get(i), now));
-                        if (i < parsed.size()) {
-                            history.record(doc, exchanges.get(i), parsed.get(i), i, start, env); // one Run All, one time
-                        }
-                    }
-                    List<String> titles = doc.requests().stream().map(Sections::title).toList();
-                    // Results that arrive while the palette or a dialog is up do not take the keyboard from it.
-                    boolean takeFocus = !palette.isOpen() && stage.isFocused();
-                    responsePane.showRunAll(doc.fileName(), exchanges, titles, System.currentTimeMillis() - start, takeFocus, ex -> {
+        running = runner.runAll(doc, progress::offer, exchanges -> {
+            running = null;
+            requestPane.setRunning(false);
+            lastRunAll = true;
+            LocalTime now = LocalTime.now();
+            for (int i = 0; i < exchanges.size() && i < doc.requests().size(); i++) {
+                lastExchange.put(key(doc, i), new Shown(exchanges.get(i), now));
+                if (i < parsed.size()) {
+                    history.record(doc, exchanges.get(i), parsed.get(i), i, start, env); // one Run All, one time
+                }
+            }
+            List<String> titles = doc.requests().stream().map(Sections::title).toList();
+            // Results that arrive while the palette or a dialog is up do not take the keyboard from it.
+            boolean takeFocus = !palette.isOpen() && stage.isFocused();
+            responsePane.showRunAll(
+                    doc.fileName(), exchanges, titles, System.currentTimeMillis() - start, takeFocus, ex -> {
                         int i = exchanges.indexOf(ex);
                         if (i >= 0 && doc.request(i) != null) {
                             requestPane.show(doc, i);
@@ -1071,7 +1339,7 @@ public final class MainWindow {
                         }
                         responsePane.showExchange(ex, now);
                     });
-                });
+        });
     }
 
     private void cancel() {
@@ -1099,7 +1367,7 @@ public final class MainWindow {
     private void duplicate() {
         HttpDocument doc = currentDoc();
         HttpLayout.Layout l = doc == null ? null : doc.request(requestPane.index());
-        if (l == null) {
+        if (doc == null || l == null) {
             return;
         }
         int i = doc.duplicateRequest(requestPane.index(), Sections.title(l) + " (copy)");
@@ -1112,11 +1380,15 @@ public final class MainWindow {
         HttpDocument doc = currentDoc();
         int index = requestPane.index();
         HttpLayout.Layout l = doc == null ? null : doc.request(index);
-        if (l == null) {
+        if (doc == null || l == null) {
             return;
         }
-        if (!Dialogs.confirm(stage, "Delete request", "Delete \"" + Sections.title(l) + "\" from " + doc.fileName()
-                + "?\nIts lines are removed from the file.", "Delete")) {
+        if (!Dialogs.confirm(
+                stage,
+                "Delete request",
+                "Delete \"" + Sections.title(l) + "\" from " + doc.fileName()
+                        + "?\nIts lines are removed from the file.",
+                "Delete")) {
             return;
         }
         doc.deleteRequest(index);
@@ -1172,27 +1444,30 @@ public final class MainWindow {
             then.accept(known);
             return;
         }
-        Io.then(() -> {
-            if (java.nio.file.Files.exists(p)) {
-                return HttpDocument.load(p);
-            }
-            HttpDocument created = HttpDocument.create(p, "");
-            var job = created.saveJob();
-            created.saved(job, job.write());
-            return created;
-        }, doc -> {
-            if (workspace != ws) {
-                return;
-            }
-            HttpDocument again = ws.get(p);
-            if (again == null) {
-                ws.add(doc);
-                watch(doc);
-                sidebar.requestRefresh();
-                again = doc;
-            }
-            then.accept(again);
-        }, e -> Dialogs.error(stage, "New file", "Could not create " + p + ": " + e.getMessage()));
+        Io.then(
+                () -> {
+                    if (java.nio.file.Files.exists(p)) {
+                        return HttpDocument.load(p);
+                    }
+                    HttpDocument created = HttpDocument.create(p, "");
+                    var job = created.saveJob();
+                    created.saved(job, job.write());
+                    return created;
+                },
+                doc -> {
+                    if (workspace != ws) {
+                        return;
+                    }
+                    HttpDocument again = ws.get(p);
+                    if (again == null) {
+                        ws.add(doc);
+                        watch(doc);
+                        sidebar.requestRefresh();
+                        again = doc;
+                    }
+                    then.accept(again);
+                },
+                e -> Dialogs.error(stage, "New file", "Could not create " + p + ": " + e.getMessage()));
     }
 
     private void importCurl() {
@@ -1201,13 +1476,16 @@ public final class MainWindow {
             status("⚠ The clipboard holds no curl command");
             return;
         }
-        Io.then(() -> CurlImport.toHttpRequest(text), request -> {
-            if (currentDoc() == null) {
-                ensureFile("requests.http", d -> appendImported(d, request));
-            } else {
-                appendImported(currentDoc(), request);
-            }
-        }, e -> status("⚠ Could not read that curl command: " + e.getMessage()));
+        Io.then(
+                () -> CurlImport.toHttpRequest(text),
+                request -> {
+                    if (currentDoc() == null) {
+                        ensureFile("requests.http", d -> appendImported(d, request));
+                    } else {
+                        appendImported(currentDoc(), request);
+                    }
+                },
+                e -> status("⚠ Could not read that curl command: " + e.getMessage()));
     }
 
     private void appendImported(HttpDocument doc, String request) {
@@ -1238,7 +1516,8 @@ public final class MainWindow {
             return;
         }
         var chooser = new FileChooser();
-        chooser.setInitialFileName("response" + com.editora.http.HttpResponseFormat.extensionFor(ex.result().contentType()));
+        chooser.setInitialFileName("response"
+                + com.editora.http.HttpResponseFormat.extensionFor(ex.result().contentType()));
         HttpDocument doc = currentDoc();
         if (doc != null) {
             chooser.setInitialDirectory(doc.folder().toFile());
@@ -1249,8 +1528,10 @@ public final class MainWindow {
         }
         byte[] raw = ex.result().rawBody();
         byte[] bytes = raw != null ? raw : ex.result().body().getBytes(java.nio.charset.StandardCharsets.UTF_8);
-        Io.then(() -> Files.write(file.toPath(), bytes), done -> status("Saved " + file.getName()),
-                e -> Dialogs.error(stage, "Save response", e.getMessage()));
+        Io.then(
+                () -> Files.write(file.toPath(), bytes),
+                done -> status("Saved " + file.getName()),
+                e -> Dialogs.error(stage, "Save response", String.valueOf(e.getMessage())));
     }
 
     // ----------------------------------------------------------------------------------------- environments
@@ -1309,9 +1590,8 @@ public final class MainWindow {
             envButton.getItems().add(item);
         }
         envButton.getItems().add(new SeparatorMenuItem());
-        var edit = new MenuItem("Edit environments…    Ctrl+Shift+E");
-        edit.setOnAction(e -> editEnvironments());
-        envButton.getItems().add(edit);
+        // A row like the menu bar's: title, then the chord in the keyboard color from the registry (MENU-15).
+        envButton.getItems().add(AppMenus.row(commands, "env.edit", "Edit environments…"));
     }
 
     /** Edits the env files: read, checked and written off the FX thread, shown in the dialog on it. */
@@ -1321,15 +1601,20 @@ public final class MainWindow {
         if (doc == null && root == null) {
             return;
         }
-        Io.then(() -> Dialogs.EnvTexts.read(doc != null ? runner.envDir(doc) : root), current ->
-                Dialogs.editEnvironments(stage, current).ifPresent(edited -> Io.then(() -> {
-                    edited.write();
-                    return edited.dir();
-                }, dir -> {
-                    runner.forgetEnvironments();
-                    updateEnvButton();
-                    status("Saved environments in " + dir);
-                }, e -> Dialogs.error(stage, "Environments", "Could not save: " + e.getMessage()))),
+        Io.then(
+                () -> Dialogs.EnvTexts.read(doc != null ? runner.envDir(doc) : Objects.requireNonNull(root)),
+                current -> Dialogs.editEnvironments(stage, current)
+                        .ifPresent(edited -> Io.then(
+                                () -> {
+                                    edited.write();
+                                    return edited.dir();
+                                },
+                                dir -> {
+                                    runner.forgetEnvironments();
+                                    updateEnvButton();
+                                    status("Saved environments in " + dir);
+                                },
+                                e -> Dialogs.error(stage, "Environments", "Could not save: " + e.getMessage()))),
                 e -> Dialogs.error(stage, "Environments", "Could not read the env files: " + e.getMessage()));
     }
 
@@ -1348,42 +1633,43 @@ public final class MainWindow {
 
     private void openSettings() {
         new SettingsWindow(stage, state, commands, new SettingsWindow.Hooks() {
-            @Override
-            public void themeChanged() {
-                applyTheme();
-            }
+                    @Override
+                    public void themeChanged() {
+                        applyTheme();
+                    }
 
-            @Override
-            public void codeFontChanged() {
-                applyCodeFont();
-            }
+                    @Override
+                    public void codeFontChanged() {
+                        applyCodeFont();
+                    }
 
-            @Override
-            public void responseViewChanged() {
-                responsePane.setWrap(state.wrapResponse);
-                responsePane.setLineNumbers(state.lineNumbers);
-            }
+                    @Override
+                    public void responseViewChanged() {
+                        responsePane.setWrap(state.wrapResponse);
+                        responsePane.setLineNumbers(state.lineNumbers);
+                    }
 
-            @Override
-            public javafx.beans.property.StringProperty nodeDetection() {
-                return nodeDetection;
-            }
+                    @Override
+                    public javafx.beans.property.StringProperty nodeDetection() {
+                        return nodeDetection;
+                    }
 
-            @Override
-            public boolean removeTrusted(String folder) {
-                return MainWindow.this.removeTrusted(folder);
-            }
+                    @Override
+                    public boolean removeTrusted(String folder) {
+                        return MainWindow.this.removeTrusted(folder);
+                    }
 
-            @Override
-            public void historyPlaceChanged() {
-                history.moveTo(History.configDir(state));
-                HttpDocument doc = currentDoc();
-                if (doc != null) {
-                    open(doc, requestPane.index());
-                }
-                status("History is now kept in " + history.folder());
-            }
-        }).show();
+                    @Override
+                    public void historyPlaceChanged() {
+                        history.moveTo(History.configDir(state));
+                        HttpDocument doc = currentDoc();
+                        if (doc != null) {
+                            open(doc, requestPane.index());
+                        }
+                        status("History is now kept in " + history.folder());
+                    }
+                })
+                .show();
     }
 
     private String codeFontSheet;
@@ -1401,9 +1687,10 @@ public final class MainWindow {
     }
 
     private void applyTheme() {
-        Application.setUserAgentStylesheet(state.darkMode
-                ? new PrimerDark().getUserAgentStylesheet()
-                : new PrimerLight().getUserAgentStylesheet());
+        Application.setUserAgentStylesheet(
+                state.darkMode
+                        ? new PrimerDark().getUserAgentStylesheet()
+                        : new PrimerLight().getUserAgentStylesheet());
         scene.getRoot().getStyleClass().removeAll("dark", "light");
         scene.getRoot().getStyleClass().add(state.darkMode ? "dark" : "light");
     }
@@ -1411,6 +1698,12 @@ public final class MainWindow {
     private void status(String text) {
         statusLeft.setText(text);
         statusFade.playFromStart();
+    }
+
+    /** An uncaught exception, already in the Debug Log, as an echo message: never a dialog (DIAG-04). */
+    private void uncaught(Throwable error) {
+        javafx.application.Platform.runLater(
+                () -> status("Something went wrong: " + error + " (details in " + app.arana.DebugLog.FILE + ")"));
     }
 
     /**
@@ -1424,33 +1717,37 @@ public final class MainWindow {
         }
         quitAsked = true;
         requestPane.flushEdits();
-        List<HttpDocument> dirty = workspace == null ? List.of()
+        List<HttpDocument> dirty = workspace == null
+                ? List.of()
                 : workspace.documents().stream().filter(HttpDocument::isDirty).toList();
         if (dirty.isEmpty()) {
             finishQuit(List.of());
             return;
         }
         // Which unsaved files another program also changed is a look at the disk: made off the FX thread.
-        Io.then(() -> dirty.stream().map(d -> HttpDocument.Stamp.of(d.path())).toList(), stamps -> {
-            List<HttpDocument> toSave = new ArrayList<>();
-            for (int i = 0; i < dirty.size(); i++) {
-                HttpDocument d = dirty.get(i);
-                if (d.differsFrom(stamps.get(i))) {
-                    switch (Dialogs.unsavedOnQuit(stage, d.fileName())) {
-                        case CANCEL -> {
-                            quitAsked = false;
-                            return;
+        Io.then(
+                () -> dirty.stream().map(d -> HttpDocument.Stamp.of(d.path())).toList(),
+                stamps -> {
+                    List<HttpDocument> toSave = new ArrayList<>();
+                    for (int i = 0; i < dirty.size(); i++) {
+                        HttpDocument d = dirty.get(i);
+                        if (d.differsFrom(stamps.get(i))) {
+                            switch (Dialogs.unsavedOnQuit(stage, d.fileName())) {
+                                case CANCEL -> {
+                                    quitAsked = false;
+                                    return;
+                                }
+                                case DISCARD -> {
+                                    continue;
+                                }
+                                case SAVE -> {}
+                            }
                         }
-                        case DISCARD -> {
-                            continue;
-                        }
-                        case SAVE -> { }
+                        toSave.add(d);
                     }
-                }
-                toSave.add(d);
-            }
-            finishQuit(toSave);
-        }, e -> finishQuit(dirty));
+                    finishQuit(toSave);
+                },
+                e -> finishQuit(dirty));
     }
 
     /** The end of {@link #quit}: the last save, then the windows closed and everything released. */
@@ -1459,8 +1756,12 @@ public final class MainWindow {
             try {
                 d.save(); // the last save may run on the FX thread: no frame is left to draw (PERF-01)
             } catch (IOException e) {
-                if (!Dialogs.confirm(stage, "Quit", "Could not save " + d.fileName() + ": " + e.getMessage()
-                        + "\nQuit anyway and lose those changes?", "Quit Anyway")) {
+                if (!Dialogs.confirm(
+                        stage,
+                        "Quit",
+                        "Could not save " + d.fileName() + ": " + e.getMessage()
+                                + "\nQuit anyway and lose those changes?",
+                        "Quit Anyway")) {
                     quitAsked = false;
                     return;
                 }
@@ -1501,7 +1802,9 @@ public final class MainWindow {
         docListeners.clear();
         runner.shutdown();
         history.shutdown();
+        app.arana.DebugLog.onUncaught(null);
         Io.shutdown();
+        app.arana.DebugLog.flushFile();
     }
 
     // ------------------------------------------------------------------------------------- commands' work
@@ -1528,7 +1831,9 @@ public final class MainWindow {
         var chooser = new FileChooser();
         chooser.setTitle("Node.js executable");
         javafx.stage.Window owner = javafx.stage.Window.getWindows().stream()
-                .filter(javafx.stage.Window::isFocused).findFirst().orElse(stage);
+                .filter(javafx.stage.Window::isFocused)
+                .findFirst()
+                .orElse(stage);
         var f = chooser.showOpenDialog(owner);
         if (f != null) {
             state.nodePath = f.getAbsolutePath();
@@ -1543,18 +1848,22 @@ public final class MainWindow {
     private void detectNode() {
         nodeDetection.set("Looking…");
         long asked = ++detectGeneration;
-        Io.then(() -> com.editora.http.support.ProcessRunner.resolveExecutable(List.of("node")).getFirst(), exe -> {
-            if (asked != detectGeneration) {
-                return; // a newer Detect is on its way (PERF-03)
-            }
-            String found = exe.equals("node") ? "Not found on the PATH" : "Found: " + exe;
-            nodeDetection.set(found);
-            status("Node.js — " + found);
-        }, e -> {
-            if (asked == detectGeneration) {
-                nodeDetection.set("Could not look: " + e.getMessage());
-            }
-        });
+        Io.then(
+                () -> com.editora.http.support.ProcessRunner.resolveExecutable(List.of("node"))
+                        .getFirst(),
+                exe -> {
+                    if (asked != detectGeneration) {
+                        return; // a newer Detect is on its way (PERF-03)
+                    }
+                    String found = exe.equals("node") ? "Not found on the PATH" : "Found: " + exe;
+                    nodeDetection.set(found);
+                    status("Node.js — " + found);
+                },
+                e -> {
+                    if (asked == detectGeneration) {
+                        nodeDetection.set("Could not look: " + e.getMessage());
+                    }
+                });
     }
 
     private List<CommandPalette.Item> trustedFolderItems() {
@@ -1568,8 +1877,12 @@ public final class MainWindow {
     /** Stops trusting {@code folder}, after asking (CONF-01); returns whether it did. */
     private boolean removeTrusted(String folder) {
         javafx.stage.Window owner = javafx.stage.Window.getWindows().stream()
-                .filter(javafx.stage.Window::isFocused).findFirst().orElse(stage);
-        if (!Dialogs.confirm(owner, "Stop trusting",
+                .filter(javafx.stage.Window::isFocused)
+                .findFirst()
+                .orElse(stage);
+        if (!Dialogs.confirm(
+                owner,
+                "Stop trusting",
                 "Stop trusting " + folder + "?\nRequests there will ask again before they use secrets or run scripts.",
                 "Stop Trusting")) {
             return false;

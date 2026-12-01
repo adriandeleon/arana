@@ -1,11 +1,38 @@
-/* Arana — on top of AtlantaFX Primer. Colours come from the theme's looked-up colours so light and dark both work. */
+/* Arana — on top of AtlantaFX Primer. Component rules take every color from the theme's -color-* roles or from the
+   tokens below, which are built on them (ICON-08); a fixed color stands only in a token's definition, where the
+   theme has no role: the scrim, the shadow, and colors inside a ladder() of the ground. StyleContrastTest holds it. */
 
 .root {
     -arana-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", "DejaVu Sans Mono", monospace;
-    -arana-purple: #a371f7;
-}
-.light {
-    -arana-purple: #8250df;
+
+    /* State colors, each named once and chained to a theme role (ICON-07): component rules use these. */
+    -state-ok: -color-success-fg;
+    -state-ok-fill: -color-success-subtle;
+    -state-info: -color-accent-fg;
+    -state-info-fill: -color-accent-subtle;
+    -state-warn: -color-warning-fg;
+    -state-warn-fill: -color-warning-subtle;
+    -state-error: -color-danger-fg;
+    -state-error-fill: -color-danger-subtle;
+
+    /* The keyboard color, for chords and key chips (ICON-06, MENU-15): a deep periwinkle ink on a light ground, a
+       lighter one on a dark ground; 4.5:1 or more on the default and subtle grounds of both themes. */
+    -state-key: ladder(-color-bg-default, #a5abf7 49%, #4c52b8 50%);
+
+    /* The one focus ring color (ICON-12), drawn by the :focus-visible block at the end (KBD-16). */
+    -focus-ring: -color-accent-emphasis;
+
+    /* Purple for PATCH and JSON literals: Primer has no purple role, so it ladders over the ground. */
+    -arana-purple: ladder(-color-bg-default, #a371f7 49%, #8250df 50%);
+
+    /* Primer Light's success and warning fills are too light for white ink (3.2:1): its next shades down, 5:1,
+       laddered over the ground so Primer Dark keeps its own (ICON-11). */
+    -color-success-emphasis: ladder(-color-bg-default, #238636 49%, #1a7f37 50%);
+    -color-warning-emphasis: ladder(-color-bg-default, #9e6a03 49%, #9a6700 50%);
+
+    /* What sits behind the palette, and its shadow: no theme role for either. */
+    -arana-scrim: rgba(0, 0, 0, 0.35);
+    -arana-shadow: rgba(0, 0, 0, 0.45);
 }
 
 .mono, .mono .text, .mono .table-cell {
@@ -43,12 +70,12 @@
     -fx-text-fill: -color-fg-muted;
 }
 .env-button.env-active {
-    -fx-text-fill: -color-success-fg;
+    -fx-text-fill: -state-ok;
 }
 .kbd {
     -fx-font-family: -arana-mono;
     -fx-font-size: 11px;
-    -fx-text-fill: -color-fg-muted;
+    -fx-text-fill: -state-key;
     -fx-background-color: -color-bg-subtle;
     -fx-border-color: -color-border-default;
     -fx-border-radius: 4;
@@ -85,7 +112,7 @@
     -fx-icon-size: 14px;
 }
 .dirty-mark {
-    -fx-text-fill: -color-warning-fg;
+    -fx-text-fill: -state-warn;
     -fx-font-size: 10px;
 }
 
@@ -136,15 +163,15 @@
     -fx-padding: 2 10 2 10;
     -fx-background-radius: 10;
 }
-.status-pill.ok           { -fx-background-color: -color-success-subtle; -fx-text-fill: -color-success-fg; }
-.status-pill.redirect     { -fx-background-color: -color-accent-subtle;  -fx-text-fill: -color-accent-fg; }
-.status-pill.client-error { -fx-background-color: -color-warning-subtle; -fx-text-fill: -color-warning-fg; }
+.status-pill.ok           { -fx-background-color: -state-ok-fill;    -fx-text-fill: -state-ok; }
+.status-pill.redirect     { -fx-background-color: -state-info-fill;  -fx-text-fill: -state-info; }
+.status-pill.client-error { -fx-background-color: -state-warn-fill;  -fx-text-fill: -state-warn; }
 .status-pill.server-error,
-.status-pill.failed       { -fx-background-color: -color-danger-subtle;  -fx-text-fill: -color-danger-fg; }
+.status-pill.failed       { -fx-background-color: -state-error-fill; -fx-text-fill: -state-error; }
 
 /* ---- command palette -------------------------------------------------------------------------------- */
 .palette-layer {
-    -fx-background-color: rgba(0, 0, 0, 0.35);
+    -fx-background-color: -arana-scrim;
 }
 .palette {
     -fx-background-color: -color-bg-overlay;
@@ -153,7 +180,7 @@
     -fx-background-radius: 10;
     -fx-padding: 8;
     -fx-spacing: 6;
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.45), 30, 0.2, 0, 8);
+    -fx-effect: dropshadow(gaussian, -arana-shadow, 30, 0.2, 0, 8);
 }
 .palette-search {
     -fx-font-size: 15px;
@@ -173,7 +200,7 @@
 }
 .palette-kind {
     -fx-font-size: 10.5px;
-    -fx-text-fill: -color-fg-subtle;
+    -fx-text-fill: -color-fg-muted;
     -fx-min-width: 82px;
 }
 .palette-title {
@@ -188,8 +215,8 @@
 .run-all-list .list-cell:filled:selected .label {
     -fx-text-fill: -color-fg-default;
 }
-.run-all-list .list-cell:filled:selected .label.success { -fx-text-fill: -color-success-fg; }
-.run-all-list .list-cell:filled:selected .label.danger  { -fx-text-fill: -color-danger-fg; }
+.run-all-list .list-cell:filled:selected .label.success { -fx-text-fill: -state-ok; }
+.run-all-list .list-cell:filled:selected .label.danger  { -fx-text-fill: -state-error; }
 .run-all-list .list-cell:filled:selected .label.text-muted { -fx-text-fill: -color-fg-muted; }
 
 /* ---- response body (RichTextFX) ----------------------------------------------------------------------- */
@@ -208,7 +235,7 @@
 }
 .response-body .lineno {
     -fx-background-color: -color-bg-inset;
-    -fx-text-fill: -color-fg-subtle;
+    -fx-text-fill: -color-fg-muted;
     -fx-padding: 0 10 0 8;
     -fx-font-family: -arana-mono;
 }
@@ -218,10 +245,10 @@
 .response-body .text.hl-boolean,
 .response-body .text.hl-null    { -fx-fill: -arana-purple; }
 .response-body .text.hl-punct   { -fx-fill: -color-fg-muted; }
-.response-body .text.hl-error   { -fx-fill: -color-danger-fg; }
+.response-body .text.hl-error   { -fx-fill: -state-error; }
 .response-body .text.hl-tag     { -fx-fill: -color-accent-fg; }
 .response-body .text.hl-attr    { -fx-fill: -color-warning-fg; }
-.response-body .text.hl-comment { -fx-fill: -color-fg-subtle; }
+.response-body .text.hl-comment { -fx-fill: -color-fg-muted; }
 
 /* ---- menu bar ------------------------------------------------------------------------------------------ */
 .app-menu-bar {
@@ -229,11 +256,11 @@
 }
 .menu-chord {
     -fx-font-size: 11px;
-    -fx-text-fill: -color-fg-muted;
+    -fx-text-fill: -state-key;
     -fx-padding: 0 0 0 18;
 }
 .menu-item.danger .menu-title {
-    -fx-text-fill: -color-danger-fg;
+    -fx-text-fill: -state-error;
 }
 
 /* ---- About and the Pauta window --------------------------------------------------------------------- */
@@ -245,9 +272,39 @@
     -fx-padding: 2 10 2 10;
     -fx-background-radius: 10;
 }
-.pauta-pill.complete { -fx-background-color: -color-success-subtle; -fx-text-fill: -color-success-fg; }
-.pauta-pill.core     { -fx-background-color: -color-accent-subtle;  -fx-text-fill: -color-accent-fg; }
-.pauta-pill.partial  { -fx-background-color: -color-warning-subtle; -fx-text-fill: -color-warning-fg; }
+.pauta-pill.complete { -fx-background-color: -state-ok-fill;   -fx-text-fill: -state-ok; }
+.pauta-pill.core     { -fx-background-color: -state-info-fill; -fx-text-fill: -state-info; }
+.pauta-pill.partial  { -fx-background-color: -state-warn-fill; -fx-text-fill: -state-warn; }
 .pauta-reason .text {
     -fx-fill: -color-fg-default;
+}
+
+/* ---- focus ring (KBD-16, ICON-12) ------------------------------------------------------------------------
+   One layer for every control, drawn in the -focus-ring color (on .root above) only for keyboard focus: 3:1 or
+   better on every surface in both themes (StyleContrastTest). Keep this block LAST: rules of equal specificity are
+   decided by order. Copied from the Pauta app template. */
+*:focus-visible {
+    -fx-border-color: -focus-ring;
+}
+/* 2 px wide, 1 px outside the control: a border with negative insets adds nothing to the control's own size, so
+   focusing one never moves the layout. */
+.button:focus-visible,
+.toggle-button:focus-visible,
+.menu-button:focus-visible,
+.split-menu-button:focus-visible,
+.hyperlink:focus-visible,
+.combo-box-base:focus-visible,
+.choice-box:focus-visible,
+.check-box:focus-visible,
+.radio-button:focus-visible,
+.spinner:focus-visible {
+    -fx-border-width: 2;
+    -fx-border-insets: -3;
+    -fx-border-radius: 6;
+}
+/* A text field draws it inside, by widening its own focus border to 2 px. */
+.text-input:focus-visible {
+    -fx-border-width: 0;
+    -fx-background-color: -focus-ring, -color-input-bg-focused;
+    -fx-background-insets: 0, 2px;
 }

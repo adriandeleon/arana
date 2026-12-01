@@ -1,7 +1,5 @@
 package app.arana.ui;
 
-import atlantafx.base.theme.Styles;
-
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -24,6 +22,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
+import atlantafx.base.theme.Styles;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -34,7 +33,13 @@ import org.jspecify.annotations.Nullable;
 public final class CommandPalette extends StackPane {
 
     /** One row: what it says, where it belongs, its shortcut, and what Enter does. */
-    public record Item(String kind, String title, String detail, String shortcut, @Nullable Node badge, Runnable action) {}
+    public record Item(
+            String kind,
+            String title,
+            String detail,
+            String shortcut,
+            @Nullable Node badge,
+            Runnable action) {}
 
     public enum Mode {
         ALL("", "Search commands, requests and environments…"),
@@ -61,11 +66,13 @@ public final class CommandPalette extends StackPane {
     private List<Item> pool = List.of();
     /** The rows of an open pick ({@link #pick}), or null for the usual commands, requests and environments. */
     private @Nullable List<Item> picking;
+
     private @Nullable Node returnFocus;
 
     private record Scored(Item item, int score) {}
 
-    public CommandPalette(Supplier<List<Item>> commands, Supplier<List<Item>> requests, Supplier<List<Item>> environments) {
+    public CommandPalette(
+            Supplier<List<Item>> commands, Supplier<List<Item>> requests, Supplier<List<Item>> environments) {
         this.commands = commands;
         this.requests = requests;
         this.environments = environments;
@@ -217,23 +224,26 @@ public final class CommandPalette extends StackPane {
             items.addAll(picking);
             mode = null;
         }
-        if (mode != null) switch (mode) {
-            case COMMANDS -> items.addAll(commands.get());
-            case REQUESTS -> items.addAll(requests.get());
-            case ENVIRONMENTS -> items.addAll(environments.get());
-            case HISTORY -> items.addAll(history.get());
-            case ALL -> {
-                items.addAll(requests.get());
-                items.addAll(commands.get());
-                items.addAll(environments.get());
+        if (mode != null)
+            switch (mode) {
+                case COMMANDS -> items.addAll(commands.get());
+                case REQUESTS -> items.addAll(requests.get());
+                case ENVIRONMENTS -> items.addAll(environments.get());
+                case HISTORY -> items.addAll(history.get());
+                case ALL -> {
+                    items.addAll(requests.get());
+                    items.addAll(commands.get());
+                    items.addAll(environments.get());
+                }
             }
-        }
         pool = items;
         String query = q.strip().toLowerCase(Locale.ROOT);
         List<Scored> scored = new ArrayList<>();
         for (int i = 0; i < pool.size(); i++) {
             Item it = pool.get(i);
-            int s = query.isEmpty() ? -i : score(query, (it.title() + " " + it.detail() + " " + it.kind()).toLowerCase(Locale.ROOT));
+            int s = query.isEmpty()
+                    ? -i
+                    : score(query, (it.title() + " " + it.detail() + " " + it.kind()).toLowerCase(Locale.ROOT));
             if (s > Integer.MIN_VALUE) {
                 scored.add(new Scored(it, s));
             }

@@ -13,14 +13,28 @@ import org.jspecify.annotations.Nullable;
  * <p>{@code arana http …} and {@code arana run …} are a subcommand with options of their own (the .http runner);
  * {@code Main} hands them on before this parser runs.
  *
- * @param folders the folders or .http files named, to open (a lone {@code -} and everything after {@code --} is one)
- * @param error   why the arguments were rejected, or null
+ * @param folders   the folders or .http files named, to open (a lone {@code -} and everything after {@code --} is one)
+ * @param configDir the folder {@code --config-dir} named, or null (CLI-02)
+ * @param dev       whether {@code --dev} asked for {@code ~/.arana-dev} (CLI-02)
+ * @param error     why the arguments were rejected, or null
  */
-public record CommandLine(boolean help, boolean version, List<String> folders, @Nullable String error) {
+public record CommandLine(
+        boolean help,
+        boolean version,
+        List<String> folders,
+        @Nullable String configDir,
+        boolean dev,
+        @Nullable String error) {
+
+    private static CommandLine refused(String why) {
+        return new CommandLine(false, false, List.of(), null, false, why);
+    }
 
     public static CommandLine parse(String[] args) {
         boolean help = false;
         boolean version = false;
+        String configDir = null;
+        boolean dev = false;
         List<String> folders = new ArrayList<>();
         boolean onlyFiles = false;
         for (int i = 0; i < args.length; i++) {
@@ -33,6 +47,13 @@ public record CommandLine(boolean help, boolean version, List<String> folders, @
                 case "--" -> onlyFiles = true;
                 case "-h", "--help" -> help = true;
                 case "-v", "-V", "--version" -> version = true;
+                case "--dev" -> dev = true;
+                case "--config-dir" -> {
+                    if (i + 1 >= args.length || args[i + 1].isBlank()) {
+                        return refused("--config-dir needs a folder");
+                    }
+                    configDir = args[++i];
+                }
                 // JVM options a launcher can leave among the program's arguments: skipped with their value,
                 // never refused, never taken for a folder.
                 case "--add-exports", "--add-opens", "-p" -> i++;
@@ -40,11 +61,18 @@ public record CommandLine(boolean help, boolean version, List<String> folders, @
                     if (arg.startsWith("--add-exports=") || arg.startsWith("--add-opens=")) {
                         continue;
                     }
-                    return new CommandLine(false, false, List.of(), "unknown option " + arg);
+                    if (arg.startsWith("--config-dir=")) {
+                        configDir = arg.substring("--config-dir=".length());
+                        if (configDir.isBlank()) {
+                            return refused("--config-dir needs a folder");
+                        }
+                        continue;
+                    }
+                    return refused("unknown option " + arg);
                 }
             }
         }
-        return new CommandLine(help, version, List.copyOf(folders), null);
+        return new CommandLine(help, version, List.copyOf(folders), configDir, dev, null);
     }
 
     /** The {@code --help} text. Plain English, not translated. */
@@ -58,7 +86,11 @@ public record CommandLine(boolean help, boolean version, List<String> folders, @
                 Options:
                   -h, --help        Show this help and exit
                   -v, -V, --version Show the version and exit
+                  --config-dir DIR  Keep settings in DIR instead of ~/.arana
+                  --dev             Keep settings in ~/.arana-dev
                   --                Treat every following argument as a folder or file
+
+                The config folder is ~/.arana, or ARANA_CONFIG_DIR when it is set.
 
                 Commands:
                   http, run         Run .http files from the command line (`arana http --help`)

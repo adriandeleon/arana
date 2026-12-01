@@ -1,8 +1,10 @@
 name: CI
 
-# Builds Arana and its tests (the editora-http engine is a release vendored in m2-repo), then runs the demo requests
-# through `arana http` against a local echo server: the command line, environments, @assert, @capture, response
-# references and Node.js handlers, end to end.
+# Format checks the formatting alone (PLAT-10). Build & Test builds Arana (the editora-http engine is a release
+# vendored in m2-repo) with NullAway, runs every test and the coverage floors, then runs the demo requests through
+# `arana http` against a local echo server: the command line, environments, @assert, @capture, response references
+# and Node.js handlers, end to end. Other OSes runs the pure suite on macOS and Windows and the headless FX suite on
+# macOS too (REL-20). Reports are uploaded whether the tests pass or fail (REL-27).
 on:
   push:
     branches: [master]
@@ -10,8 +12,8 @@ on:
     branches: [master]
   workflow_dispatch: {}
 
-# Nothing here writes to the repository. Actions are pinned to full commit SHAs (the versions Editora uses), with
-# the version in a trailing comment, and no checkout leaves the token behind in .git/config.
+# Nothing here writes to the repository. Actions are pinned to full commit SHAs, with the version in a trailing
+# comment (Dependabot rewrites both), and no checkout leaves the token behind in .git/config.
 permissions:
   contents: read
 
@@ -20,15 +22,14 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  build:
-    name: Build, test and CLI smoke (JDK 25)
+  format:
+    name: Format
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - name: Check out Arana
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          path: arana
           persist-credentials: false
 
       - name: Set up JDK 25
@@ -37,30 +38,106 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
-          cache-dependency-path: |
-            **/pom.xml
+
+      - name: Check formatting
+        run: ./mvnw -B --no-transfer-progress spotless:check
+
+  build:
+    name: Build & Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out Arana
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
 
       - name: Set up Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
 
-      - name: Build and test Arana
-        run: mvn -B -ntp -f arana/pom.xml verify
+      - name: Build and test
+        run: ./mvnw -B --no-transfer-progress -Dspotless.check.skip=true verify
+
+      - name: Summarize coverage
+        if: always()
+        run: |
+          csv=target/site/jacoco/jacoco.csv
+          [ -f "$csv" ] || { echo "No coverage report." >> "$GITHUB_STEP_SUMMARY"; exit 0; }
+          awk -F, 'NR == 1 { for (i = 1; i <= NF; i++) col[$i] = i; next }
+            { lc += $col["LINE_COVERED"]; lm += $col["LINE_MISSED"]; mc += $col["METHOD_COVERED"]; mm += $col["METHOD_MISSED"]
+              bc += $col["BRANCH_COVERED"]; bm += $col["BRANCH_MISSED"] }
+            END { print "### Coverage"; printf "Lines %.1f%% · methods %.1f%% · branches %.1f%% (floors in pom.xml)\n",
+              100 * lc / (lc + lm), 100 * mc / (mc + mm), 100 * bc / (bc + bm) }' "$csv" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Run the demo requests with `arana http`
-        working-directory: arana
         run: |
           python3 samples/demo/server.py 8765 &
           for i in $(seq 1 50); do curl -s -o /dev/null http://127.0.0.1:8765/ && break; sleep 0.2; done
           ./arana http -e dev --report=target/cli-report samples/demo/users.http samples/demo/health.http
 
-      - name: Keep the reports
-        if: failure()
+      - name: Upload test reports
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: reports
+          name: surefire-reports
           path: |
-            arana/target/surefire-reports/
-            arana/target/cli-report/
+            target/surefire-reports/
+            target/cli-report/
           retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: jacoco-report
+          path: target/site/jacoco
+          retention-days: 14
+          if-no-files-found: ignore
+
+  other-os:
+    name: Tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            groups: ''           # the pure suite and the headless FX suite
+          - os: windows-latest
+            groups: '-DexcludedGroups=fx' # the pure suite
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - name: Check out Arana
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Test
+        shell: bash
+        run: ./mvnw -B --no-transfer-progress -Dspotless.check.skip=true -Djacoco.skip=true ${{ matrix.groups }} test
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: surefire-reports-${{ matrix.os }}
+          path: target/surefire-reports
+          retention-days: 7
+          if-no-files-found: ignore

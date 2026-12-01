@@ -1,14 +1,5 @@
 package app.arana.ui;
 
-import app.arana.doc.HttpDocument;
-import app.arana.doc.Sections;
-import app.arana.doc.Workspace;
-
-import atlantafx.base.theme.Styles;
-import atlantafx.base.theme.Tweaks;
-
-import com.editora.http.HttpLayout;
-
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -26,6 +17,12 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
+import app.arana.doc.HttpDocument;
+import app.arana.doc.Sections;
+import app.arana.doc.Workspace;
+import atlantafx.base.theme.Styles;
+import atlantafx.base.theme.Tweaks;
+import com.editora.http.HttpLayout;
 import org.jspecify.annotations.Nullable;
 import org.kordamp.ikonli.javafx.FontIcon;
 import org.kordamp.ikonli.material2.Material2AL;
@@ -207,7 +204,10 @@ public final class Sidebar extends VBox {
         try {
             for (TreeItem<Entry> f : tree.getRoot().getChildren()) {
                 if (f.getValue().doc() == doc) {
-                    TreeItem<Entry> target = index < 0 || index >= f.getChildren().size() ? f : f.getChildren().get(index);
+                    TreeItem<Entry> target =
+                            index < 0 || index >= f.getChildren().size()
+                                    ? f
+                                    : f.getChildren().get(index);
                     f.setExpanded(true);
                     tree.getSelectionModel().select(target);
                     int row = tree.getRow(target);

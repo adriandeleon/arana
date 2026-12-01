@@ -1,0 +1,6 @@
+/* The UI font: Inter, on every OS (ICON-01, ICON-02). Attached as a scene stylesheet to every window's scene,
+   dialogs, popups, context menus and tooltips included (Fonts.install), not set in arana.css: each of those lives in
+   a scene of its own. Fonts.load registers Inter before any stylesheet is read. */
+.root {
+    -fx-font-family: "Inter";
+}

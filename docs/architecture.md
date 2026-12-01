@@ -1,0 +1,110 @@
+# Architecture
+
+One JPMS module, `app.arana`, over one engine. The rule of thumb: **the `.http` file is the source of
+truth, the engine decides what it means, and Arana is a form over it.** Anything about how a `.http` file
+is parsed, resolved, run or recorded belongs to `editora-http`, not here.
+
+## The engine boundary
+
+`editora-http` (module `com.editora.http`) is the engine Editora uses: parsing and layout (`HttpLayout`,
+`HttpFile`), environments and variables (`HttpEnvironments`, `RunEnvironment`), secrets and script trust
+(`SecretGate`), JavaScript handlers through Node.js, sending (`HttpClientService`), response history
+(`com.editora.http.history`), cURL import and export, and the command-line runner (`HttpCli`). Arana pins a
+release of it (`editora-http.version` in `pom.xml`), vendored in `m2-repo/`. Arana never forks its
+behavior: a change there is made in `editora-http`, released, and pinned here. To try an unreleased
+engine, `mvn install` a snapshot in `../editora-http` and pass `-Deditora-http.version=<its version>`.
+
+## Packages
+
+| Package | What | Key classes |
+|---|---|---|
+| `app.arana` | Entry point and identity | `Main` (the command line, then `Application.launch`), `AranaApp`, `AppInfo` (version, commit, Pauta edition from `build-info.properties`), `Os` (the one class that reads `os.name`; tests run as another OS with `Os.override` or `-Darana.os`), `DebugLog` (every `java.util.logging` record and uncaught exception, in a bounded buffer and in `arana-session.log`), `PautaConformance` (the exceptions in `pauta.json` and the conformance computed from them) |
+| `cli` | The command line, pure | `CommandLine` (`--help`, `--version`, `--config-dir`, `--dev`, folders; no toolkit, no I/O) |
+| `config` | Where the config folder is | `ConfigDir` (the one resolver, and the one-time copy from the old folder) |
+| `doc` | The files, pure of JavaFX | `HttpDocument` (one file's text, its requests as the engine lays them out, line replacements, undo, save jobs), `RequestForm` (one request's editable parts, read from and written back to its lines), `Sections` (directives, `###` titles, `# @name`), `Workspace` (a folder of `.http`/`.rest` files), `FolderWatcher` (file-system events on a thread of its own) |
+| `run` | Running and remembering | `Runner` (sends through the engine as Editora does: env lookup, one chaining session per file, the secret and script questions), `History` (per-file history in Editora's files, on its own thread), `Io` (the one background thread for file work, and `Io.then` back to the FX thread), `AppState` (Arana's own settings and window state) |
+| `ui` | Everything JavaFX | see below |
+
+## Start-up
+
+1. `Main.main` installs `DebugLog` first, allows a request's own `Host` header before any `java.net.http`
+   use (`HttpClientService.allowHostHeader`), then handles the command line. `arana http …` and `arana run …`
+   go straight to the engine's `HttpCli` and exit with its status; `--help`, `--version` and an unknown
+   option (status 2) answer and exit; anything else launches the app.
+2. Before `launch`, still off the FX thread, `main` resolves the config folder (`ConfigDir`), copies the old
+   one the first time, attaches the session log file there, reads `state.json` (`AppState.load`),
+   initialises the engine's messages and reads `pauta.json`, so the FX thread reads no file at start.
+3. `AranaApp.start` takes the state `main` read, builds `MainWindow` and shows it. Which folder to open (the one named,
+   else the last one) is decided off the FX thread, then `MainWindow.openFolder` scans it in the background
+   and starts a `FolderWatcher`.
+4. `-Darana.tour=<dir>` runs `MainWindow.runTour` once the folder is shown: it drives the app through its
+   commands, saves a PNG at each step and quits.
+5. Quit (`Ctrl+Q`, File → Quit or the window's close request) is one method, `MainWindow.quit`: it asks
+   about edits that clash with a change on disk, closes dialogs, makes the last save and releases the
+   window's timers, watcher, workers and listeners.
+
+## The UI package
+
+- `MainWindow`: the window (top bar with the menu bar, sidebar, request and response panes, status bar,
+  palette overlay), and `registerCommands`, where every command is registered. It owns the open
+  `Workspace`, the `Runner` and the `History`, and the generation counters that drop late answers.
+- `Commands`: the one registry. A command has an id (`request.send`), a category, a title, an optional
+  key (`KeyCombination` syntax, `Shortcut+Enter`) and an enabled supplier. One scene-wide key filter runs
+  the first enabled command whose key matches, so a shortcut works wherever focus is; it is suspended
+  while the palette is open.
+- `AppMenus`: the menu bar, built from the registry. Every row is a command with its title, chord and
+  enabled state read when its menu opens; no row has an accelerator of its own. On macOS the system menu
+  bar is used.
+- `CommandPalette`: one search box over commands, requests (`#`) and environments (`@`), with a
+  subsequence match.
+- `Sidebar`: the workspace's files and requests; it refreshes once per pass through a pending flag.
+- `RequestPane` and `KeyValueEditor`: the form. Edits are queued per field and committed to the
+  `HttpDocument` when typing pauses (`RequestPane.COMMIT_DELAY`); anything that reads the file calls
+  `flushEdits` first. `KeyValueEditor` builds at most `MAX_ROWS` header or param rows.
+- `ResponsePane`, `Highlight`, `Json`: the response (body, headers, tests, the request sent, notes, Run
+  All's results). Formatting and highlighting run off the FX thread; `Highlight` is a single pass that
+  emits `.hl-*` style classes for RichTextFX.
+- `Dialogs`: every question Arana asks: `confirm` (red action, Cancel the default), the secrets and
+  scripts trust questions, the environment editor, the unsaved-edits choice at quit.
+- `SettingsWindow`: pages that apply and save each change as it is made.
+- `AboutDialog`, `PautaWindow`, `PautaPage` (generates `docs/pauta.md`): after Pauta's templates.
+- `FxBatcher`: hands items from other threads to the FX thread in batches at least 16 ms apart.
+- `Icons`, `Methods`: names for icon-only buttons, colored method badges.
+
+## How things flow
+
+- **A form edit**: `RequestPane` queues the edit; when typing pauses it builds the request's lines through
+  `RequestForm` and calls `HttpDocument.replaceLines` for that request alone. The document re-lays out its
+  requests with `HttpLayout` and notifies its listeners. `MainWindow`'s autosave waits for a pause, takes a
+  `SaveJob` on the FX thread and writes it on `Io` (staged and moved into place), checking first that the
+  file did not change on disk since it was read.
+- **A send**: `request.send` → `Runner`, which reads the env files off the FX thread, asks the trust
+  questions through `Runner.Prompts` (the worker waits for the answer on the FX thread), and sends through
+  `HttpClientService`, whose results arrive on the FX thread. The exchange is recorded in `History`. Run All
+  uses a second service whose progress goes into an `FxBatcher`.
+- **A change on disk**: `FolderWatcher` (thread `arana-watch`) → `FxBatcher` → `MainWindow.onDiskChanges`,
+  which flushes pending edits, reads changed files on `Io` and applies them unless the user has unsaved
+  edits there. A changed env file makes the `Runner` forget its cached environments.
+- **History**: `History` reads and saves on its own thread (`arana-history`) through the engine's
+  `HttpHistory`, which takes a file lock and merges with what is on disk, so Arana and Editora never drop
+  each other's entries.
+
+## Config folder
+
+`ConfigDir.resolve` decides it, in this order: `--config-dir <dir>`, `--dev` (`~/.arana-dev`),
+`ARANA_CONFIG_DIR`, the `arana.configDir` system property (the tests use it), then `~/.arana`. When the
+default `~/.arana` does not exist yet, the first run copies the old folder (`$XDG_CONFIG_HOME/arana`, else
+`~/.config/arana`) into it and leaves the old one as it was.
+
+It holds:
+
+- `state.json` (`AppState`): settings, trusted folders, the last folder, the window layout, and an
+  environment choice for files with no history yet. It carries `schemaVersion`, with one step per older
+  version in `AppState.MIGRATIONS`; every value is clamped to its range as it is read. A file from a newer
+  Arana is kept as `state.json.v<n>.bak` and a damaged one as `state.json.corrupt.bak`, and defaults load.
+- `arana-session.log` (`DebugLog`), and the previous run's as `arana-session.prev.log`.
+- The engine's Node.js script cache (`arana http` points the engine's `ConfigManager` here).
+
+Response history is not there by default: it is shared with Editora in `~/.editora/http-history/` (or
+`$EDITORA_CONFIG_DIR`). Settings → History moves it to Arana's own folder. The `.http` files and
+`http-client*.env.json` hold everything else.

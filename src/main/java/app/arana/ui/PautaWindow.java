@@ -1,13 +1,5 @@
 package app.arana.ui;
 
-import app.arana.AppInfo;
-import app.arana.PautaConformance;
-import app.arana.PautaConformance.Conformance;
-import app.arana.PautaConformance.Entry;
-import app.arana.PautaConformance.Kind;
-
-import atlantafx.base.theme.Styles;
-
 import java.util.List;
 import java.util.Map;
 import java.util.StringJoiner;
@@ -29,6 +21,13 @@ import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
 import javafx.stage.Window;
 
+import app.arana.AppInfo;
+import app.arana.PautaConformance;
+import app.arana.PautaConformance.Conformance;
+import app.arana.PautaConformance.Entry;
+import app.arana.PautaConformance.Kind;
+import atlantafx.base.theme.Styles;
+
 /**
  * The Pauta window, after Pauta's template of that name: the edition, the conformance with what it means, a count
  * of exceptions by kind, and every exception. It reads {@code pauta.json} and {@link AppInfo} alone and takes the
@@ -46,7 +45,7 @@ final class PautaWindow {
     PautaWindow(Commands commands, Consumer<String> openUrl, Window owner, List<Entry> all) {
         this.exceptions = PautaConformance.sorted(all);
         Conformance conformance = PautaConformance.of(all);
-        dialog.initOwner(owner);
+        Dialogs.styled(dialog, owner);
         dialog.setTitle("Pauta Conformance");
         dialog.setResizable(true);
 
@@ -77,18 +76,18 @@ final class PautaWindow {
             commands.run("help.copyPauta");
             copy.setText("Copied");
         });
-        content.getChildren().addAll(
-                new VBox(2,
-                        AboutDialog.link(commands, "Pauta " + AppInfo.PAUTA_EDITION + " rules", "help.pautaRules"),
-                        AboutDialog.link(commands, "Conformance in the docs", "help.pautaDocs")),
-                copy);
+        content.getChildren()
+                .addAll(
+                        new VBox(
+                                2,
+                                AboutDialog.link(
+                                        commands, "Pauta " + AppInfo.PAUTA_EDITION + " rules", "help.pautaRules"),
+                                AboutDialog.link(commands, "Conformance in the docs", "help.pautaDocs")),
+                        copy);
         content.setPadding(new Insets(6, 8, 2, 8));
         content.setPrefWidth(720);
         dialog.getDialogPane().setContent(content);
         dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
-        if (owner.getScene() != null) {
-            dialog.getDialogPane().getStylesheets().addAll(owner.getScene().getStylesheets());
-        }
         if (dialog.getDialogPane().lookupButton(ButtonType.CLOSE) instanceof Button close) {
             close.setDefaultButton(true);
         }
@@ -156,7 +155,8 @@ final class PautaWindow {
     }
 
     static String none() {
-        return "No exceptions: " + AppInfo.NAME + " meets every MUST and SHOULD of Pauta " + AppInfo.PAUTA_EDITION + ".";
+        return "No exceptions: " + AppInfo.NAME + " meets every MUST and SHOULD of Pauta " + AppInfo.PAUTA_EDITION
+                + ".";
     }
 
     /** What the conformance means for Arana, in one sentence. */
@@ -165,7 +165,8 @@ final class PautaWindow {
             case COMPLETE -> AppInfo.NAME + " meets every MUST and SHOULD of this edition.";
             case CORE -> {
                 long n = PautaConformance.pending(exceptions, "SHOULD");
-                yield AppInfo.NAME + " meets every MUST of this edition; " + (n == 1 ? "1 SHOULD is" : n + " SHOULDs are") + " pending.";
+                yield AppInfo.NAME + " meets every MUST of this edition; "
+                        + (n == 1 ? "1 SHOULD is" : n + " SHOULDs are") + " pending.";
             }
             case PARTIAL -> {
                 long n = PautaConformance.pending(exceptions, "MUST");
@@ -179,12 +180,13 @@ final class PautaWindow {
         var line = new StringJoiner(" · ");
         for (Map.Entry<Kind, Integer> c : PautaConformance.counts(exceptions).entrySet()) {
             int n = c.getValue();
-            line.add(switch (c.getKey()) {
-                case PENDING -> n + " pending";
-                case DEVIATION -> n == 1 ? "1 deviation" : n + " deviations";
-                case APP_ONLY -> n + " for each app";
-                case NOT_APPLICABLE -> n + " not applicable";
-            });
+            line.add(
+                    switch (c.getKey()) {
+                        case PENDING -> n + " pending";
+                        case DEVIATION -> n == 1 ? "1 deviation" : n + " deviations";
+                        case APP_ONLY -> n + " for each app";
+                        case NOT_APPLICABLE -> n + " not applicable";
+                    });
         }
         return line.toString();
     }
@@ -192,8 +194,13 @@ final class PautaWindow {
     /** Copy as text (PWIN-06): the edition, the conformance and the list as Markdown, one line per exception. */
     static String markdown(List<Entry> all) {
         Conformance conformance = PautaConformance.of(all);
-        var text = new StringBuilder("# Pauta ").append(AppInfo.PAUTA_EDITION).append(": ")
-                .append(conformance.english()).append("\n\n").append(meaning(conformance, all)).append('\n');
+        var text = new StringBuilder("# Pauta ")
+                .append(AppInfo.PAUTA_EDITION)
+                .append(": ")
+                .append(conformance.english())
+                .append("\n\n")
+                .append(meaning(conformance, all))
+                .append('\n');
         if (all.isEmpty()) {
             text.append('\n').append(none()).append('\n');
         }
@@ -203,10 +210,20 @@ final class PautaWindow {
                 group = entry.kind();
                 text.append("\n## ").append(kindName(group)).append("\n\n");
             }
-            text.append("- [").append(entry.rule()).append("](").append(entry.url()).append(") ")
-                    .append(entry.level()).append(": ").append(entry.reason());
+            text.append("- [")
+                    .append(entry.rule())
+                    .append("](")
+                    .append(entry.url())
+                    .append(") ")
+                    .append(entry.level())
+                    .append(": ")
+                    .append(entry.reason());
             if (entry.link() != null) {
-                text.append(" [").append(linkText(entry.link())).append("](").append(entry.link()).append(')');
+                text.append(" [")
+                        .append(linkText(entry.link()))
+                        .append("](")
+                        .append(entry.link())
+                        .append(')');
             }
             text.append('\n');
         }

@@ -1,13 +1,14 @@
 package app.arana.doc;
 
-import com.editora.http.HttpLayout;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
+import com.editora.http.HttpLayout;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Edits to the lines above a request (its prelude) and its title, written the way Editora reads them:
@@ -60,7 +61,7 @@ public final class Sections {
      * Sets directive {@code name} above request {@code l}: {@code value == null} removes it, {@code ""} writes a
      * bare flag, anything else {@code # @name value}. An existing line keeps its comment style.
      */
-    public static void setDirective(HttpDocument doc, HttpLayout.Layout l, String name, String value) {
+    public static void setDirective(HttpDocument doc, HttpLayout.Layout l, String name, @Nullable String value) {
         List<String> lines = doc.lines();
         for (int i = l.preludeStart(); i < l.requestLine(); i++) {
             Matcher m = DIRECTIVE.matcher(lines.get(i));

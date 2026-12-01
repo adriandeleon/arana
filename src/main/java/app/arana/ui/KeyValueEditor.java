@@ -1,9 +1,5 @@
 package app.arana.ui;
 
-import app.arana.doc.RequestForm.Header;
-
-import atlantafx.base.theme.Styles;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -22,6 +18,8 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
+import app.arana.doc.RequestForm.Header;
+import atlantafx.base.theme.Styles;
 import org.jspecify.annotations.Nullable;
 import org.kordamp.ikonli.javafx.FontIcon;
 import org.kordamp.ikonli.material2.Material2AL;
@@ -42,22 +40,32 @@ public class KeyValueEditor extends ScrollPane {
     private final String keyPrompt;
     private final String valuePrompt;
     private final boolean toggles;
-    private final String removeName;
+    private String removeName = "Remove";
+    private String toggleName = "On or off";
+    private String sourceName = "the Source tab";
     private List<Header> items = new ArrayList<>();
     private Runnable onChange = () -> {};
     private Consumer<Header> onRemoved = h -> {};
     private Runnable onBeforeRemove = () -> {};
 
-    /** {@code removeName} names each row's remove button for the tooltip and screen readers (TBAR-01). */
-    public KeyValueEditor(String keyPrompt, String valuePrompt, boolean toggles, String removeName) {
+    public KeyValueEditor(String keyPrompt, String valuePrompt, boolean toggles) {
         this.keyPrompt = keyPrompt;
         this.valuePrompt = valuePrompt;
         this.toggles = toggles;
-        this.removeName = removeName;
         rows.setPadding(new Insets(10));
         setContent(rows);
         setFitToWidth(true);
         getStyleClass().addAll("kv-editor", atlantafx.base.theme.Tweaks.EDGE_TO_EDGE);
+    }
+
+    /**
+     * Names the rows' remove button and on/off box for tooltips and screen readers (TBAR-01, TBAR-03), and the
+     * Source tab the overflow note points to: each a command's title and chord, read from the registry.
+     */
+    public void setNames(String removeName, String toggleName, String sourceName) {
+        this.removeName = removeName;
+        this.toggleName = toggleName;
+        this.sourceName = sourceName;
     }
 
     public void setOnChange(Runnable onChange) {
@@ -83,7 +91,7 @@ public class KeyValueEditor extends ScrollPane {
             rows.getChildren().add(row(items.get(i), false));
         }
         if (items.size() > MAX_ROWS) {
-            var more = new Label((items.size() - MAX_ROWS) + " more — edit them in the Source tab (Ctrl+7)");
+            var more = new Label((items.size() - MAX_ROWS) + " more — edit them in " + sourceName);
             more.getStyleClass().addAll(Styles.TEXT_MUTED, Styles.TEXT_SMALL);
             rows.getChildren().add(more);
         } else {
@@ -94,7 +102,10 @@ public class KeyValueEditor extends ScrollPane {
     /** Focuses the first field (for the tab shortcuts). */
     public void focusFirst() {
         if (!rows.getChildren().isEmpty() && rows.getChildren().getFirst() instanceof HBox row) {
-            row.getChildren().stream().filter(n -> n instanceof TextField).findFirst().ifPresent(Node::requestFocus);
+            row.getChildren().stream()
+                    .filter(n -> n instanceof TextField)
+                    .findFirst()
+                    .ifPresent(Node::requestFocus);
         }
     }
 
@@ -102,7 +113,9 @@ public class KeyValueEditor extends ScrollPane {
     private @Nullable HBox focusedRow() {
         Node focus = getScene() == null ? null : getScene().getFocusOwner();
         for (Node n = focus; n != null; n = n.getParent()) {
-            if (n instanceof HBox row && row.getParent() == rows && row.getUserData() instanceof Header h
+            if (n instanceof HBox row
+                    && row.getParent() == rows
+                    && row.getUserData() instanceof Header h
                     && items.contains(h)) {
                 return row;
             }
@@ -151,7 +164,7 @@ public class KeyValueEditor extends ScrollPane {
     private HBox row(Header h, boolean placeholder) {
         var enabled = new CheckBox();
         enabled.setSelected(h.enabled);
-        Icons.name(enabled, "On or off (Ctrl+Space)");
+        Icons.name(enabled, toggleName);
         enabled.setVisible(toggles);
         enabled.setManaged(toggles);
         enabled.setFocusTraversable(false);
@@ -217,7 +230,8 @@ public class KeyValueEditor extends ScrollPane {
                         value.requestFocus();
                     } else {
                         int at = rows.getChildren().indexOf(row);
-                        if (at + 1 < rows.getChildren().size() && rows.getChildren().get(at + 1) instanceof HBox next) {
+                        if (at + 1 < rows.getChildren().size()
+                                && rows.getChildren().get(at + 1) instanceof HBox next) {
                             next.getChildren().get(1).requestFocus();
                         }
                     }

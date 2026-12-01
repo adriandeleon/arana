@@ -1,12 +1,11 @@
 package app.arana.doc;
 
-import com.editora.http.HttpFile;
-import com.editora.http.HttpLayout;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
 
+import com.editora.http.HttpFile;
+import com.editora.http.HttpLayout;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -51,6 +50,7 @@ public final class RequestForm {
     public final List<Header> headers = new ArrayList<>();
     /** Comment lines among the headers that are not switched-off headers; written back after the headers. */
     public final List<String> otherHeaderLines = new ArrayList<>();
+
     public String body = "";
     /** Whether handlers or redirects follow (then the block keeps a blank line before them). */
     public boolean hasTrailer;
@@ -72,7 +72,9 @@ public final class RequestForm {
                 continue;
             }
             if (t.startsWith("#") || t.startsWith("//")) {
-                String inner = t.startsWith("//") ? t.substring(2).strip() : t.substring(1).strip();
+                String inner = t.startsWith("//")
+                        ? t.substring(2).strip()
+                        : t.substring(1).strip();
                 Header off = headerOf(inner);
                 if (off != null && !inner.startsWith("@")) {
                     off.enabled = false;
@@ -250,7 +252,10 @@ public final class RequestForm {
                 AuthKind kind = scheme.equalsIgnoreCase("Basic") ? AuthKind.BASIC : AuthKind.DIGEST;
                 int split = indexOfWhitespace(rest);
                 if (split > 0) {
-                    return new Auth(kind, rest.substring(0, split), rest.substring(split).strip());
+                    return new Auth(
+                            kind,
+                            rest.substring(0, split),
+                            rest.substring(split).strip());
                 }
                 int colon = rest.indexOf(':');
                 if (colon > 0) {

@@ -46,8 +46,11 @@ public final class FolderWatcher implements AutoCloseable {
                         return FileVisitResult.SKIP_SUBTREE;
                     }
                     try {
-                        WatchKey key = dir.register(watch, StandardWatchEventKinds.ENTRY_CREATE,
-                                StandardWatchEventKinds.ENTRY_MODIFY, StandardWatchEventKinds.ENTRY_DELETE);
+                        WatchKey key = dir.register(
+                                watch,
+                                StandardWatchEventKinds.ENTRY_CREATE,
+                                StandardWatchEventKinds.ENTRY_MODIFY,
+                                StandardWatchEventKinds.ENTRY_DELETE);
                         dirs.put(key, dir);
                     } catch (IOException | ClosedWatchServiceException ignored) {
                         // unreadable or closing: the rest is still watched
@@ -79,7 +82,8 @@ public final class FolderWatcher implements AutoCloseable {
                     continue;
                 }
                 Path changed = dir.resolve((Path) event.context());
-                if (event.kind() == StandardWatchEventKinds.ENTRY_CREATE && Files.isDirectory(changed)
+                if (event.kind() == StandardWatchEventKinds.ENTRY_CREATE
+                        && Files.isDirectory(changed)
                         && !Workspace.skips(changed)) {
                     registerTree(changed); // a new folder: watch it, and report the files already in it
                     try (var files = Files.list(changed)) {

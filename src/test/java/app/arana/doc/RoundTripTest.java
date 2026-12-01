@@ -1,12 +1,5 @@
 package app.arana.doc;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import com.editora.http.HttpFile;
-import com.editora.http.HttpLayout;
-
 import java.io.IOException;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
@@ -15,17 +8,25 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
+import com.editora.http.HttpFile;
+import com.editora.http.HttpLayout;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Arana's form must never change what Editora's engine makes of a file. */
 class RoundTripTest {
 
     static Stream<Path> samples() throws IOException, URISyntaxException {
         Path dir = Path.of(RoundTripTest.class.getResource("/samples").toURI());
-        return Files.list(dir).filter(p -> p.toString().endsWith(".http") || p.toString().endsWith(".rest")).sorted();
+        return Files.list(dir)
+                .filter(p -> p.toString().endsWith(".http") || p.toString().endsWith(".rest"))
+                .sorted();
     }
 
     @ParameterizedTest
@@ -34,7 +35,9 @@ class RoundTripTest {
         Path file = tmp.resolve(sample.getFileName());
         Files.copy(sample, file);
         HttpDocument doc = HttpDocument.load(file);
-        List<HttpFile.Parsed> before = doc.requests().stream().map(l -> HttpFile.parseRequest(l.request())).toList();
+        List<HttpFile.Parsed> before = doc.requests().stream()
+                .map(l -> HttpFile.parseRequest(l.request()))
+                .toList();
         assertFalse(before.isEmpty(), "sample has requests");
 
         for (int i = 0; i < doc.requests().size(); i++) {
@@ -44,7 +47,9 @@ class RoundTripTest {
             form.params(); // the params view must not throw on any URL shape
         }
 
-        List<HttpFile.Parsed> after = doc.requests().stream().map(l -> HttpFile.parseRequest(l.request())).toList();
+        List<HttpFile.Parsed> after = doc.requests().stream()
+                .map(l -> HttpFile.parseRequest(l.request()))
+                .toList();
         assertEquals(before.size(), after.size(), "request count");
         for (int i = 0; i < before.size(); i++) {
             HttpFile.Parsed a = before.get(i);
@@ -134,7 +139,10 @@ class RoundTripTest {
         assertEquals("Three", doc.requests().get(2).name());
         assertEquals("Two", doc.requests().get(3).name());
         doc.deleteRequest(1);
-        assertEquals(List.of("one", "Three", "Two"), doc.requests().stream().map(HttpLayout.Layout::name).toList());
-        assertEquals("{}", HttpFile.parseRequest(doc.requests().get(2).request()).body());
+        assertEquals(
+                List.of("one", "Three", "Two"),
+                doc.requests().stream().map(HttpLayout.Layout::name).toList());
+        assertEquals(
+                "{}", HttpFile.parseRequest(doc.requests().get(2).request()).body());
     }
 }

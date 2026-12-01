@@ -1,19 +1,20 @@
 package app.arana;
 
-import app.arana.cli.CommandLine;
-import app.arana.run.AppState;
-
-import com.editora.http.HttpCli;
-import com.editora.http.HttpClientService;
-import com.editora.http.support.ConfigManager;
-import com.editora.http.support.Messages;
-
 import java.io.PrintStream;
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 
 import javafx.application.Application;
+
+import app.arana.cli.CommandLine;
+import app.arana.config.ConfigDir;
+import app.arana.run.AppState;
+import com.editora.http.HttpCli;
+import com.editora.http.HttpClientService;
+import com.editora.http.support.ConfigManager;
+import com.editora.http.support.Messages;
 
 /**
  * Entry point. {@code arana http [options] FILE...} (or {@code arana run …}) runs .http files on the command line
@@ -29,23 +30,34 @@ public final class Main {
     /** The folders or files named on the command line, for {@link AranaApp} (set once, before launch). */
     static volatile List<String> folders = List.of();
 
+    /** The saved state, read before launch so the FX thread reads no file (PERF-01). */
+    static volatile AppState state = new AppState();
+
     private Main() {}
 
     public static void main(String[] args) {
+        // First: every log record and uncaught exception from here on reaches the Debug Log (DIAG-02, DIAG-04).
+        DebugLog.install();
         // Before any java.net.http use: a .http request may set its own Host header, as in Editora.
         HttpClientService.allowHostHeader();
         int code = run(args, System.out, System.err);
         if (code != LAUNCH) {
             System.exit(code);
         }
+        Path dir = AppState.configDir();
+        ConfigDir.migrateDefault(dir); // the first run after the move to ~/.arana copies ~/.config/arana (SET-07)
+        DebugLog.attachFile(dir);
+        state = AppState.load();
         Messages.init("en");
-        PautaConformance.exceptions(); // read and parsed here, off the FX thread: About and the Pauta window parse nothing
+        PautaConformance
+                .exceptions(); // read and parsed here, off the FX thread: About and the Pauta window parse nothing
         Application.launch(AranaApp.class);
     }
 
     /** Handles the command line; returns an exit status, or {@link #LAUNCH} to start the app. */
     static int run(String[] args, PrintStream out, PrintStream err) {
         if (args.length > 0 && CLI.contains(args[0])) {
+            ConfigDir.migrateDefault(AppState.configDir());
             ConfigManager.useConfigDir(AppState.configDir()); // the Node script cache lives under Arana's config
             List<String> rest = Arrays.asList(args).subList(1, args.length);
             return HttpCli.main("arana " + args[0], rest);
@@ -65,6 +77,7 @@ public final class Main {
             return 0;
         }
         folders = cli.folders();
+        AppState.useConfigDir(ConfigDir.resolve(cli.configDir(), cli.dev())); // CLI-02, SET-07
         return LAUNCH;
     }
 }

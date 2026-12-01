@@ -1,12 +1,12 @@
 package app.arana.ui;
 
+import java.util.List;
+
 import app.arana.AppInfo;
 import app.arana.PautaConformance;
 import app.arana.PautaConformance.Conformance;
 import app.arana.PautaConformance.Entry;
 import app.arana.PautaConformance.Kind;
-
-import java.util.List;
 
 /**
  * {@code docs/pauta.md}: Arana's Pauta conformance page, generated from {@code pauta.json} (PAUTA-14) so it cannot
@@ -23,10 +23,17 @@ public final class PautaPage {
         md.append("# Pauta conformance\n\n")
                 .append("<!-- Generated from src/main/resources/com/arana/pauta.json by PautaConformanceTest "
                         + "(mvn test -Dpauta.write=true). Do not edit by hand. -->\n\n")
-                .append(AppInfo.NAME).append(conformance == Conformance.PARTIAL ? " works toward " : " is built to ")
-                .append("[Pauta ").append(AppInfo.PAUTA_EDITION).append("](").append(AppInfo.pautaUrl())
-                .append("), the adl desktop apps guidelines. Its conformance is **").append(conformance.english())
-                .append("**: ").append(PautaWindow.meaning(conformance, all)).append("\n\n");
+                .append(AppInfo.NAME)
+                .append(conformance == Conformance.PARTIAL ? " works toward " : " is built to ")
+                .append("[Pauta ")
+                .append(AppInfo.PAUTA_EDITION)
+                .append("](")
+                .append(AppInfo.pautaUrl())
+                .append("), the adl desktop apps guidelines. Its conformance is **")
+                .append(conformance.english())
+                .append("**: ")
+                .append(PautaWindow.meaning(conformance, all))
+                .append("\n\n");
         String counts = PautaWindow.counts(all);
         if (!counts.isEmpty()) {
             md.append(counts).append(".\n");
@@ -40,11 +47,20 @@ public final class PautaPage {
         for (Entry e : PautaConformance.sorted(all)) {
             if (e.kind() != group) {
                 group = e.kind();
-                md.append("\n## ").append(PautaWindow.kindName(group)).append("\n\n")
+                md.append("\n## ")
+                        .append(PautaWindow.kindName(group))
+                        .append("\n\n")
                         .append("| Rule | Level | What is different | Link |\n|---|---|---|---|\n");
             }
-            md.append("| [").append(e.rule()).append("](").append(e.url()).append(") | ").append(e.level())
-                    .append(" | ").append(e.reason().replace("|", "\\|")).append(" | ")
+            md.append("| [")
+                    .append(e.rule())
+                    .append("](")
+                    .append(e.url())
+                    .append(") | ")
+                    .append(e.level())
+                    .append(" | ")
+                    .append(e.reason().replace("|", "\\|"))
+                    .append(" | ")
                     .append(e.link() == null ? "" : "[" + PautaWindow.linkText(e.link()) + "](" + e.link() + ")")
                     .append(" |\n");
         }

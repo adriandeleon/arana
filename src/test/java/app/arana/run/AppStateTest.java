@@ -1,12 +1,14 @@
 package app.arana.run;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
+import java.nio.file.Files;
 import java.nio.file.Path;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AppStateTest {
 
@@ -33,5 +35,53 @@ class AppStateTest {
         assertEquals(AppState.MAX_TRUSTED_FOLDERS, state.trustedFolders.size());
         assertFalse(state.isTrusted(Path.of("/work/p0")));
         assertTrue(state.isTrusted(Path.of("/work/p" + (AppState.MAX_TRUSTED_FOLDERS + 2) + "/sub")));
+    }
+
+    /** SET-09: a file from before the schema field loads through the migration steps. */
+    @Test
+    void anUnversionedFileMigrates(@TempDir Path dir) throws Exception {
+        Path file = dir.resolve("state.json");
+        Files.writeString(file, "{\"darkMode\": false, \"codeFontSize\": 15}");
+        AppState state = AppState.load(file);
+        assertFalse(state.darkMode);
+        assertEquals(15, state.codeFontSize);
+        assertEquals(AppState.SCHEMA_VERSION, state.schemaVersion);
+        assertEquals(AppState.SCHEMA_VERSION, AppState.MIGRATIONS.size());
+    }
+
+    /** SET-10: a newer file is kept as state.json.v<n>.bak and defaults load. */
+    @Test
+    void aNewerFileIsKeptAndDefaultsLoad(@TempDir Path dir) throws Exception {
+        Path file = dir.resolve("state.json");
+        Files.writeString(file, "{\"schemaVersion\": 99, \"darkMode\": false}");
+        AppState state = AppState.load(file);
+        assertTrue(state.darkMode);
+        assertTrue(Files.exists(dir.resolve("state.json.v99.bak")));
+    }
+
+    /** SET-11: a damaged file is kept as state.json.corrupt.bak; values are clamped when read. */
+    @Test
+    void aDamagedFileIsKeptAndValuesAreClamped(@TempDir Path dir) throws Exception {
+        Path file = dir.resolve("state.json");
+        Files.writeString(file, "{ not json");
+        assertTrue(AppState.load(file).darkMode);
+        assertTrue(Files.exists(dir.resolve("state.json.corrupt.bak")));
+
+        Files.writeString(file, "[1, 2]");
+        assertTrue(AppState.load(file).darkMode);
+
+        Files.writeString(
+                file,
+                "{\"scriptTimeoutSeconds\": -4, \"codeFontSize\": 500, \"sidebarDivider\": 3,"
+                        + " \"windowWidth\": 1, \"recentFolders\": null, \"nodePath\": null, \"lastRequestIndex\": -9}");
+        AppState state = AppState.load(file);
+        assertEquals(AppState.MIN_SCRIPT_TIMEOUT, state.scriptTimeoutSeconds);
+        assertEquals(AppState.MAX_CODE_FONT, state.codeFontSize);
+        assertEquals(0.9, state.sidebarDivider);
+        assertEquals(400, state.windowWidth);
+        assertTrue(state.recentFolders.isEmpty());
+        assertEquals("", state.nodePath);
+        assertEquals(-1, state.lastRequestIndex);
+        assertEquals(10.5, AppState.clamp(Double.NaN, 1, 20, 10.5));
     }
 }

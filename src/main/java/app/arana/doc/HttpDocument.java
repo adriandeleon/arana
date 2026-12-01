@@ -1,8 +1,5 @@
 package app.arana.doc;
 
-import com.editora.http.HttpLayout;
-import com.editora.http.support.AtomicFileWrite;
-
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -16,6 +13,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+import com.editora.http.HttpLayout;
+import com.editora.http.support.AtomicFileWrite;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -102,7 +101,7 @@ public final class HttpDocument {
     }
 
     public Path folder() {
-        return path.getParent();
+        return java.util.Objects.requireNonNull(path.getParent(), "a .http file is always in a folder");
     }
 
     public String fileName() {

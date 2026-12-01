@@ -1,11 +1,5 @@
 package app.arana.ui;
 
-import app.arana.AppInfo;
-import app.arana.PautaConformance;
-import app.arana.PautaConformance.Conformance;
-
-import atlantafx.base.theme.Styles;
-
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -15,6 +9,11 @@ import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 import javafx.stage.Window;
+
+import app.arana.AppInfo;
+import app.arana.PautaConformance;
+import app.arana.PautaConformance.Conformance;
+import atlantafx.base.theme.Styles;
 
 /**
  * About, after Pauta's About template: identity, update status, copyright, links (the Pauta edition and the
@@ -26,7 +25,7 @@ final class AboutDialog {
     private final Dialog<Void> dialog = new Dialog<>();
 
     AboutDialog(Commands commands, String environment, Window owner) {
-        dialog.initOwner(owner);
+        Dialogs.styled(dialog, owner);
         dialog.setTitle("About " + AppInfo.NAME);
 
         var name = new Label(AppInfo.NAME);
@@ -48,7 +47,8 @@ final class AboutDialog {
         Conformance conformance = PautaConformance.conformance();
         String edition = (conformance == Conformance.PARTIAL ? "Working toward Pauta " : "Built to Pauta ")
                 + AppInfo.PAUTA_EDITION;
-        var links = new VBox(2,
+        var links = new VBox(
+                2,
                 link(commands, "MIT License", "help.license"),
                 link(commands, "Homepage", "help.homepage"),
                 link(commands, "Source code and releases", "help.releases"),
@@ -70,9 +70,6 @@ final class AboutDialog {
         content.setAlignment(Pos.TOP_LEFT);
         dialog.getDialogPane().setContent(content);
         dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
-        if (owner.getScene() != null) {
-            dialog.getDialogPane().getStylesheets().addAll(owner.getScene().getStylesheets());
-        }
         if (dialog.getDialogPane().lookupButton(ButtonType.CLOSE) instanceof Button close) {
             close.setDefaultButton(true);
         }
@@ -92,5 +89,4 @@ final class AboutDialog {
     Dialog<Void> dialog() {
         return dialog;
     }
-
 }

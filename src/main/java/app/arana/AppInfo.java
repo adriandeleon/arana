@@ -16,6 +16,7 @@ public final class AppInfo {
     public static final String COPYRIGHT = "© 2026 Adrián Arturo De León Saldivar";
     /** The repository on GitHub, where pending exceptions link their issue (PAUTA-07). */
     public static final String GITHUB_REPO = "adriandeleon/arana";
+
     public static final String HOMEPAGE = "https://github.com/" + GITHUB_REPO;
     public static final String RELEASES = HOMEPAGE + "/releases";
     public static final String LICENSE = HOMEPAGE + "/blob/master/LICENSE";
@@ -59,15 +60,15 @@ public final class AppInfo {
      * goes into bug reports. The Pauta lines follow the commit.
      */
     public static String environment(String configDir) {
-        return String.join("\n",
+        return String.join(
+                "\n",
                 NAME + " " + VERSION,
                 "Commit: " + COMMIT + " (" + BUILD_TIME + ")",
                 "Pauta: " + PAUTA_EDITION,
                 PautaConformance.environmentLine(PautaConformance.exceptions()),
                 "Java: " + System.getProperty("java.version") + " (" + System.getProperty("java.vendor") + ")",
                 "JavaFX: " + System.getProperty("javafx.runtime.version", "?"),
-                "OS: " + System.getProperty("os.name") + " " + System.getProperty("os.version") + " ("
-                        + System.getProperty("os.arch") + ")",
+                "OS: " + Os.description(),
                 "Config: " + configDir.replace(System.getProperty("user.home"), "~"));
     }
 }

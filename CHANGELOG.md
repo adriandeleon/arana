@@ -1,0 +1,103 @@
+# Changelog
+
+All notable changes to Arana are documented in this file.
+
+The format is based on [Keep a Changelog 1.1](https://keepachangelog.com/en/1.1.0/), and this project
+adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Each entry opens with a bold
+one-line summary written for users.
+
+Arana has had no release yet; the first will be 0.1.0 (the pom says `0.1.0-SNAPSHOT`).
+
+## [Unreleased]
+
+### Added
+
+- **Edit `.http` files through a form.** Method, URL, params, headers, body, auth, options, scripts and the
+  request's source, each in its own tab (`Ctrl+1` … `Ctrl+7`). Only the lines an edit touches are rewritten,
+  so comments, scripts and spacing stay as they were, and the file stays what Editora reads.
+- **A sidebar of your files and their requests.** Enter opens a request, Space sends it, F2 renames it and
+  Delete deletes it; new, duplicate, move up and move down are commands with keys too.
+- **A command palette over everything.** `Ctrl+K` searches commands, requests and environments at once;
+  `Ctrl+Shift+P` lists commands only, `Ctrl+P` goes to a request and `Ctrl+E` chooses an environment.
+- **Environments from `http-client.env.json` and `http-client.private.env.json`,** chosen per file and
+  edited in the app (`Ctrl+Shift+E`).
+- **Send, cancel and Run All.** `Ctrl+Enter` sends, Esc cancels, and `Ctrl+Shift+Enter` runs every request
+  in the file with its progress and results in one list. Secrets (`$env`, `$dotenv`) and Node.js scripts
+  ask before they are used, once or for the whole folder.
+- **Response history shared with Editora.** The last 10 responses of each file, in Editora's history files,
+  so what you run in either app shows up in both; `Ctrl+H` lists them. Credential headers and secrets are
+  masked before anything is saved, and `# @no-log` requests are never saved.
+- **Highlighted JSON, XML and HTML responses,** with line numbers and wrapping you set in Settings.
+- **Settings (`Ctrl+,`) that apply as you change them:** theme, code font size, response wrap, line numbers,
+  the Node.js path and script timeout, history sharing, trusted folders, and a list of every shortcut.
+- **`arana http`, the command-line runner,** with the same options, output, JUnit report and exit codes as
+  `editora http`.
+- **A menu bar:** File, Edit, Request, Response, Environment, View and Help, each row a command with its
+  shortcut. F10 or Alt opens it; on macOS the system menu bar is used.
+- **About Arana and a Pauta Conformance window** (Help menu) show the version, the build, the Pauta edition
+  Arana works toward (6.2.0) and every rule it does not meet yet. Copy details copies the environment block
+  for a bug report.
+- **`--help` and `--version`.** An unknown option stops with status 2 and says how to get help.
+- **Undo a removed header or param row** with `Ctrl+Alt+Z`.
+- **Files changed by another program are picked up as they change** (Editora, git), unless you have unsaved
+  edits there; Reload (`Ctrl+R`) reads every file again.
+- **The Inter typeface,** bundled and used across the window, dialogs and tooltips.
+- **A session log for bug reports.** `arana-session.log` in the config folder keeps this run's log and any
+  unexpected error; the previous run's is kept as `arana-session.prev.log`.
+- **A demo workspace,** `samples/demo`, with two `.http` files, an env file and a small echo server to run
+  them against.
+- **Contributor docs:** this changelog, `NOTICE` (every bundled component and its licence),
+  `CONTRIBUTING.md`, and the guides in `docs/` (architecture, conventions, testing, gotchas, building,
+  releasing, decision records).
+- **The Maven Wrapper,** so `./mvnw verify` builds a checkout with no Maven installed.
+- **Compile-time null checks** (NullAway on Error Prone), **formatting** (Palantir Java Format through
+  Spotless, `./mvnw spotless:apply`), **headless JavaFX tests** tagged `fx`, and **JaCoCo coverage floors**
+  that `./mvnw verify` enforces.
+
+### Changed
+
+- **Arana keeps its settings in `~/.arana`.** Point it elsewhere with `ARANA_CONFIG_DIR` or
+  `--config-dir <dir>`, or use `--dev` for `~/.arana-dev`. The first run copies your settings from the old
+  `~/.config/arana` (or `$XDG_CONFIG_HOME/arana`) and leaves that folder as it was.
+- **Settings files carry a version and are upgraded as they are read.** A `state.json` written by a newer Arana
+  is kept as `state.json.v<n>.bak`, and a damaged one as `state.json.corrupt.bak`, instead of being
+  overwritten; out-of-range values are corrected as the file is read.
+- **The `.http` engine is a pinned release,** `editora-http` 0.1.1, vendored in `m2-repo/` with the RichTextFX
+  and Flowless forks, so a checkout builds on its own.
+- **CI checks formatting and runs the tests on Linux, macOS and Windows,** keeps the test and coverage
+  reports, and runs the demo requests through `arana http`. Dependabot proposes Maven and GitHub Actions
+  updates weekly.
+
+- **Shortcuts shown in tooltips, menus and hints come from the shortcut table,** so they say ⌘ on macOS and
+  never drift from what the keys do; the menus' and key chips' shortcuts are drawn in one keyboard color.
+- **Dialog buttons are in one order on every OS,** Cancel to the left of every action.
+- **A clear focus ring for the keyboard** on every button, field, check box and link, in one color that stands
+  out on every background, and easier-to-read comments, line numbers and palette labels.
+- **The palette command is `palette.show` and the sidebar's is `tool.sidebar`,** the standard names shared
+  keymaps look for.
+
+### Fixed
+
+- **Questions before something is lost default to Cancel,** with the action button in red, so Enter never
+  throws anything away.
+- **Reload asks before it discards unsaved edits, and Save asks before it replaces a file another program
+  changed.** Stopping trusting a folder asks too.
+- **Quit, `Ctrl+Q` and closing the window all quit the same way:** they ask about edits that clash with a
+  change on disk, close open dialogs and make the last save.
+- **The window no longer waits on the disk.** Files, settings and env files are read and written in the
+  background, as are response formatting, JSON formatting, cURL import and history; a late answer that a
+  newer one replaced is dropped.
+- **Typing stays quick in long requests.** Form edits reach the file when typing pauses, the sidebar, request
+  pane and palette redraw once per action, and the header and param tables build at most 100 rows (more
+  are edited in the Source tab).
+- **Memory stays bounded in long sessions.** Kept responses, environment choices, trusted folders, chaining
+  sessions, history files and undo steps each have a cap.
+- **A bad Node.js path or number in Settings is marked and not saved.**
+- **Every icon-only button has a tooltip and a name a screen reader says.**
+
+### Removed
+
+- **Polling for file changes.** The 1.5-second poll and the rescan when the window gains focus are replaced
+  by a file watcher that does nothing while nothing changes.
+
+[Unreleased]: https://github.com/adriandeleon/arana/commits/master

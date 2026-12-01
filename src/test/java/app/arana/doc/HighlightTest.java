@@ -1,16 +1,15 @@
 package app.arana.doc;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
-import app.arana.ui.Highlight;
-
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
+import app.arana.ui.Highlight;
 import org.fxmisc.richtext.model.StyleSpan;
 import org.fxmisc.richtext.model.StyleSpans;
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class HighlightTest {
 
@@ -29,13 +28,31 @@ class HighlightTest {
 
     @Test
     void jsonKeysStringsNumbersAndLiterals() {
-        String t = "{\n  \"id\": 42,\n  \"name\": \"Ada \\\"L\\\"\",\n  \"ok\": true,\n  \"x\": null,\n  \"n\": -1.5e3\n}";
-        assertEquals(List.of(
-                "hl-punct:{", "hl-key:\"id\"", "hl-punct::", "hl-number:42", "hl-punct:,",
-                "hl-key:\"name\"", "hl-punct::", "hl-string:\"Ada \\\"L\\\"\"", "hl-punct:,",
-                "hl-key:\"ok\"", "hl-punct::", "hl-boolean:true", "hl-punct:,",
-                "hl-key:\"x\"", "hl-punct::", "hl-null:null", "hl-punct:,",
-                "hl-key:\"n\"", "hl-punct::", "hl-number:-1.5e3", "hl-punct:}"),
+        String t =
+                "{\n  \"id\": 42,\n  \"name\": \"Ada \\\"L\\\"\",\n  \"ok\": true,\n  \"x\": null,\n  \"n\": -1.5e3\n}";
+        assertEquals(
+                List.of(
+                        "hl-punct:{",
+                        "hl-key:\"id\"",
+                        "hl-punct::",
+                        "hl-number:42",
+                        "hl-punct:,",
+                        "hl-key:\"name\"",
+                        "hl-punct::",
+                        "hl-string:\"Ada \\\"L\\\"\"",
+                        "hl-punct:,",
+                        "hl-key:\"ok\"",
+                        "hl-punct::",
+                        "hl-boolean:true",
+                        "hl-punct:,",
+                        "hl-key:\"x\"",
+                        "hl-punct::",
+                        "hl-null:null",
+                        "hl-punct:,",
+                        "hl-key:\"n\"",
+                        "hl-punct::",
+                        "hl-number:-1.5e3",
+                        "hl-punct:}"),
                 styled(t, Highlight.spans(Highlight.Kind.JSON, t)));
     }
 

@@ -17,7 +17,11 @@ public final class Highlight {
 
     private Highlight() {}
 
-    public enum Kind { JSON, XML, PLAIN }
+    public enum Kind {
+        JSON,
+        XML,
+        PLAIN
+    }
 
     /** What to colour {@code text} as, from its content type, else from how it starts. */
     public static Kind kindOf(String contentType, String text) {
@@ -62,7 +66,8 @@ public final class Highlight {
                 int end = stringEnd(s, i);
                 // A string followed (after blanks) by ':' is a key.
                 int j = end;
-                while (j < n && (s.charAt(j) == ' ' || s.charAt(j) == '\t' || s.charAt(j) == '\r' || s.charAt(j) == '\n')) {
+                while (j < n
+                        && (s.charAt(j) == ' ' || s.charAt(j) == '\t' || s.charAt(j) == '\r' || s.charAt(j) == '\n')) {
                     j++;
                 }
                 b.add(i, end, j < n && s.charAt(j) == ':' ? "hl-key" : "hl-string");
@@ -80,7 +85,12 @@ public final class Highlight {
                     end++;
                 }
                 String word = s.substring(i, end);
-                b.add(i, end, word.equals("true") || word.equals("false") ? "hl-boolean" : word.equals("null") ? "hl-null" : "hl-error");
+                b.add(
+                        i,
+                        end,
+                        word.equals("true") || word.equals("false")
+                                ? "hl-boolean"
+                                : word.equals("null") ? "hl-null" : "hl-error");
                 i = end;
             } else if ("{}[]:,".indexOf(c) >= 0) {
                 b.add(i, i + 1, "hl-punct");
@@ -106,7 +116,9 @@ public final class Highlight {
                 int end = s.indexOf('>', i);
                 end = end < 0 ? n : end + 1;
                 int nameEnd = i + 1;
-                while (nameEnd < end && !Character.isWhitespace(s.charAt(nameEnd)) && s.charAt(nameEnd) != '>'
+                while (nameEnd < end
+                        && !Character.isWhitespace(s.charAt(nameEnd))
+                        && s.charAt(nameEnd) != '>'
                         && !(s.charAt(nameEnd) == '/' && nameEnd > i + 1)) {
                     nameEnd++;
                 }
@@ -121,7 +133,8 @@ public final class Highlight {
                         k = close;
                     } else if (Character.isLetter(c)) {
                         int w = k;
-                        while (w < end && (Character.isLetterOrDigit(s.charAt(w)) || ":-_.".indexOf(s.charAt(w)) >= 0)) {
+                        while (w < end
+                                && (Character.isLetterOrDigit(s.charAt(w)) || ":-_.".indexOf(s.charAt(w)) >= 0)) {
                             w++;
                         }
                         b.add(k, w, "hl-attr");

@@ -3,7 +3,6 @@ package app.arana;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -44,10 +43,6 @@ class PautaConformanceTest {
      * from it inherits them: its everyday build lists them and its release build fails on them until the
      * app re-audits and opens its own (PAUTA-16).
      */
-
-
-
-
     private static Entry entry(String rule, String level, Kind kind) {
         String link = kind == Kind.NOT_APPLICABLE || kind == Kind.APP_ONLY ? null : "https://github.com/x/y/issues/1";
         return new Entry(rule, level, "https://pauta-project.dev/6.0.0/x/#" + rule.toLowerCase(), kind, "R.", link);
@@ -195,8 +190,7 @@ class PautaConformanceTest {
     }
 
     private static JsonNode file() throws Exception {
-        return JSON.readTree(
-                Path.of("src/main/resources/com/arana/pauta.json").toFile());
+        return JSON.readTree(Path.of("src/main/resources/com/arana/pauta.json").toFile());
     }
 
     @Test
@@ -373,7 +367,8 @@ class PautaConformanceTest {
         String agents = read("AGENTS.md");
         assertTrue(agents.contains("\n## Pauta\n"), "AGENTS.md has a Pauta section");
         assertTrue(agents.contains("https://pauta-project.dev/" + edition + "/llms.txt"), "AGENTS.md links llms.txt");
-        assertTrue(agents.contains("https://pauta-project.dev/" + edition + "/llms-full.txt"),
+        assertTrue(
+                agents.contains("https://pauta-project.dev/" + edition + "/llms-full.txt"),
                 "AGENTS.md links llms-full.txt");
         assertFalse(agents.contains("pauta-project.dev/latest/"), "AGENTS.md links a numbered edition, never latest/");
     }

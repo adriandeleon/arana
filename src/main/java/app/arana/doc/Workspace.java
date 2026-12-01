@@ -12,12 +12,25 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.jspecify.annotations.Nullable;
+
 /** A folder of {@code .http} / {@code .rest} files: what the sidebar shows. */
 public final class Workspace {
 
     private static final Set<String> SKIP = Set.of(
-            ".git", ".hg", ".svn", "node_modules", "target", "build", "dist", "out", ".idea", ".gradle", ".venv",
-            "venv", "__pycache__");
+            ".git",
+            ".hg",
+            ".svn",
+            "node_modules",
+            "target",
+            "build",
+            "dist",
+            "out",
+            ".idea",
+            ".gradle",
+            ".venv",
+            "venv",
+            "__pycache__");
     static final int MAX_DEPTH = 8;
 
     private final Path root;
@@ -46,9 +59,7 @@ public final class Workspace {
         Files.walkFileTree(root, Set.of(), MAX_DEPTH, new SimpleFileVisitor<>() {
             @Override
             public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) {
-                return !dir.equals(root) && skips(dir)
-                        ? FileVisitResult.SKIP_SUBTREE
-                        : FileVisitResult.CONTINUE;
+                return !dir.equals(root) && skips(dir) ? FileVisitResult.SKIP_SUBTREE : FileVisitResult.CONTINUE;
             }
 
             @Override
@@ -64,7 +75,9 @@ public final class Workspace {
                 return FileVisitResult.CONTINUE;
             }
         });
-        found.sort((a, b) -> root.relativize(a).toString().compareToIgnoreCase(root.relativize(b).toString()));
+        found.sort((a, b) -> root.relativize(a)
+                .toString()
+                .compareToIgnoreCase(root.relativize(b).toString()));
         Map<Path, HttpDocument> next = new LinkedHashMap<>();
         for (Path p : found) {
             HttpDocument doc = documents.get(p);
@@ -86,12 +99,14 @@ public final class Workspace {
     public void add(HttpDocument doc) {
         documents.put(doc.path(), doc);
         var sorted = new ArrayList<>(documents.values());
-        sorted.sort((x, y) -> root.relativize(x.path()).toString().compareToIgnoreCase(root.relativize(y.path()).toString()));
+        sorted.sort((x, y) -> root.relativize(x.path())
+                .toString()
+                .compareToIgnoreCase(root.relativize(y.path()).toString()));
         documents.clear();
         sorted.forEach(d -> documents.put(d.path(), d));
     }
 
-    public HttpDocument get(Path path) {
+    public @Nullable HttpDocument get(Path path) {
         return documents.get(path.toAbsolutePath().normalize());
     }
 
@@ -100,7 +115,9 @@ public final class Workspace {
     }
 
     public String relative(HttpDocument doc) {
-        return doc.path().startsWith(root) ? root.relativize(doc.path()).toString() : doc.path().toString();
+        return doc.path().startsWith(root)
+                ? root.relativize(doc.path()).toString()
+                : doc.path().toString();
     }
 
     /** A folder Arana neither lists nor watches (version control, build output, dependencies). */

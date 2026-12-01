@@ -1,9 +1,6 @@
 package app.arana.ui;
 
-import atlantafx.base.theme.Styles;
-
 import java.util.List;
-import java.util.Locale;
 
 import javafx.geometry.Pos;
 import javafx.scene.control.CustomMenuItem;
@@ -16,6 +13,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 
+import atlantafx.base.theme.Styles;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -56,41 +54,89 @@ final class AppMenus {
 
     /** The bar, with the menus the user confirmed: File, Edit, Request, Response, Environment, View, Help. */
     static MenuBar build(Commands commands, List<String[]> contentTypes) {
-        boolean mac = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).startsWith("mac");
+        boolean mac = app.arana.Os.isMac();
         var menus = new AppMenus(commands, mac);
-        List<Row> types = contentTypes.stream().<Row>map(t -> cmd("request.contentType." + t[0])).toList();
+        List<Row> types = contentTypes.stream()
+                .<Row>map(t -> cmd("request.contentType." + t[0]))
+                .toList();
         List<Row> requestTabs = List.of("params", "headers", "body", "auth", "options", "scripts", "source").stream()
-                .<Row>map(t -> cmd("request.tab." + t)).toList();
+                .<Row>map(t -> cmd("request.tab." + t))
+                .toList();
         List<Row> responseTabs = List.of("body", "headers", "tests", "request", "notes").stream()
-                .<Row>map(t -> cmd("response.tab." + t)).toList();
+                .<Row>map(t -> cmd("response.tab." + t))
+                .toList();
         var bar = new MenuBar(
-                menus.menu("_File", List.of(
-                        cmd("request.new"), cmd("file.new"), cmd("folder.open"), SEP,
-                        cmd("file.save"), cmd("file.reload"), cmd("request.importCurl"), SEP,
-                        cmd("settings.open"), SEP,
-                        cmd("app.quit"))),
-                menus.menu("_Edit", List.of(
-                        cmd("edit.undo"), SEP,
-                        cmd("request.rename"), cmd("request.duplicate"), cmd("request.moveUp"),
-                        cmd("request.moveDown"), danger("request.delete"), SEP,
-                        cmd("request.formatJson"))),
-                menus.menu("_Request", List.of(
-                        cmd("request.send"), cmd("request.runAll"), cmd("request.cancel"), SEP,
-                        cmd("palette.requests"), cmd("request.prev"), cmd("request.next"), SEP,
-                        cmd("request.focusUrl"), cmd("request.cycleMethod"),
-                        new Sub("Content-Type", types), cmd("request.bodyFromFile"))),
-                menus.menu("Res_ponse", concat(List.of(
-                        cmd("response.copyCurl"), cmd("response.saveBody"), SEP,
-                        cmd("history.show"), danger("history.clear"), SEP), responseTabs)),
+                menus.menu(
+                        "_File",
+                        List.of(
+                                cmd("request.new"),
+                                cmd("file.new"),
+                                cmd("folder.open"),
+                                SEP,
+                                cmd("file.save"),
+                                cmd("file.reload"),
+                                cmd("request.importCurl"),
+                                SEP,
+                                cmd("settings.open"),
+                                SEP,
+                                cmd("app.quit"))),
+                menus.menu(
+                        "_Edit",
+                        List.of(
+                                cmd("edit.undo"),
+                                SEP,
+                                cmd("request.rename"),
+                                cmd("request.duplicate"),
+                                cmd("request.moveUp"),
+                                cmd("request.moveDown"),
+                                danger("request.delete"),
+                                SEP,
+                                cmd("request.formatJson"))),
+                menus.menu(
+                        "_Request",
+                        List.of(
+                                cmd("request.send"),
+                                cmd("request.runAll"),
+                                cmd("request.cancel"),
+                                SEP,
+                                cmd("palette.requests"),
+                                cmd("request.prev"),
+                                cmd("request.next"),
+                                SEP,
+                                cmd("request.focusUrl"),
+                                cmd("request.cycleMethod"),
+                                new Sub("Content-Type", types),
+                                cmd("request.bodyFromFile"))),
+                menus.menu(
+                        "Res_ponse",
+                        concat(
+                                List.of(
+                                        cmd("response.copyCurl"),
+                                        cmd("response.saveBody"),
+                                        SEP,
+                                        cmd("history.show"),
+                                        danger("history.clear"),
+                                        SEP),
+                                responseTabs)),
                 menus.menu("E_nvironment", List.of(cmd("env.choose"), cmd("env.edit"))),
-                menus.menu("_View", List.of(
-                        cmd("palette.open"), cmd("view.sidebar"), cmd("view.focusSidebar"),
-                        new Sub("Request Tabs", requestTabs), SEP,
-                        cmd("view.theme"))),
+                menus.menu(
+                        "_View",
+                        List.of(
+                                cmd("palette.show"),
+                                cmd("tool.sidebar"),
+                                cmd("view.focusSidebar"),
+                                new Sub("Request Tabs", requestTabs),
+                                SEP,
+                                cmd("view.theme"))),
                 // DOCS-07's order: Command Palette · the keyboard reference · Pauta Conformance · About.
-                menus.menu("_Help", List.of(
-                        cmd("palette.open"), cmd("help.shortcuts"), SEP,
-                        cmd("help.pauta"), cmd("help.about"))));
+                menus.menu(
+                        "_Help",
+                        List.of(
+                                cmd("palette.show"),
+                                cmd("help.shortcuts"),
+                                SEP,
+                                cmd("help.pauta"),
+                                cmd("help.about"))));
         bar.setUseSystemMenuBar(mac);
         bar.getStyleClass().add("app-menu-bar");
         return bar;
@@ -137,36 +183,48 @@ final class AppMenus {
         if (command == null) {
             return null;
         }
-        MenuItem item;
-        if (systemBar) {
-            item = new MenuItem(label(command));
-        } else {
-            var title = new Label(command.title());
-            title.getStyleClass().add("menu-title");
-            var spacer = new Region();
-            HBox.setHgrow(spacer, Priority.ALWAYS);
-            var chord = new Label(command.shortcutText());
-            chord.getStyleClass().add("menu-chord");
-            // The icon column (MENU-02, MENU-18): 22 px with 8 px to the title; no row borrows a glyph (MENU-14).
-            var icon = new Region();
-            icon.setMinWidth(22);
-            icon.setPrefWidth(22);
-            var box = new HBox(8, icon, title, spacer, chord);
-            box.setAlignment(Pos.CENTER_LEFT);
-            box.setMinWidth(260);
-            // The row lays out its own nodes: it carries its text for screen readers (ACC-01).
-            box.setAccessibleText(command.shortcutText().isEmpty()
-                    ? command.title() : command.title() + ", " + command.shortcutText());
-            var custom = new CustomMenuItem(box);
-            custom.setHideOnClick(true);
-            item = custom;
-        }
+        MenuItem item = systemBar ? new MenuItem(label(command)) : drawn(command.title(), command.shortcutText());
         if (c.danger()) {
             item.getStyleClass().add(Styles.DANGER);
         }
         item.setUserData(c.id());
         item.setOnAction(e -> commands.run(c.id()));
         return item;
+    }
+
+    /**
+     * A row of a menu the app draws itself (a menu button's drop-down) that runs command {@code id}: laid out as the
+     * menu bar's rows are, with the chord from the registry in the chord column (MENU-15). {@code title} words it
+     * for that menu; the command's own title when null.
+     */
+    static MenuItem row(Commands commands, String id, @Nullable String title) {
+        var command = commands.byId(id).orElseThrow();
+        MenuItem item = drawn(title != null ? title : command.title(), command.shortcutText());
+        item.setUserData(id);
+        item.setOnAction(e -> commands.run(id));
+        return item;
+    }
+
+    /** A drawn row: icon column, title, spacer, chord. */
+    private static MenuItem drawn(String text, String shortcut) {
+        var title = new Label(text);
+        title.getStyleClass().add("menu-title");
+        var spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        var chord = new Label(shortcut);
+        chord.getStyleClass().add("menu-chord");
+        // The icon column (MENU-02, MENU-18): 22 px with 8 px to the title; no row borrows a glyph (MENU-14).
+        var icon = new Region();
+        icon.setMinWidth(22);
+        icon.setPrefWidth(22);
+        var box = new HBox(8, icon, title, spacer, chord);
+        box.setAlignment(Pos.CENTER_LEFT);
+        box.setMinWidth(260);
+        // The row lays out its own nodes: it carries its text for screen readers (ACC-01).
+        box.setAccessibleText(shortcut.isEmpty() ? text : text + ", " + shortcut);
+        var custom = new CustomMenuItem(box);
+        custom.setHideOnClick(true);
+        return custom;
     }
 
     private static String label(Commands.Command command) {

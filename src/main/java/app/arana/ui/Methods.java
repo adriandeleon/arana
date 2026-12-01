@@ -22,11 +22,12 @@ public final class Methods {
     public static void apply(Label label, String method) {
         String m = method == null || method.isBlank() ? "GET" : method.toUpperCase(Locale.ROOT);
         label.getStyleClass().removeIf(c -> c.startsWith("method-") && !c.equals("method-badge"));
-        label.setText(switch (m) {
-            case "DELETE" -> "DEL";
-            case "OPTIONS" -> "OPT";
-            default -> m.length() > 5 ? m.substring(0, 5) : m;
-        });
+        label.setText(
+                switch (m) {
+                    case "DELETE" -> "DEL";
+                    case "OPTIONS" -> "OPT";
+                    default -> m.length() > 5 ? m.substring(0, 5) : m;
+                });
         label.getStyleClass().add("method-" + (COMMON.contains(m) ? m.toLowerCase(Locale.ROOT) : "other"));
     }
 }

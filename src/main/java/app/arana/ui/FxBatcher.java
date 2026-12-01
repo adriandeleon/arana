@@ -9,6 +9,8 @@ import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.util.Duration;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Hands items that arrive on other threads (file-system events, Run All progress) to the FX thread in batches at
  * least {@value #MIN_INTERVAL_MS} ms apart, never one {@code runLater} per item (PERF-07).
@@ -21,7 +23,7 @@ final class FxBatcher<T> {
     private final AtomicBoolean scheduled = new AtomicBoolean();
     private final Consumer<List<T>> onFx;
     private long lastDrain;
-    private PauseTransition wait;
+    private @Nullable PauseTransition wait;
 
     FxBatcher(Consumer<List<T>> onFx) {
         this.onFx = onFx;

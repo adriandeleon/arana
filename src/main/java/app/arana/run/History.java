@@ -1,16 +1,7 @@
 package app.arana.run;
 
-import app.arana.doc.HttpDocument;
-
-import com.editora.http.HttpExchange;
-import com.editora.http.HttpFile;
-import com.editora.http.history.HistoryEntries;
-import com.editora.http.history.HttpHistory;
-
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -20,6 +11,11 @@ import java.util.function.Consumer;
 
 import javafx.application.Platform;
 
+import app.arana.doc.HttpDocument;
+import com.editora.http.HttpExchange;
+import com.editora.http.HttpFile;
+import com.editora.http.history.HistoryEntries;
+import com.editora.http.history.HttpHistory;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -44,11 +40,13 @@ public final class History {
                 it.remove();
             }
         }
+
         long clearedAt;
         public @Nullable String environment;
         boolean loaded;
         /** Counts changes made here; a save's answer is applied only if none came after it (PERF-03). */
         int changes;
+
         public List<String> problems = List.of();
     }
 
@@ -74,6 +72,7 @@ public final class History {
     public void forgetFolder() {
         files.clear();
     }
+
     private HttpHistory store;
     private Consumer<String> onProblem = s -> {};
 
@@ -191,7 +190,8 @@ public final class History {
         }
         String want = HttpHistory.requestKey(name, index, method, "");
         for (HttpHistory.Response r : h.responses) {
-            if (HttpHistory.requestKey(r.name(), r.requestIndex(), r.method(), "").equals(want)) {
+            if (HttpHistory.requestKey(r.name(), r.requestIndex(), r.method(), "")
+                    .equals(want)) {
                 return r;
             }
         }
