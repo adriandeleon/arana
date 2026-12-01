@@ -168,8 +168,11 @@ class CommandCatalogFxTest {
                 return bar.getMenus().stream()
                         .flatMap(m -> m.getItems().stream())
                         .filter(item -> "file.save".equals(item.getUserData()))
+                        // A drawn row in the window, or, in macOS's system menu bar, a plain row whose text ends
+                        // with its chord.
                         .anyMatch(item -> item instanceof javafx.scene.control.CustomMenuItem c
-                                && c.getContent().getAccessibleText().contains("C-x C-s"));
+                                ? c.getContent().getAccessibleText().contains("C-x C-s")
+                                : item.getText() != null && item.getText().contains("C-x C-s"));
             });
             assertTrue(menuShowsIt, "the menu row shows the new chord");
         } finally {

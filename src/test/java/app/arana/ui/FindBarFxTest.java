@@ -312,7 +312,11 @@ class FindBarFxTest {
                         () -> commands.byId("find.show").orElseThrow().isEnabled()),
                 "no request and no response: nothing to find");
         // FIND-09: the field's editing chords are the field's own; no window command takes one.
-        for (KeyCode code : List.of(KeyCode.A, KeyCode.C, KeyCode.V, KeyCode.X, KeyCode.Z, KeyCode.Y)) {
+        // Ctrl+Y is redo in a field off macOS; Cmd+Y edits nothing on a Mac, where the keymap gives it to History.
+        List<KeyCode> editing = app.arana.Os.isMac()
+                ? List.of(KeyCode.A, KeyCode.C, KeyCode.V, KeyCode.X, KeyCode.Z)
+                : List.of(KeyCode.A, KeyCode.C, KeyCode.V, KeyCode.X, KeyCode.Z, KeyCode.Y);
+        for (KeyCode code : editing) {
             var chord = shortcut(code);
             assertTrue(
                     FxTestSupport.call(() -> commands.bindings()
