@@ -1,0 +1,8 @@
+# Text files are checked out with LF on every OS, so files the tests compare byte for byte (AGENTS.md, the README,
+# docs/pauta.md, the .http samples) read the same on Windows. The Windows scripts keep CRLF.
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.png binary
+*.ttf binary
+*.jar binary

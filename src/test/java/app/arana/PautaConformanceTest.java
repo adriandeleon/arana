@@ -174,8 +174,9 @@ class PautaConformanceTest {
 
     // ---- pauta.json against the edition (PAUTA-09, PAUTA-10) ----
 
+    /** A file's text with LF line ends, whatever the checkout wrote (Windows may write CRLF). */
     private static String read(String file) throws Exception {
-        return Files.readString(Path.of(file), StandardCharsets.UTF_8);
+        return Files.readString(Path.of(file), StandardCharsets.UTF_8).replace("\r\n", "\n");
     }
 
     private static String pomEdition() throws Exception {
