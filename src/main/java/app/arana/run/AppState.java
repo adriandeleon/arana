@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * What Arana remembers between runs, in {@code $XDG_CONFIG_HOME/arana/state.json}. Nothing here is needed to
@@ -42,6 +43,15 @@ public final class AppState {
     public String lastRequestFile;
     public int lastRequestIndex = -1;
 
+    /** The most environment choices kept; the oldest is dropped past it (PERF-11). */
+    public static final int MAX_ENVIRONMENT_CHOICES = 500;
+    /** The most trusted folders kept; the oldest is dropped past it (PERF-11). */
+    public static final int MAX_TRUSTED_FOLDERS = 200;
+    /** The most recent folders kept. */
+    public static final int MAX_RECENT_FOLDERS = 10;
+
+    private final transient AtomicBoolean saveQueued = new AtomicBoolean();
+
     private static final ObjectMapper MAPPER = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
 
     public static Path configDir() {
@@ -65,7 +75,21 @@ public final class AppState {
         return new AppState();
     }
 
-    public void save() {
+    /**
+     * Saves on the background thread (PERF-01). Calls that come while a save is queued add nothing: the one queued
+     * writes the latest state when it runs.
+     */
+    public void saveSoon() {
+        if (saveQueued.compareAndSet(false, true)) {
+            Io.run(() -> {
+                saveQueued.set(false);
+                save();
+            });
+        }
+    }
+
+    /** Writes now, on the calling thread: only the quit method's last save may call this on the FX thread. */
+    public synchronized void save() {
         try {
             Files.createDirectories(configDir());
             Path tmp = file().resolveSibling("state.json.tmp");
@@ -81,7 +105,7 @@ public final class AppState {
         lastFolder = s;
         recentFolders.remove(s);
         recentFolders.addFirst(s);
-        while (recentFolders.size() > 10) {
+        while (recentFolders.size() > MAX_RECENT_FOLDERS) {
             recentFolders.removeLast();
         }
     }
@@ -95,6 +119,20 @@ public final class AppState {
         String s = folder.toAbsolutePath().normalize().toString();
         if (!trustedFolders.contains(s)) {
             trustedFolders.add(s);
+        }
+        while (trustedFolders.size() > MAX_TRUSTED_FOLDERS) {
+            trustedFolders.removeFirst();
+        }
+    }
+
+    /** Remembers {@code env} for {@code file}, as the newest choice; the oldest is dropped past the cap. */
+    public void chooseEnvironment(String file, String env) {
+        environments.remove(file);
+        environments.put(file, env);
+        var it = environments.keySet().iterator();
+        while (environments.size() > MAX_ENVIRONMENT_CHOICES && it.hasNext()) {
+            it.next();
+            it.remove();
         }
     }
 }

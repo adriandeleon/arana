@@ -5,7 +5,6 @@ import app.arana.run.AppState;
 import atlantafx.base.theme.Styles;
 
 import com.editora.http.history.HttpHistory;
-import com.editora.http.support.ProcessRunner;
 
 import java.util.List;
 import java.util.Locale;
@@ -35,7 +34,6 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.stage.FileChooser;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
@@ -54,6 +52,12 @@ final class SettingsWindow {
         void responseViewChanged();
 
         void historyPlaceChanged();
+
+        /** What the last Detect found (the {@code node.detect} command fills it). */
+        javafx.beans.property.StringProperty nodeDetection();
+
+        /** Stops trusting {@code folder} after asking: what {@code trust.remove} does; true when it did. */
+        boolean removeTrusted(String folder);
     }
 
     private final Stage stage = new Stage();
@@ -62,6 +66,8 @@ final class SettingsWindow {
     private final Commands commands;
     private final ListView<String> nav = new ListView<>();
     private final StackPane page = new StackPane();
+    /** The label bound to the main window's Detect result, unbound when Settings closes. */
+    private @org.jspecify.annotations.Nullable Label nodeFound;
 
     SettingsWindow(Stage owner, AppState state, Commands commands, Hooks hooks) {
         this.state = state;
@@ -98,7 +104,13 @@ final class SettingsWindow {
             }
         });
         stage.setScene(scene);
-        stage.setOnHidden(e -> state.save());
+        // Closing releases what Settings bound to the main window (PERF-13), then saves.
+        stage.setOnHidden(e -> {
+            if (nodeFound != null) {
+                nodeFound.textProperty().unbind();
+            }
+            state.saveSoon();
+        });
     }
 
     void show() {
@@ -130,16 +142,20 @@ final class SettingsWindow {
         (state.darkMode ? dark : light).setSelected(true);
         group.selectedToggleProperty().addListener((obs, o, n) -> {
             state.darkMode = n == dark;
-            state.save();
+            state.saveSoon();
             hooks.themeChanged();
         });
 
         var size = new Spinner<Double>(9, 24, state.codeFontSize, 0.5);
         size.setEditable(true);
         size.setPrefWidth(100);
+        validated(size, 9, 24, false, "a size from 9 to 24");
         size.valueProperty().addListener((obs, o, n) -> {
+            if (!isValid(size)) {
+                return;
+            }
             state.codeFontSize = n;
-            state.save();
+            state.saveSoon();
             hooks.codeFontChanged();
         });
 
@@ -147,14 +163,14 @@ final class SettingsWindow {
         wrap.setSelected(state.wrapResponse);
         wrap.selectedProperty().addListener((obs, o, n) -> {
             state.wrapResponse = n;
-            state.save();
+            state.saveSoon();
             hooks.responseViewChanged();
         });
         var numbers = new CheckBox("Line numbers in the response body");
         numbers.setSelected(state.lineNumbers);
         numbers.selectedProperty().addListener((obs, o, n) -> {
             state.lineNumbers = n;
-            state.save();
+            state.saveSoon();
             hooks.responseViewChanged();
         });
 
@@ -169,38 +185,60 @@ final class SettingsWindow {
         node.setPromptText("node (found on your PATH)");
         node.getStyleClass().add("mono");
         node.setPrefWidth(380);
-        node.textProperty().addListener((obs, o, n) -> {
-            state.nodePath = n.strip();
-            state.save();
+        // Applied on Enter or when the field loses focus, not per keystroke (SET-04).
+        var nodeProblem = hint("");
+        nodeProblem.getStyleClass().add(Styles.DANGER);
+        long[] nodeCheck = {0};
+        Runnable applyNode = () -> {
+            String typed = node.getText().strip();
+            long asked = ++nodeCheck[0];
+            // A path that is not a program is marked and not kept (SET-04); the check reads the disk, off the FX thread.
+            app.arana.run.Io.then(() -> typed.isEmpty() || isProgram(typed), ok -> {
+                if (asked != nodeCheck[0]) {
+                    return; // a newer check is on its way (PERF-03)
+                }
+                node.pseudoClassStateChanged(Styles.STATE_DANGER, !ok);
+                nodeProblem.setText(ok ? "" : "Not a program: " + typed);
+                if (ok && !typed.equals(state.nodePath)) {
+                    state.nodePath = typed;
+                    state.saveSoon();
+                }
+            }, e -> {});
+        };
+        node.setOnAction(e -> applyNode.run());
+        node.focusedProperty().addListener((obs, o, focused) -> {
+            if (!focused) {
+                applyNode.run();
+            }
         });
+        // Both buttons run their commands (KBD-01), so the palette reaches the same work.
         var browse = new Button("Browse…");
         browse.setOnAction(e -> {
-            var chooser = new FileChooser();
-            chooser.setTitle("Node.js executable");
-            var f = chooser.showOpenDialog(stage);
-            if (f != null) {
-                node.setText(f.getAbsolutePath());
-            }
+            commands.run("node.choose");
+            node.setText(state.nodePath);
         });
         var found = new Label();
         found.getStyleClass().addAll(Styles.TEXT_MUTED, Styles.TEXT_SMALL, "mono");
+        found.textProperty().bind(hooks.nodeDetection());
+        nodeFound = found;
         var detect = new Button("Detect");
-        detect.setOnAction(e -> {
-            String exe = ProcessRunner.resolveExecutable(List.of("node")).getFirst();
-            found.setText(exe.equals("node") ? "Not found on the PATH" : "Found: " + exe);
-        });
+        detect.setOnAction(e -> commands.run("node.detect"));
 
         var timeout = new Spinner<Integer>(1, 600, state.scriptTimeoutSeconds, 1);
         timeout.setEditable(true);
         timeout.setPrefWidth(100);
+        validated(timeout, 1, 600, true, "a whole number of seconds from 1 to 600");
         timeout.valueProperty().addListener((obs, o, n) -> {
+            if (!isValid(timeout)) {
+                return; // JavaFX clamps what was typed: an invalid entry changes nothing (SET-04)
+            }
             state.scriptTimeoutSeconds = n;
-            state.save();
+            state.saveSoon();
         });
 
         var grid = grid();
         grid.addRow(0, label("Node.js"), new HBox(6, node, browse, detect));
-        grid.add(found, 1, 1);
+        grid.add(new VBox(2, found, nodeProblem), 1, 1);
         grid.addRow(2, label("Script timeout"), new HBox(8, timeout, hint("seconds, per handler or pre-request script")));
         var note = hint("Response handlers (> {% %}) and pre-request scripts (< {% %}) run with Node.js, "
                 + "as in Editora. Connect and request timeouts are set per request with # @timeout and "
@@ -218,7 +256,7 @@ final class SettingsWindow {
         describe.run();
         share.selectedProperty().addListener((obs, o, n) -> {
             state.shareHistoryWithEditora = n;
-            state.save();
+            state.saveSoon();
             describe.run();
             hooks.historyPlaceChanged();
         });
@@ -240,9 +278,7 @@ final class SettingsWindow {
         remove.disableProperty().bind(list.getSelectionModel().selectedItemProperty().isNull());
         Runnable removeSelected = () -> {
             String s = list.getSelectionModel().getSelectedItem();
-            if (s != null) {
-                state.trustedFolders.remove(s);
-                state.save();
+            if (s != null && hooks.removeTrusted(s)) {
                 list.getItems().remove(s);
             }
         };
@@ -291,16 +327,90 @@ final class SettingsWindow {
         table.getStyleClass().add(Styles.DENSE);
         var filter = new TextField();
         filter.setPromptText("Filter…");
+        boolean[] filterPending = {false};
         filter.textProperty().addListener((obs, o, n) -> {
-            String q = n.toLowerCase(Locale.ROOT);
-            table.setItems(rows.filtered(r -> (r.command() + " " + r.category() + " " + r.shortcut())
-                    .toLowerCase(Locale.ROOT).contains(q)));
+            if (filterPending[0]) {
+                return; // one rebuild per pass, with the text as it is then (PERF-06)
+            }
+            filterPending[0] = true;
+            javafx.application.Platform.runLater(() -> {
+                filterPending[0] = false;
+                String q = filter.getText().toLowerCase(Locale.ROOT);
+                table.setItems(rows.filtered(r -> (r.command() + " " + r.category() + " " + r.shortcut())
+                        .toLowerCase(Locale.ROOT).contains(q)));
+            });
         });
         VBox.setVgrow(table, Priority.ALWAYS);
         return page("Keyboard", filter, table, hint("Every command is also in the command palette (Ctrl+K)."));
     }
 
     // ----------------------------------------------------------------------------------------- helpers
+
+    /** A program to run: a path to an executable file, or a name found on the PATH. Blocking: off the FX thread. */
+    private static boolean isProgram(String typed) {
+        if (typed.contains("/") || typed.contains("\\")) {
+            java.nio.file.Path p = java.nio.file.Path.of(typed);
+            return java.nio.file.Files.isRegularFile(p) && java.nio.file.Files.isExecutable(p);
+        }
+        return !com.editora.http.support.ProcessRunner.resolveExecutable(List.of(typed)).getFirst().equals(typed);
+    }
+
+    /**
+     * Marks an editable spinner whose text is not a number in {@code [min, max]} (SET-04): the field turns red and
+     * its tooltip says what it takes, instead of the value being dropped without a word.
+     */
+    private static <T extends Number> void validated(
+            Spinner<T> spinner, double min, double max, boolean whole, String takes) {
+        var editor = spinner.getEditor();
+        spinner.getProperties().put(VALID, true);
+        java.util.regex.Pattern shape = java.util.regex.Pattern.compile(whole ? "\\d+" : "\\d+(\\.\\d+)?");
+        // The text's one reading, the same for the mark and for what Enter commits: digits and a dot, whatever
+        // the locale, in range; anything else is null.
+        java.util.function.Function<String, Double> read = text -> {
+            String t = text == null ? "" : text.strip();
+            if (!shape.matcher(t).matches()) {
+                return null;
+            }
+            double v = Double.parseDouble(t);
+            return v >= min && v <= max ? v : null;
+        };
+        // What Enter or leaving the field commits goes through the factory's converter: a value that is not valid
+        // keeps the setting as it was instead of being clamped into range and saved (SET-04).
+        var factory = spinner.getValueFactory();
+        factory.setConverter(new javafx.util.StringConverter<T>() {
+            @Override
+            public String toString(T value) {
+                if (value == null) {
+                    return "";
+                }
+                double v = value.doubleValue();
+                return whole || v == Math.rint(v) ? String.valueOf((long) v) : String.valueOf(v);
+            }
+
+            @Override
+            @SuppressWarnings("unchecked")
+            public T fromString(String text) {
+                Double v = read.apply(text);
+                if (v == null) {
+                    return factory.getValue(); // not valid: the setting stays as it was
+                }
+                return (T) (whole ? (Number) Integer.valueOf(v.intValue()) : (Number) v);
+            }
+        });
+        editor.setText(factory.getConverter().toString(factory.getValue()));
+        editor.textProperty().addListener((obs, o, text) -> {
+            boolean ok = read.apply(text) != null;
+            spinner.getProperties().put(VALID, ok);
+            editor.pseudoClassStateChanged(Styles.STATE_DANGER, !ok);
+            Icons.name(spinner, ok ? "" : "Takes " + takes);
+        });
+    }
+
+    private static final String VALID = "arana.valid";
+
+    private static boolean isValid(Spinner<?> spinner) {
+        return !Boolean.FALSE.equals(spinner.getProperties().get(VALID));
+    }
 
     private static VBox page(String title, Node... content) {
         var t = new Label(title);

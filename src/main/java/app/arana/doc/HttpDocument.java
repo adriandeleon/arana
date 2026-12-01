@@ -8,9 +8,12 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Deque;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import org.jspecify.annotations.Nullable;
@@ -34,6 +37,43 @@ public final class HttpDocument {
     private @Nullable FileTime diskTime;
     private long diskSize = -1;
     private final List<Runnable> listeners = new CopyOnWriteArrayList<>();
+    private final Deque<Undo> undo = new ArrayDeque<>();
+
+    /** The most undo steps kept per file; the oldest is dropped past it (PERF-11). */
+    public static final int MAX_UNDO = 20;
+
+    /** A file's modification time and size, as last read or written. */
+    public record Stamp(@Nullable FileTime time, long size) {
+        /** Reads the file's stamp. Blocking: off the FX thread. */
+        public static Stamp of(Path path) {
+            try {
+                return new Stamp(Files.getLastModifiedTime(path), Files.size(path));
+            } catch (IOException e) {
+                return new Stamp(null, -1);
+            }
+        }
+    }
+
+    /** A file's text as read from disk, with its stamp. */
+    public record DiskText(String raw, Stamp stamp) {
+        /** Reads {@code path}. Blocking: off the FX thread. */
+        public static DiskText read(Path path) throws IOException {
+            return new DiskText(Files.readString(path, StandardCharsets.UTF_8), Stamp.of(path));
+        }
+    }
+
+    /** What a save writes, taken on the FX thread; {@link #write} runs off it. */
+    public record SaveJob(Path path, byte[] bytes, String text) {
+        /** Writes the bytes, staged and moved into place. Blocking: off the FX thread. */
+        public Stamp write() throws IOException {
+            Files.createDirectories(path.getParent());
+            AtomicFileWrite.writeIf(path, bytes, () -> true);
+            return Stamp.of(path);
+        }
+    }
+
+    /** One step the user can take back: the text before and after it. */
+    private record Undo(String label, String before, String after) {}
 
     private HttpDocument(Path path, String raw) {
         this.path = path.toAbsolutePath().normalize();
@@ -129,6 +169,12 @@ public final class HttpDocument {
 
     /** Writes the text with the file's own line ends, staged and moved into place so a crash never truncates it. */
     public void save() throws IOException {
+        SaveJob job = saveJob();
+        saved(job, job.write());
+    }
+
+    /** The bytes a save writes now, with the file's own line ends. FX thread; write them off it. */
+    public SaveJob saveJob() {
         String out = text;
         if (trailingNewline && !out.endsWith("\n")) {
             out = out + "\n";
@@ -136,10 +182,21 @@ public final class HttpDocument {
         if (!lineSeparator.equals("\n")) {
             out = out.replace("\n", lineSeparator);
         }
-        Files.createDirectories(path.getParent());
-        AtomicFileWrite.writeIf(path, out.getBytes(StandardCharsets.UTF_8), () -> true);
-        dirty = false;
-        stampDisk();
+        return new SaveJob(path, out.getBytes(StandardCharsets.UTF_8), text);
+    }
+
+    /** {@code job} is on disk with {@code stamp}: clean, unless the text changed while it was written. */
+    public void saved(SaveJob job, Stamp stamp) {
+        diskTime = stamp.time();
+        diskSize = stamp.size();
+        if (text.equals(job.text())) {
+            dirty = false;
+        }
+    }
+
+    /** Whether {@code now}, the file's stamp read off the FX thread, differs from the last read or write. */
+    public boolean differsFrom(Stamp now) {
+        return now.size() >= 0 && (!java.util.Objects.equals(now.time(), diskTime) || now.size() != diskSize);
     }
 
     /** Whether the file was changed by someone else (Editora, git, an editor) since it was read or saved. */
@@ -156,15 +213,56 @@ public final class HttpDocument {
 
     /** Reads the file again, dropping unsaved edits. */
     public void reload() throws IOException {
-        String raw = Files.readString(path, StandardCharsets.UTF_8);
+        applyDisk(DiskText.read(path));
+    }
+
+    /** Takes the text read from disk (off the FX thread), dropping unsaved edits and the undo steps. */
+    public void applyDisk(DiskText disk) {
+        String raw = disk.raw();
         lineSeparator = raw.contains("\r\n") ? "\r\n" : "\n";
         String normalized = raw.replace("\r\n", "\n");
         trailingNewline = normalized.endsWith("\n") || normalized.isEmpty();
         text = normalized;
         requests = HttpLayout.of(text);
         dirty = false;
-        stampDisk();
+        diskTime = disk.stamp().time();
+        diskSize = disk.stamp().size();
+        undo.clear();
         listeners.forEach(Runnable::run);
+    }
+
+    // ---------------------------------------------------------------------------------------------------- undo
+
+    /**
+     * Records that the change from {@code before} to the current text, named {@code label} ("Remove header
+     * Accept"), can be taken back (CONF-01: a removal with an undo needs no question).
+     */
+    public void recordUndo(String label, String before) {
+        if (before.equals(text)) {
+            return;
+        }
+        undo.push(new Undo(label, before, text));
+        while (undo.size() > MAX_UNDO) {
+            undo.removeLast();
+        }
+    }
+
+    /** What {@link #undo} would take back, while nothing has changed since: else empty. */
+    public Optional<String> undoLabel() {
+        Undo u = undo.peek();
+        return u != null && u.after().equals(text) ? Optional.of(u.label()) : Optional.empty();
+    }
+
+    /** Takes back the last recorded step, if nothing changed since; returns what it was. */
+    public Optional<String> undo() {
+        Undo u = undo.peek();
+        if (u == null || !u.after().equals(text)) {
+            return Optional.empty();
+        }
+        undo.pop();
+        text = u.before();
+        changed();
+        return Optional.of(u.label());
     }
 
     private void stampDisk() {

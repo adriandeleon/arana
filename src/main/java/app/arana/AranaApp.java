@@ -18,21 +18,17 @@ public final class AranaApp extends Application {
         AppState state = AppState.load();
         var window = new MainWindow(stage, state);
         window.show();
-        Path folder = folderFrom(getParameters().getRaw(), state);
-        if (folder != null) {
-            window.openFolder(folder);
-        }
+        // Which folder to open is a look at the disk: made off the FX thread (PERF-01).
+        app.arana.run.Io.then(() -> java.util.Optional.ofNullable(folderFrom(Main.folders, state)),
+                folder -> folder.ifPresent(window::openFolder), e -> {});
         String tour = System.getProperty("arana.tour");
         if (tour != null && !tour.isBlank()) {
-            window.runTour(Path.of(tour));
+            window.tourWhenOpen(Path.of(tour));
         }
     }
 
     private static Path folderFrom(List<String> args, AppState state) {
         for (String a : args) {
-            if (a.startsWith("-")) {
-                continue;
-            }
             Path p = Path.of(a).toAbsolutePath().normalize();
             if (Files.isDirectory(p)) {
                 return p;

@@ -18,7 +18,7 @@ public final class Workspace {
     private static final Set<String> SKIP = Set.of(
             ".git", ".hg", ".svn", "node_modules", "target", "build", "dist", "out", ".idea", ".gradle", ".venv",
             "venv", "__pycache__");
-    private static final int MAX_DEPTH = 8;
+    static final int MAX_DEPTH = 8;
 
     private final Path root;
     private final Map<Path, HttpDocument> documents = new LinkedHashMap<>();
@@ -46,7 +46,7 @@ public final class Workspace {
         Files.walkFileTree(root, Set.of(), MAX_DEPTH, new SimpleFileVisitor<>() {
             @Override
             public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) {
-                return !dir.equals(root) && SKIP.contains(String.valueOf(dir.getFileName()))
+                return !dir.equals(root) && skips(dir)
                         ? FileVisitResult.SKIP_SUBTREE
                         : FileVisitResult.CONTINUE;
             }
@@ -82,8 +82,17 @@ public final class Workspace {
         documents.putAll(next);
     }
 
+    /** Adds {@code doc}, keeping the files in the order the sidebar shows them (by relative path). */
     public void add(HttpDocument doc) {
         documents.put(doc.path(), doc);
+        var sorted = new ArrayList<>(documents.values());
+        sorted.sort((x, y) -> root.relativize(x.path()).toString().compareToIgnoreCase(root.relativize(y.path()).toString()));
+        documents.clear();
+        sorted.forEach(d -> documents.put(d.path(), d));
+    }
+
+    public HttpDocument get(Path path) {
+        return documents.get(path.toAbsolutePath().normalize());
     }
 
     public void remove(HttpDocument doc) {
@@ -92,6 +101,16 @@ public final class Workspace {
 
     public String relative(HttpDocument doc) {
         return doc.path().startsWith(root) ? root.relativize(doc.path()).toString() : doc.path().toString();
+    }
+
+    /** A folder Arana neither lists nor watches (version control, build output, dependencies). */
+    static boolean skips(Path dir) {
+        return SKIP.contains(String.valueOf(dir.getFileName()));
+    }
+
+    public static boolean isEnvFile(Path p) {
+        String n = String.valueOf(p.getFileName());
+        return n.equals("http-client.env.json") || n.equals("http-client.private.env.json");
     }
 
     public static boolean isRequestFile(Path p) {

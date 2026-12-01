@@ -15,6 +15,7 @@ show (comments, scripts, spacing) is written back exactly as it was.
 ./arana ~/my-api            # the app, on a folder of .http/.rest files (default: the last one)
 ./arana http -e dev api.http   # the command-line runner: same options, output and exit codes as `editora http`
 ./arana http --help
+./arana --version
 ```
 
 `samples/demo` has a small workspace (two `.http` files and an env file) for trying it out.
@@ -42,6 +43,9 @@ Everything is a command, every command is in the palette (**Ctrl+K**), and most 
 | Ctrl+N / Ctrl+D / F2 | New / duplicate / rename request |
 | Ctrl+Shift+Delete | Delete request |
 | Ctrl+L / Ctrl+M | Focus URL / next method |
+| Ctrl+Shift+F | Format the JSON body |
+| Ctrl+Delete / Ctrl+Space | Remove / switch off the focused header or param row |
+| Ctrl+Alt+Z | Undo a removal |
 | Ctrl+1 … Ctrl+7 | Params, Headers, Body, Auth, Options, Scripts, Source |
 | Alt+1 … Alt+5 | Response Body, Headers, Tests, Request, Notes |
 | Ctrl+Shift+C / Ctrl+Shift+I | Copy as cURL / import cURL from clipboard |
@@ -55,8 +59,11 @@ Everything is a command, every command is in the palette (**Ctrl+K**), and most 
 | F1 | All shortcuts |
 
 In the sidebar, Enter opens a request, Space sends it, F2 renames it and Delete deletes it.
-In header and param rows, Enter moves to the next field, Ctrl+Space toggles a row and
-Ctrl+Delete removes it.
+In header and param rows, Enter moves to the next field.
+
+Edits are written into the `.http` file when typing pauses, and saved in the background. Files changed by
+another program (Editora, git) are picked up as they change. Reload (Ctrl+R) asks before it throws away
+unsaved edits, and quitting asks about any edits it can't save safely.
 
 ## How the form maps to the file
 

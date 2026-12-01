@@ -187,12 +187,48 @@ public final class ResponsePane extends StackPane {
     }
 
     private void setBody(String text, Highlight.Kind kind) {
+        setBody(text, text.isEmpty() || kind == Highlight.Kind.PLAIN ? null : Highlight.spans(kind, text));
+    }
+
+    private void setBody(String text, org.fxmisc.richtext.model.@Nullable StyleSpans<java.util.Collection<String>> spans) {
         body.replaceText(text);
-        if (!text.isEmpty()) {
-            body.setStyleSpans(0, Highlight.spans(kind, text));
+        if (spans != null && !text.isEmpty()) {
+            body.setStyleSpans(0, spans);
         }
         body.moveTo(0);
         body.showParagraphAtTop(0);
+    }
+
+    /** What the body view shows: its text, and the colours worked out for it. */
+    private record Rendered(String text, org.fxmisc.richtext.model.@Nullable StyleSpans<java.util.Collection<String>> spans) {}
+
+    /** Counts body renders, so a slow render of an older response never replaces a newer one (PERF-03). */
+    private long renderGeneration;
+
+    /** Formats and colours {@code r}'s body off the FX thread (PERF-01), then shows it if it is still the latest. */
+    private void renderBody(HttpResult r) {
+        long generation = ++renderGeneration;
+        setBody("", (org.fxmisc.richtext.model.StyleSpans<java.util.Collection<String>>) null);
+        app.arana.run.Io.then(() -> {
+            HttpResponseFormat.BodyView view = HttpResponseFormat.view(r, MAX_BODY_CHARS);
+            if (view.binary()) {
+                return new Rendered("Binary response (" + HttpResponseFormat.humanSize(r.sizeBytes()) + ", "
+                        + r.contentType() + ").\nSave it with Ctrl+Shift+S.", null);
+            }
+            String text = view.text() + (view.clipped()
+                    ? "\n\n… cut at " + MAX_BODY_CHARS + " of " + view.totalChars() + " characters; save the body to see all of it."
+                    : "");
+            Highlight.Kind kind = Highlight.kindOf(r.contentType(), view.text());
+            return new Rendered(text, kind == Highlight.Kind.PLAIN || text.isEmpty() ? null : Highlight.spans(kind, text));
+        }, rendered -> {
+            if (generation == renderGeneration) {
+                setBody(rendered.text(), rendered.spans());
+            }
+        }, e -> {
+            if (generation == renderGeneration) {
+                setBody("Could not show the body: " + e.getMessage(), Highlight.Kind.PLAIN);
+            }
+        });
     }
 
     public void showEmpty(Node content) {
@@ -268,18 +304,10 @@ public final class ResponsePane extends StackPane {
         when.setText(at == null ? note : (note.isEmpty() ? "" : note + " ") + at.format(TIME));
 
         if (r.failed()) {
+            renderGeneration++;
             setBody(r.shownError(), Highlight.Kind.PLAIN);
         } else {
-            HttpResponseFormat.BodyView view = HttpResponseFormat.view(r, MAX_BODY_CHARS);
-            if (view.binary()) {
-                setBody("Binary response (" + HttpResponseFormat.humanSize(r.sizeBytes()) + ", " + r.contentType()
-                        + ").\nSave it with Ctrl+Shift+S.", Highlight.Kind.PLAIN);
-            } else {
-                String text = view.text() + (view.clipped()
-                        ? "\n\n… cut at " + MAX_BODY_CHARS + " of " + view.totalChars() + " characters; save the body to see all of it."
-                        : "");
-                setBody(text, Highlight.kindOf(r.contentType(), view.text()));
-            }
+            renderBody(r);
         }
 
         headers.setItems(FXCollections.observableArrayList(
@@ -356,7 +384,7 @@ public final class ResponsePane extends StackPane {
     private static Button iconButton(org.kordamp.ikonli.Ikon icon, String tip) {
         var b = new Button(null, new FontIcon(icon));
         b.getStyleClass().addAll(Styles.BUTTON_ICON, Styles.FLAT);
-        b.setTooltip(new Tooltip(tip));
+        Icons.name(b, tip);
         b.setFocusTraversable(false);
         return b;
     }

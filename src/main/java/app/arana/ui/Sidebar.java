@@ -126,7 +126,36 @@ public final class Sidebar extends VBox {
 
     public void setWorkspace(@Nullable Workspace ws) {
         this.workspace = ws;
-        refresh();
+        requestRefresh();
+    }
+
+    private boolean refreshPending;
+    private @Nullable Entry pendingReveal;
+
+    /** Refreshes on the next pass (once, however often asked) and then selects request {@code index} of {@code doc}. */
+    public void reveal(HttpDocument doc, int index) {
+        pendingReveal = new Entry(doc, index);
+        requestRefresh();
+    }
+
+    /**
+     * Asks for one {@link #refresh} on the next pass of the FX thread; asks that come while one is queued add
+     * nothing, so a burst of changes rebuilds the tree once (PERF-06).
+     */
+    public void requestRefresh() {
+        if (refreshPending) {
+            return;
+        }
+        refreshPending = true;
+        javafx.application.Platform.runLater(() -> {
+            refreshPending = false;
+            refresh();
+            if (pendingReveal != null) {
+                Entry e = pendingReveal;
+                pendingReveal = null;
+                select(e.doc(), e.index());
+            }
+        });
     }
 
     /** Rebuilds the rows, keeping expanded files and the selection. */

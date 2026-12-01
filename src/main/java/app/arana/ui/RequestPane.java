@@ -41,6 +41,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
+import javafx.util.Duration;
 
 import org.jspecify.annotations.Nullable;
 import org.kordamp.ikonli.javafx.FontIcon;
@@ -64,8 +65,27 @@ public final class RequestPane extends VBox {
     private final TextField url = new TextField();
     private final Button send = new Button("Send");
 
-    private final KeyValueEditor params = new KeyValueEditor("name", "value", false);
-    private final KeyValueEditor headers = new KeyValueEditor("Header-Name", "value", true);
+    private final KeyValueEditor params = new KeyValueEditor("name", "value", false, "Remove param (Ctrl+Delete)");
+    private final KeyValueEditor headers = new KeyValueEditor("Header-Name", "value", true, "Remove header (Ctrl+Delete)");
+
+    /** The Content-Type rows of the Body tab: command id suffix, title, header value. */
+    static final String[][] CONTENT_TYPES = {
+        {"json", "JSON", "application/json"},
+        {"form", "Form URL-encoded", "application/x-www-form-urlencoded"},
+        {"multipart", "Multipart form", "multipart/form-data; boundary=WebAppBoundary"},
+        {"xml", "XML", "application/xml"},
+        {"text", "Plain text", "text/plain"},
+    };
+
+    /** How long typing pauses before an edit is written into the file (PERF-08, PERF-23). */
+    static final Duration COMMIT_DELAY = Duration.millis(250);
+
+    private final javafx.animation.PauseTransition commitTimer = new javafx.animation.PauseTransition(COMMIT_DELAY);
+    /** Edits typed but not yet written into the file, by what they write ("form", "prelude"…), oldest first. */
+    private final java.util.LinkedHashMap<String, Runnable> pending = new java.util.LinkedHashMap<>();
+    private @Nullable Commands commands;
+    private java.util.function.Consumer<String> onUndoable = s -> {};
+    private String beforeRemove = "";
     private final TextArea body = new TextArea();
     private final ComboBox<AuthKind> authKind = new ComboBox<>();
     private final TextField authUser = new TextField();
@@ -140,7 +160,12 @@ public final class RequestPane extends VBox {
         tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
         tabs.getStyleClass().add(Styles.DENSE);
         VBox.setVgrow(tabs, Priority.ALWAYS);
-        tabs.getSelectionModel().selectedItemProperty().addListener((obs, o, n) -> reloadFromDoc());
+        tabs.getSelectionModel().selectedItemProperty().addListener((obs, o, n) -> {
+            flushEdits();
+            reloadPending = false; // this reload covers one queued in the same pass (PERF-06)
+            reloadFromDoc();
+        });
+        commitTimer.setOnFinished(e -> flushEdits());
 
         editor = new VBox(header, urlBar, tabs);
         VBox.setVgrow(editor, Priority.ALWAYS);
@@ -181,6 +206,7 @@ public final class RequestPane extends VBox {
 
     /** Shows request {@code index} of {@code doc}, or the empty state for null. */
     public void show(@Nullable HttpDocument doc, int index) {
+        flushEdits();
         if (this.doc != null) {
             this.doc.removeListener(docListener);
         }
@@ -195,6 +221,7 @@ public final class RequestPane extends VBox {
             doc.addListener(docListener);
         }
         if (has) {
+            reloadPending = false; // this reload covers a change queued in the same action (PERF-06)
             reloadFromDoc();
         }
     }
@@ -248,6 +275,7 @@ public final class RequestPane extends VBox {
         }
         titleEditor.setVisible(false);
         title.setVisible(true);
+        flushEdits();
         HttpLayout.Layout l = doc == null ? null : doc.request(index);
         if (commit && l != null && !titleEditor.getText().isBlank() && !titleEditor.getText().equals(title.getText())) {
             Sections.rename(doc, l, titleEditor.getText());
@@ -258,9 +286,19 @@ public final class RequestPane extends VBox {
 
     // ------------------------------------------------------------------------------------------- load / write
 
+    private boolean reloadPending;
+
     private void onDocChanged() {
         if (!writing) {
-            reloadFromDoc();
+            if (!reloadPending) {
+                reloadPending = true;
+                javafx.application.Platform.runLater(() -> {
+                    if (reloadPending) {
+                        reloadPending = false;
+                        reloadFromDoc();
+                    }
+                });
+            }
         } else {
             refreshChrome();
         }
@@ -338,17 +376,67 @@ public final class RequestPane extends VBox {
         return n == 0 ? name : name + "  " + n;
     }
 
-    /** Writes the form over the request's lines. */
+    /** Writes the form over the request's lines when typing pauses. */
     private void commitForm() {
         if (loading || doc == null) {
             return;
         }
-        HttpLayout.Layout l = doc.request(index);
-        if (l == null) {
+        schedule("form", () -> {
+            HttpLayout.Layout l = current();
+            if (l != null) {
+                form.hasTrailer = l.trailerStart() <= l.endLine();
+                form.writeTo(doc, l);
+            }
+        });
+    }
+
+    /** Views of the form (the param and header rows) to rebuild when typing pauses, by name. */
+    private final java.util.LinkedHashMap<String, Runnable> pendingViews = new java.util.LinkedHashMap<>();
+
+    /** Queues a rebuild of part of the form's view for the pause, replacing one queued under the same {@code key}. */
+    private void scheduleView(String key, Runnable rebuild) {
+        pendingViews.remove(key);
+        pendingViews.put(key, rebuild);
+        commitTimer.playFromStart();
+    }
+
+    /** Queues {@code edit} (replacing one queued under the same {@code key}) and restarts the pause timer. */
+    private void schedule(String key, Runnable edit) {
+        pending.remove(key);
+        pending.put(key, edit);
+        commitTimer.playFromStart();
+        dirtyMark.setVisible(true);
+    }
+
+    /**
+     * Writes every queued edit into the file now. Everything that reads the file — Send, Save, a switch of request
+     * or tab, a rename, quitting — calls this first, so it never reads a file behind what was typed.
+     */
+    public void flushEdits() {
+        commitTimer.stop();
+        if (!pendingViews.isEmpty()) {
+            var views = new java.util.ArrayList<>(pendingViews.values());
+            pendingViews.clear();
+            boolean was = loading;
+            loading = true;
+            try {
+                views.forEach(Runnable::run);
+            } finally {
+                loading = was;
+            }
+        }
+        if (pending.isEmpty() || doc == null) {
+            pending.clear();
             return;
         }
-        form.hasTrailer = l.trailerStart() <= l.endLine();
-        write(() -> form.writeTo(doc, l));
+        var edits = new java.util.ArrayList<>(pending.values());
+        pending.clear();
+        write(() -> edits.forEach(Runnable::run));
+    }
+
+    /** Whether typed edits are waiting to be written. */
+    public boolean hasPendingEdits() {
+        return !pending.isEmpty();
     }
 
     private void write(Runnable edit) {
@@ -369,6 +457,23 @@ public final class RequestPane extends VBox {
     // ------------------------------------------------------------------------------------------------- wiring
 
     private void wire() {
+        // A removed row can be taken back (CONF-01): the file's text before and after it is recorded.
+        for (var editor : List.of(headers, params)) {
+            String what = editor == headers ? "header" : "param";
+            editor.setOnBeforeRemove(() -> {
+                flushEdits();
+                beforeRemove = doc == null ? "" : doc.text();
+            });
+            editor.setOnRemoved(h -> {
+                if (doc == null) {
+                    return;
+                }
+                flushEdits();
+                String label = "Remove " + what + (h.name.isBlank() ? "" : " " + h.name.strip());
+                doc.recordUndo(label, beforeRemove);
+                onUndoable.accept(label);
+            });
+        }
         method.valueProperty().addListener((obs, o, n) -> {
             if (!loading && n != null && !n.equals(form.method)) {
                 form.method = n;
@@ -380,12 +485,8 @@ public final class RequestPane extends VBox {
                 return;
             }
             form.url = n;
-            loading = true;
-            try {
-                params.setItems(paramRows());
-            } finally {
-                loading = false;
-            }
+            // The param rows follow the URL when typing pauses, not on every keystroke (PERF-06, PERF-08).
+            scheduleView("params", () -> params.setItems(paramRows()));
             commitForm();
         });
         params.setOnChange(() -> {
@@ -469,23 +570,18 @@ public final class RequestPane extends VBox {
 
         var type = new MenuButton("Content-Type");
         type.getStyleClass().addAll(Styles.FLAT, Styles.SMALL);
-        for (String[] t : new String[][] {
-                {"JSON", "application/json"},
-                {"Form URL-encoded", "application/x-www-form-urlencoded"},
-                {"Multipart form", "multipart/form-data; boundary=WebAppBoundary"},
-                {"XML", "application/xml"},
-                {"Plain text", "text/plain"},
-                {"GraphQL (as JSON)", "application/json"}}) {
-            var item = new MenuItem(t[0] + "   " + t[1]);
-            item.setOnAction(e -> setHeader("Content-Type", t[1]));
+        // Each row and button runs its command (KBD-01): the palette and the keys reach the same work.
+        for (String[] t : CONTENT_TYPES) {
+            var item = new MenuItem(t[1] + "   " + t[2]);
+            item.setOnAction(e -> run("request.contentType." + t[0]));
             type.getItems().add(item);
         }
         var format = new Button("Format JSON");
         format.getStyleClass().addAll(Styles.FLAT, Styles.SMALL);
-        format.setOnAction(e -> body.setText(Json.pretty(body.getText())));
+        format.setOnAction(e -> run("request.formatJson"));
         var file = new Button("Send a file…");
         file.getStyleClass().addAll(Styles.FLAT, Styles.SMALL);
-        file.setOnAction(e -> chooseBodyFile());
+        file.setOnAction(e -> run("request.bodyFromFile"));
         var spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
         var hint = new Label("Tip: < ./file.json sends a file");
@@ -503,7 +599,53 @@ public final class RequestPane extends VBox {
         return box;
     }
 
-    private void chooseBodyFile() {
+    /** The registry the toolbar buttons run their commands through (set by the window). */
+    public void setCommands(Commands commands) {
+        this.commands = commands;
+    }
+
+    /** Called with a description ("Removed header Accept") when a step that can be undone was taken. */
+    public void setOnUndoable(java.util.function.Consumer<String> onUndoable) {
+        this.onUndoable = onUndoable;
+    }
+
+    private void run(String id) {
+        if (commands != null) {
+            commands.run(id);
+        }
+    }
+
+    /** Pretty-prints the body when it is JSON; the parsing runs off the FX thread (PERF-01). */
+    public void formatJson() {
+        String text = body.getText();
+        app.arana.run.Io.then(() -> Json.pretty(text), pretty -> {
+            if (body.getText().equals(text) && !pretty.equals(text)) {
+                body.setText(pretty);
+            }
+        }, e -> {});
+    }
+
+    /** Sets the Content-Type header to {@code value}. */
+    public void setContentType(String value) {
+        setHeader("Content-Type", value);
+    }
+
+    /** Whether a header or param row has the focus (the row commands act on it). */
+    public boolean hasFocusedRow() {
+        return headers.hasFocusedRow() || params.hasFocusedRow();
+    }
+
+    /** Removes the focused header or param row; it can be undone. */
+    public void removeFocusedRow() {
+        (headers.hasFocusedRow() ? headers : params).removeFocused();
+    }
+
+    /** Switches the focused header row on or off. */
+    public void toggleFocusedRow() {
+        headers.toggleFocused();
+    }
+
+    public void chooseBodyFile() {
         if (doc == null) {
             return;
         }
@@ -608,12 +750,7 @@ public final class RequestPane extends VBox {
         };
         form.setAuth(new Auth(k, authUser.getText(), secret));
         commitForm();
-        loading = true;
-        try {
-            headers.setItems(form.headers);
-        } finally {
-            loading = false;
-        }
+        scheduleView("headers", () -> headers.setItems(form.headers));
     }
 
     // -------------------------------------------------------------------------------------------- options tab
@@ -656,10 +793,7 @@ public final class RequestPane extends VBox {
         }
         timeout.textProperty().addListener((obs, o, n) -> writeValueDirective("timeout", n));
         connectTimeout.textProperty().addListener((obs, o, n) -> writeValueDirective("connection-timeout", n));
-        referenceName.textProperty().addListener((obs, o, n) -> {
-            writeValueDirective("name", n);
-            refreshChrome();
-        });
+        referenceName.textProperty().addListener((obs, o, n) -> writeValueDirective("name", n));
         var note = new Label("Options are # @ lines above the request line, shared with Editora. "
                 + "Checks (# @assert) and captures (# @capture) are edited in Scripts.");
         note.getStyleClass().addAll(Styles.TEXT_MUTED, Styles.TEXT_SMALL);
@@ -679,7 +813,12 @@ public final class RequestPane extends VBox {
             value = typed == null || typed.isBlank() ? null : typed.strip();
         }
         String v = value;
-        write(() -> Sections.setDirective(doc, l, name, v));
+        schedule("directive:" + name, () -> {
+            HttpLayout.Layout now = current();
+            if (now != null) {
+                Sections.setDirective(doc, now, name, v);
+            }
+        });
     }
 
     private static Label hint(String text) {
@@ -705,15 +844,23 @@ public final class RequestPane extends VBox {
                 %}
                 >> ./last-response.json""");
         prelude.textProperty().addListener((obs, o, n) -> {
-            HttpLayout.Layout l = current();
-            if (!loading && l != null) {
-                write(() -> Sections.setPrelude(doc, l, n));
+            if (!loading && current() != null) {
+                schedule("prelude", () -> {
+                    HttpLayout.Layout l = current();
+                    if (l != null) {
+                        Sections.setPrelude(doc, l, prelude.getText());
+                    }
+                });
             }
         });
         trailer.textProperty().addListener((obs, o, n) -> {
-            HttpLayout.Layout l = current();
-            if (!loading && l != null) {
-                write(() -> Sections.setTrailer(doc, l, n));
+            if (!loading && current() != null) {
+                schedule("trailer", () -> {
+                    HttpLayout.Layout l = current();
+                    if (l != null) {
+                        Sections.setTrailer(doc, l, trailer.getText());
+                    }
+                });
             }
         });
         var top = labelled("Before the request — directives, checks, captures, variables and pre-request scripts", prelude);
@@ -737,9 +884,13 @@ public final class RequestPane extends VBox {
     private Node buildSource() {
         source.getStyleClass().addAll("mono", "code-area");
         source.textProperty().addListener((obs, o, n) -> {
-            HttpLayout.Layout l = current();
-            if (!loading && l != null) {
-                write(() -> Sections.setSource(doc, l, n));
+            if (!loading && current() != null) {
+                schedule("source", () -> {
+                    HttpLayout.Layout l = current();
+                    if (l != null) {
+                        Sections.setSource(doc, l, source.getText());
+                    }
+                });
             }
         });
         var l = new Label("This request's lines in " + "the .http file — exactly what Editora sees.");

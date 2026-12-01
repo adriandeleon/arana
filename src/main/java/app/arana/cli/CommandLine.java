@@ -1,0 +1,67 @@
+package app.arana.cli;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Arana's command line, parsed before the toolkit starts (CLI-01, CLI-12). Pure: no toolkit, no I/O, so
+ * {@code --help} and {@code --version} work without a display and every case is unit-tested. Adapted from the
+ * Pauta app template's {@code cli/CommandLine}.
+ *
+ * <p>{@code arana http …} and {@code arana run …} are a subcommand with options of their own (the .http runner);
+ * {@code Main} hands them on before this parser runs.
+ *
+ * @param folders the folders or .http files named, to open (a lone {@code -} and everything after {@code --} is one)
+ * @param error   why the arguments were rejected, or null
+ */
+public record CommandLine(boolean help, boolean version, List<String> folders, @Nullable String error) {
+
+    public static CommandLine parse(String[] args) {
+        boolean help = false;
+        boolean version = false;
+        List<String> folders = new ArrayList<>();
+        boolean onlyFiles = false;
+        for (int i = 0; i < args.length; i++) {
+            String arg = args[i];
+            if (onlyFiles || !arg.startsWith("-") || arg.equals("-")) {
+                folders.add(arg);
+                continue;
+            }
+            switch (arg) {
+                case "--" -> onlyFiles = true;
+                case "-h", "--help" -> help = true;
+                case "-v", "-V", "--version" -> version = true;
+                // JVM options a launcher can leave among the program's arguments: skipped with their value,
+                // never refused, never taken for a folder.
+                case "--add-exports", "--add-opens", "-p" -> i++;
+                default -> {
+                    if (arg.startsWith("--add-exports=") || arg.startsWith("--add-opens=")) {
+                        continue;
+                    }
+                    return new CommandLine(false, false, List.of(), "unknown option " + arg);
+                }
+            }
+        }
+        return new CommandLine(help, version, List.copyOf(folders), null);
+    }
+
+    /** The {@code --help} text. Plain English, not translated. */
+    public static String usage() {
+        return """
+                Usage: arana [options] [FOLDER | FILE.http]
+                       arana http [options] FILE...
+
+                A keyboard-first desktop HTTP client for .http files, compatible with Editora.
+
+                Options:
+                  -h, --help        Show this help and exit
+                  -v, -V, --version Show the version and exit
+                  --                Treat every following argument as a folder or file
+
+                Commands:
+                  http, run         Run .http files from the command line (`arana http --help`)
+                """;
+    }
+}

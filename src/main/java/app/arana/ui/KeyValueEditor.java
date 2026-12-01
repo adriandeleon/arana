@@ -6,39 +6,54 @@ import atlantafx.base.theme.Styles;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
+import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
-import javafx.scene.control.Tooltip;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
+import org.jspecify.annotations.Nullable;
 import org.kordamp.ikonli.javafx.FontIcon;
 import org.kordamp.ikonli.material2.Material2AL;
 
 /**
- * Editable name/value rows with a blank row at the bottom that becomes real as you type. Keyboard: Enter moves
- * to the next field, Ctrl+Space switches a row on or off, Ctrl+Delete removes it.
+ * Editable name/value rows with a blank row at the bottom that becomes real as you type. Enter moves to the next
+ * field. Removing a row and switching one on or off are commands (the window registers them; the row's own
+ * button calls the same {@link #remove}), so they work from the keyboard and the palette.
+ *
+ * <p>At most {@value #MAX_ROWS} rows are built (PERF-08); a request with more is edited in the Source tab.
  */
 public class KeyValueEditor extends ScrollPane {
+
+    /** The most rows built; past it the rest are listed as a count and edited in Source. */
+    static final int MAX_ROWS = 100;
+
     private final VBox rows = new VBox(4);
     private final String keyPrompt;
     private final String valuePrompt;
     private final boolean toggles;
+    private final String removeName;
     private List<Header> items = new ArrayList<>();
     private Runnable onChange = () -> {};
+    private Consumer<Header> onRemoved = h -> {};
+    private Runnable onBeforeRemove = () -> {};
 
-    public KeyValueEditor(String keyPrompt, String valuePrompt, boolean toggles) {
+    /** {@code removeName} names each row's remove button for the tooltip and screen readers (TBAR-01). */
+    public KeyValueEditor(String keyPrompt, String valuePrompt, boolean toggles, String removeName) {
         this.keyPrompt = keyPrompt;
         this.valuePrompt = valuePrompt;
         this.toggles = toggles;
+        this.removeName = removeName;
         rows.setPadding(new Insets(10));
         setContent(rows);
         setFitToWidth(true);
@@ -49,25 +64,94 @@ public class KeyValueEditor extends ScrollPane {
         this.onChange = onChange;
     }
 
+    /** Called before a row is removed, while the list still holds it. */
+    public void setOnBeforeRemove(Runnable onBeforeRemove) {
+        this.onBeforeRemove = onBeforeRemove;
+    }
+
+    /** Called after a row was removed (the change handler has run), with the row's header. */
+    public void setOnRemoved(Consumer<Header> onRemoved) {
+        this.onRemoved = onRemoved;
+    }
+
     /** Binds the editor to a live list; edits change the list in place, then call the change handler. */
     public void setItems(List<Header> items) {
         this.items = items;
         rows.getChildren().clear();
-        items.forEach(h -> rows.getChildren().add(row(h, false)));
-        rows.getChildren().add(row(new Header(), true));
+        int shown = Math.min(items.size(), MAX_ROWS);
+        for (int i = 0; i < shown; i++) {
+            rows.getChildren().add(row(items.get(i), false));
+        }
+        if (items.size() > MAX_ROWS) {
+            var more = new Label((items.size() - MAX_ROWS) + " more — edit them in the Source tab (Ctrl+7)");
+            more.getStyleClass().addAll(Styles.TEXT_MUTED, Styles.TEXT_SMALL);
+            rows.getChildren().add(more);
+        } else {
+            rows.getChildren().add(row(new Header(), true));
+        }
     }
 
     /** Focuses the first field (for the tab shortcuts). */
     public void focusFirst() {
         if (!rows.getChildren().isEmpty() && rows.getChildren().getFirst() instanceof HBox row) {
-            row.getChildren().stream().filter(n -> n instanceof TextField).findFirst().ifPresent(n -> n.requestFocus());
+            row.getChildren().stream().filter(n -> n instanceof TextField).findFirst().ifPresent(Node::requestFocus);
+        }
+    }
+
+    /** The real row (not the blank one) that holds the keyboard focus, or null. */
+    private @Nullable HBox focusedRow() {
+        Node focus = getScene() == null ? null : getScene().getFocusOwner();
+        for (Node n = focus; n != null; n = n.getParent()) {
+            if (n instanceof HBox row && row.getParent() == rows && row.getUserData() instanceof Header h
+                    && items.contains(h)) {
+                return row;
+            }
+        }
+        return null;
+    }
+
+    /** Whether a real row has the focus: the remove and on/off commands act on it. */
+    public boolean hasFocusedRow() {
+        return focusedRow() != null;
+    }
+
+    /** Removes the row that has the focus (the remove command). */
+    public void removeFocused() {
+        HBox row = focusedRow();
+        if (row != null) {
+            remove(row);
+        }
+    }
+
+    /** Switches the focused row on or off (the on/off command). */
+    public void toggleFocused() {
+        HBox row = focusedRow();
+        if (row != null && toggles && row.getChildren().getFirst() instanceof CheckBox enabled) {
+            enabled.setSelected(!enabled.isSelected());
+        }
+    }
+
+    /** Removes {@code row}: what the remove command and the row's own button both do. */
+    private void remove(HBox row) {
+        if (!(row.getUserData() instanceof Header h) || !items.contains(h)) {
+            return;
+        }
+        onBeforeRemove.run();
+        int at = rows.getChildren().indexOf(row);
+        items.remove(h);
+        rows.getChildren().remove(row);
+        onChange.run();
+        onRemoved.accept(h);
+        if (!rows.getChildren().isEmpty()
+                && rows.getChildren().get(Math.min(at, rows.getChildren().size() - 1)) instanceof HBox next) {
+            next.getChildren().get(1).requestFocus();
         }
     }
 
     private HBox row(Header h, boolean placeholder) {
         var enabled = new CheckBox();
         enabled.setSelected(h.enabled);
-        enabled.setTooltip(new Tooltip("On or off (Ctrl+Space)"));
+        Icons.name(enabled, "On or off (Ctrl+Space)");
         enabled.setVisible(toggles);
         enabled.setManaged(toggles);
         enabled.setFocusTraversable(false);
@@ -86,11 +170,12 @@ public class KeyValueEditor extends ScrollPane {
 
         var delete = new Button(null, new FontIcon(Material2AL.CLOSE));
         delete.getStyleClass().addAll(Styles.BUTTON_ICON, Styles.FLAT, Styles.SMALL);
-        delete.setTooltip(new Tooltip("Remove (Ctrl+Delete)"));
+        Icons.name(delete, removeName);
         delete.setFocusTraversable(false);
 
         var row = new HBox(6, enabled, key, value, delete);
         row.setAlignment(Pos.CENTER_LEFT);
+        row.setUserData(h);
 
         boolean[] isPlaceholder = {placeholder};
         Runnable promote = () -> {
@@ -99,7 +184,9 @@ public class KeyValueEditor extends ScrollPane {
                 items.add(h);
                 enabled.setDisable(false);
                 delete.setVisible(true);
-                rows.getChildren().add(row(new Header(), true));
+                if (items.size() < MAX_ROWS) {
+                    rows.getChildren().add(row(new Header(), true));
+                }
             }
         };
         enabled.setDisable(placeholder);
@@ -121,29 +208,11 @@ public class KeyValueEditor extends ScrollPane {
             promote.run();
             onChange.run();
         });
-        Runnable remove = () -> {
-            if (isPlaceholder[0]) {
-                return;
-            }
-            int at = rows.getChildren().indexOf(row);
-            items.remove(h);
-            rows.getChildren().remove(row);
-            onChange.run();
-            if (rows.getChildren().get(Math.min(at, rows.getChildren().size() - 1)) instanceof HBox next) {
-                next.getChildren().get(1).requestFocus();
-            }
-        };
-        delete.setOnAction(e -> remove.run());
+        delete.setOnAction(e -> remove(row));
 
         for (TextField f : List.of(key, value)) {
             f.addEventFilter(KeyEvent.KEY_PRESSED, e -> {
-                if (e.getCode() == KeyCode.SPACE && e.isControlDown() && toggles && !isPlaceholder[0]) {
-                    enabled.setSelected(!enabled.isSelected());
-                    e.consume();
-                } else if (e.getCode() == KeyCode.DELETE && e.isControlDown()) {
-                    remove.run();
-                    e.consume();
-                } else if (e.getCode() == KeyCode.ENTER && !e.isControlDown() && !e.isAltDown()) {
+                if (e.getCode() == KeyCode.ENTER && !e.isControlDown() && !e.isAltDown()) {
                     if (f == key) {
                         value.requestFocus();
                     } else {

@@ -47,7 +47,21 @@ public final class Runner {
     public enum Answer { ALLOW_ONCE, TRUST_FOLDER, REFUSE }
 
     private final HttpClientService service = new HttpClientService(Platform::runLater);
-    private final Map<Path, CapturedResponses> sessions = new HashMap<>();
+    /**
+     * Run All's: its callbacks stay on the worker, so progress goes straight into the caller's batcher instead of
+     * one {@code runLater} per request (PERF-07); the final result is handed to the FX thread here.
+     */
+    private final HttpClientService batchService = new HttpClientService(Runnable::run);
+
+    /** The most files whose chaining session is kept (PERF-11); the least recently used is dropped. */
+    static final int MAX_SESSIONS = 50;
+
+    private final Map<Path, CapturedResponses> sessions = new java.util.LinkedHashMap<>(16, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<Path, CapturedResponses> eldest) {
+            return size() > MAX_SESSIONS;
+        }
+    };
     private final AppState state;
     private final Prompts prompts;
     private final Supplier<@Nullable Path> projectRoot;
@@ -60,14 +74,41 @@ public final class Runner {
         this.history = history;
     }
 
-    /** The env files Editora would use for {@code doc}. */
+    /** The env files Editora would use for {@code doc}. Blocking (reads them): off the FX thread. */
     public HttpEnvironments.EnvFiles envFiles(HttpDocument doc) {
         return HttpEnvironments.read(HttpEnvironments.forFile(doc.path(), projectRoot.get()));
     }
 
-    /** The folder holding {@code doc}'s env files, where new ones are created. */
+    /** The folder holding {@code doc}'s env files, where new ones are created. Blocking: off the FX thread. */
     public Path envDir(HttpDocument doc) {
         return HttpEnvironments.envDir(doc.path(), projectRoot.get());
+    }
+
+    /** {@code doc}'s env files as last read off the FX thread (FX thread only), or null before the first read. */
+    private final Map<Path, HttpEnvironments.EnvFiles> envCache = new HashMap<>();
+
+    public HttpEnvironments.@Nullable EnvFiles cachedEnv(HttpDocument doc) {
+        return envCache.get(doc.path());
+    }
+
+    /** Reads {@code doc}'s env files off the FX thread, keeps them, then runs {@code then} on the FX thread. */
+    public void loadEnv(HttpDocument doc, Runnable then) {
+        long asked = envGeneration;
+        Io.then(() -> envFiles(doc), files -> {
+            if (asked == envGeneration) { // not forgotten since: an env file did not change meanwhile (PERF-03)
+                envCache.put(doc.path(), files);
+            }
+            then.run();
+        }, e -> then.run());
+    }
+
+    /** Counts forgets, so an env read begun before an env file changed is not kept. */
+    private long envGeneration;
+
+    /** An env file changed: every file's environments are read again when next shown. */
+    public void forgetEnvironments() {
+        envGeneration++;
+        envCache.clear();
     }
 
     /** The environment chosen for {@code doc}: the one in its (shared) history, else Arana's own choice. */
@@ -81,8 +122,8 @@ public final class Runner {
 
     public void setEnvironment(HttpDocument doc, String env) {
         String e = env == null ? "" : env;
-        state.environments.put(doc.path().toString(), e);
-        state.save();
+        state.chooseEnvironment(doc.path().toString(), e);
+        state.saveSoon();
         history.setEnvironment(doc, e);
     }
 
@@ -106,8 +147,9 @@ public final class Runner {
             HttpDocument doc, IntConsumer onStart, Consumer<List<HttpExchange>> done) {
         List<HttpFile.Parsed> parsed =
                 doc.requests().stream().map(l -> HttpFile.parseRequest(l.request())).toList();
-        return service.runAll(
-                parsed, environmentOf(doc), doc.folder(), session(doc), secretGate(doc), scripts(doc), onStart, done);
+        return batchService.runAll(
+                parsed, environmentOf(doc), doc.folder(), session(doc), secretGate(doc), scripts(doc), onStart,
+                results -> Platform.runLater(() -> done.accept(results)));
     }
 
     /** Read on the worker for each run, as Editora does, so an env file edited in another app is seen at once. */
@@ -169,7 +211,7 @@ public final class Runner {
             case TRUST_FOLDER -> {
                 Platform.runLater(() -> {
                     state.trust(folder);
-                    state.save();
+                    state.saveSoon();
                 });
                 yield SecretGate.Verdict.ALLOWED;
             }
@@ -191,7 +233,15 @@ public final class Runner {
         return answer.join();
     }
 
+    /** Another folder was opened: the sessions and environments of the last one go. */
+    public void forgetFolder() {
+        sessions.clear();
+        envGeneration++;
+        envCache.clear();
+    }
+
     public void shutdown() {
+        batchService.shutdown();
         service.shutdown();
     }
 

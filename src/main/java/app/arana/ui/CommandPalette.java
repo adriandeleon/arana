@@ -59,6 +59,8 @@ public final class CommandPalette extends StackPane {
     private final Supplier<List<Item>> environments;
     private Supplier<List<Item>> history = List::of;
     private List<Item> pool = List.of();
+    /** The rows of an open pick ({@link #pick}), or null for the usual commands, requests and environments. */
+    private @Nullable List<Item> picking;
     private @Nullable Node returnFocus;
 
     private record Scored(Item item, int score) {}
@@ -95,7 +97,7 @@ public final class CommandPalette extends StackPane {
                 hide();
             }
         });
-        search.textProperty().addListener((obs, o, n) -> filter());
+        search.textProperty().addListener((obs, o, n) -> requestFilter());
         search.addEventFilter(KeyEvent.KEY_PRESSED, e -> {
             switch (e.getCode()) {
                 case ESCAPE -> {
@@ -148,18 +150,51 @@ public final class CommandPalette extends StackPane {
         return isVisible();
     }
 
+    /** Opens the palette on {@code items} alone, with {@code prompt}: a choice a command asks for. */
+    public void pick(String prompt, List<Item> items) {
+        picking = List.copyOf(items);
+        returnFocus = getScene() == null ? null : getScene().getFocusOwner();
+        setManaged(true);
+        setVisible(true);
+        search.setPromptText(prompt);
+        search.setText("");
+        requestFilter();
+        search.requestFocus();
+    }
+
+    private boolean filterPending;
+
+    /**
+     * Rebuilds the list on the next pass of the FX thread, once however many changes ask for it in one action
+     * (PERF-06): setting the text and opening the palette ask together.
+     */
+    private void requestFilter() {
+        if (filterPending) {
+            return;
+        }
+        filterPending = true;
+        javafx.application.Platform.runLater(() -> {
+            if (filterPending) { // Enter may have filtered already
+                filterPending = false;
+                filter();
+            }
+        });
+    }
+
     public void show(Mode mode) {
+        picking = null;
         returnFocus = getScene() == null ? null : getScene().getFocusOwner();
         setManaged(true);
         setVisible(true);
         search.setPromptText(mode.prompt);
         search.setText(mode.prefix);
-        filter();
+        requestFilter();
         search.requestFocus();
         search.end();
     }
 
     public void hide() {
+        picking = null;
         setVisible(false);
         setManaged(false);
         if (returnFocus != null && returnFocus.getScene() != null) {
@@ -178,7 +213,11 @@ public final class CommandPalette extends StackPane {
             }
         }
         List<Item> items = new ArrayList<>();
-        switch (mode) {
+        if (picking != null) {
+            items.addAll(picking);
+            mode = null;
+        }
+        if (mode != null) switch (mode) {
             case COMMANDS -> items.addAll(commands.get());
             case REQUESTS -> items.addAll(requests.get());
             case ENVIRONMENTS -> items.addAll(environments.get());
@@ -249,6 +288,10 @@ public final class CommandPalette extends StackPane {
     }
 
     private void runSelected() {
+        if (filterPending) {
+            filterPending = false;
+            filter(); // Enter typed before the queued rebuild ran: act on what the text matches now
+        }
         Scored s = list.getSelectionModel().getSelectedItem();
         if (s == null) {
             return;

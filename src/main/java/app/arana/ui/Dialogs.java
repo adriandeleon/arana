@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Optional;
 
 import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
@@ -68,13 +69,49 @@ final class Dialogs {
                 "They run with Node.js on this computer.\n\nFolder: " + folder);
     }
 
-    static boolean confirm(Window owner, String title, String text, String okLabel) {
-        var ok = new ButtonType(okLabel, ButtonBar.ButtonData.OK_DONE);
-        var alert = new Alert(Alert.AlertType.CONFIRMATION, text, ok, ButtonType.CANCEL);
+    /**
+     * The one question before a destructive action. The action button names the action in the {@code danger}
+     * style; Cancel is the default button and has the focus when the dialog opens, so Enter keeps what the user
+     * has (CONF-03, CONF-13). Escape and the close button answer Cancel. True only for the action button.
+     */
+    static boolean confirm(Window owner, String title, String text, String actionLabel) {
+        var action = new ButtonType(actionLabel, ButtonBar.ButtonData.OK_DONE);
+        var cancel = new ButtonType("Cancel", ButtonBar.ButtonData.CANCEL_CLOSE);
+        var alert = new Alert(Alert.AlertType.CONFIRMATION, text, action, cancel);
         alert.initOwner(owner);
         alert.setTitle(title);
         alert.setHeaderText(null);
-        return alert.showAndWait().filter(b -> b == ok).isPresent();
+        Button act = (Button) alert.getDialogPane().lookupButton(action);
+        act.getStyleClass().add(Styles.DANGER);
+        act.setDefaultButton(false);
+        ((Button) alert.getDialogPane().lookupButton(cancel)).setDefaultButton(true);
+        return alert.showAndWait().filter(b -> b == action).isPresent();
+    }
+
+    /** What to do with unsaved edits to a file that also changed on disk, as the app quits. */
+    enum Unsaved { SAVE, DISCARD, CANCEL }
+
+    /**
+     * Asks about {@code file}'s unsaved edits when the file also changed on disk: Save (the default, CONF-05)
+     * writes Arana's version over the other one, Don't Save drops Arana's edits, Cancel stops the quit.
+     */
+    static Unsaved unsavedOnQuit(Window owner, String file) {
+        var save = new ButtonType("Save mine", ButtonBar.ButtonData.YES);
+        var discard = new ButtonType("Don't Save", ButtonBar.ButtonData.NO);
+        var cancel = new ButtonType("Cancel", ButtonBar.ButtonData.CANCEL_CLOSE);
+        var alert = new Alert(Alert.AlertType.WARNING,
+                file + " has unsaved changes here, and it was also changed on disk by another program.\n"
+                        + "Save mine replaces the other changes with yours.",
+                save, discard, cancel);
+        alert.initOwner(owner);
+        alert.setTitle("Unsaved changes");
+        alert.setHeaderText("Save your changes to " + file + "?");
+        Button dont = (Button) alert.getDialogPane().lookupButton(discard);
+        dont.getStyleClass().add(Styles.DANGER);
+        dont.setDefaultButton(false);
+        ((Button) alert.getDialogPane().lookupButton(save)).setDefaultButton(true);
+        var answer = alert.showAndWait().orElse(cancel);
+        return answer == save ? Unsaved.SAVE : answer == discard ? Unsaved.DISCARD : Unsaved.CANCEL;
     }
 
     static Optional<String> ask(Window owner, String title, String label, String initial) {
@@ -98,20 +135,55 @@ final class Dialogs {
      * Edits {@code http-client.env.json} and {@code http-client.private.env.json} in {@code dir} — the same files,
      * in the same folder, Editora reads. Saves only valid JSON; an empty private file is not created.
      */
-    static boolean editEnvironments(Window owner, Path dir) {
-        Path pub = dir.resolve(HttpEnv.PUBLIC_FILE);
-        Path priv = dir.resolve(HttpEnv.PRIVATE_FILE);
-        var pubArea = envArea(read(pub, """
-                {
-                  "dev": {
-                    "base_url": "http://localhost:8080"
-                  },
-                  "prod": {
-                    "base_url": "https://api.example.com"
-                  }
+    /** The two env files of a folder, as text. */
+    record EnvTexts(Path dir, String publicJson, String privateJson) {
+        /** Reads them (an absent public file gets an example). Blocking: off the FX thread. */
+        static EnvTexts read(Path dir) {
+            return new EnvTexts(dir, Dialogs.read(dir.resolve(HttpEnv.PUBLIC_FILE), EXAMPLE), Dialogs.read(dir.resolve(HttpEnv.PRIVATE_FILE), ""));
+        }
+
+        /** Writes them; an empty private file is not created. Blocking: off the FX thread. */
+        void write() throws IOException {
+            Dialogs.write(dir.resolve(HttpEnv.PUBLIC_FILE), publicJson);
+            Dialogs.write(dir.resolve(HttpEnv.PRIVATE_FILE), privateJson);
+        }
+
+        /** The first file that is not JSON, with why; null when both are. Off the FX thread. */
+        String problem() {
+            var mapper = new ObjectMapper();
+            for (String[] f : new String[][] {{HttpEnv.PUBLIC_FILE, publicJson}, {HttpEnv.PRIVATE_FILE, privateJson}}) {
+                if (f[1].isBlank()) {
+                    continue;
                 }
-                """));
-        var privArea = envArea(read(priv, ""));
+                try {
+                    mapper.readTree(f[1]);
+                } catch (IOException ex) {
+                    return f[0] + ": " + ex.getMessage();
+                }
+            }
+            return null;
+        }
+    }
+
+    private static final String EXAMPLE = """
+            {
+              "dev": {
+                "base_url": "http://localhost:8080"
+              },
+              "prod": {
+                "base_url": "https://api.example.com"
+              }
+            }
+            """;
+
+    /**
+     * Edits {@code http-client.env.json} and {@code http-client.private.env.json} — the same files, in the same
+     * folder, Editora reads. Returns the edited texts, checked to be JSON off the FX thread; the caller writes them.
+     */
+    static Optional<EnvTexts> editEnvironments(Window owner, EnvTexts current) {
+        Path dir = current.dir();
+        var pubArea = envArea(current.publicJson());
+        var privArea = envArea(current.privateJson());
         privArea.setPromptText("""
                 {
                   "dev": { "token": "…" }
@@ -140,32 +212,33 @@ final class Dialogs {
         dialog.getDialogPane().setContent(box);
         var save = new ButtonType("Save", ButtonBar.ButtonData.OK_DONE);
         dialog.getDialogPane().getButtonTypes().setAll(save, ButtonType.CANCEL);
-        var mapper = new ObjectMapper();
-        dialog.getDialogPane().lookupButton(save).addEventFilter(javafx.event.ActionEvent.ACTION, e -> {
-            for (var area : List.of(pubArea, privArea)) {
-                if (area.getText().isBlank()) {
-                    continue;
-                }
-                try {
-                    mapper.readTree(area.getText());
-                } catch (IOException ex) {
-                    error.setText((area == pubArea ? HttpEnv.PUBLIC_FILE : HttpEnv.PRIVATE_FILE) + ": " + ex.getMessage());
-                    e.consume();
-                    return;
-                }
+        boolean[] checked = {false};
+        var saveButton = dialog.getDialogPane().lookupButton(save);
+        saveButton.addEventFilter(javafx.event.ActionEvent.ACTION, e -> {
+            if (checked[0]) {
+                return; // checked and fine: let the dialog close
             }
+            e.consume();
+            var edited = new EnvTexts(dir, pubArea.getText(), privArea.getText());
+            saveButton.setDisable(true);
+            error.setText("Checking…");
+            app.arana.run.Io.then(edited::problem, problem -> {
+                saveButton.setDisable(false);
+                if (problem != null) {
+                    error.setText(problem);
+                } else {
+                    checked[0] = true;
+                    ((Button) saveButton).fire();
+                }
+            }, ex -> {
+                saveButton.setDisable(false);
+                error.setText(String.valueOf(ex.getMessage()));
+            });
         });
         if (dialog.showAndWait().filter(b -> b == save).isEmpty()) {
-            return false;
+            return Optional.empty();
         }
-        try {
-            write(pub, pubArea.getText());
-            write(priv, privArea.getText());
-            return true;
-        } catch (IOException e) {
-            error(owner, "Environments", "Could not save: " + e.getMessage());
-            return false;
-        }
+        return Optional.of(new EnvTexts(dir, pubArea.getText(), privArea.getText()));
     }
 
     private static TextArea envArea(String text) {
