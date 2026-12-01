@@ -18,7 +18,8 @@ show (comments, scripts, spacing) is written back exactly as it was.
 ```
 
 `samples/demo` has a small workspace (two `.http` files and an env file) for trying it out.
-It expects a server on `127.0.0.1:8765`.
+Start its echo server with `python3 samples/demo/server.py`, then open the folder:
+`./arana samples/demo`.
 
 `mvn javafx:run` starts the app too. `mvn verify` runs the tests.
 The engine must be installed first: `mvn install` in `../editora-http`.
