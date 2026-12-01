@@ -151,4 +151,16 @@ class MainWindowFxTest {
                 FxTestSupport.call(() -> settings.getIcons().size()));
         FxTestSupport.run(settings::close);
     }
+
+    /** The top bar's last button opens Settings and is named after its command, chord included (TBAR-03). */
+    @Test
+    void theTopBarsButtonOpensSettings() throws Exception {
+        var button = FxTestSupport.call(window::settingsButton);
+        assertNotNull(button);
+        assertTrue(FxTestSupport.call(() -> button.getAccessibleText().startsWith("Settings")));
+        FxTestSupport.run(button::fire);
+        Stage settings = FxTestSupport.call(() -> window.settingsWindow().stage());
+        assertTrue(FxTestSupport.call(settings::isShowing));
+        FxTestSupport.run(settings::close);
+    }
 }

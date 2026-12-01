@@ -89,6 +89,9 @@ Arana has had no release yet; the first will be 0.1.0 (the pom says `0.1.0-SNAPS
 
 ### Changed
 
+- **The gear at the top right opens Settings,** in place of the theme button. The theme is in Settings →
+  Appearance, in the View menu and on `Ctrl+Alt+T`.
+
 - **Arana keeps its settings in `~/.arana`.** Point it elsewhere with `ARANA_CONFIG_DIR` or
   `--config-dir <dir>`, or use `--dev` for `~/.arana-dev`. The first run copies your settings from the old
   `~/.config/arana` (or `$XDG_CONFIG_HOME/arana`) and leaves that folder as it was.

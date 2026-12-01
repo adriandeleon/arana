@@ -61,7 +61,6 @@ import com.editora.http.history.HistoryEntries;
 import com.editora.http.history.HttpHistory;
 import org.jspecify.annotations.Nullable;
 import org.kordamp.ikonli.javafx.FontIcon;
-import org.kordamp.ikonli.material2.Material2AL;
 import org.kordamp.ikonli.material2.Material2MZ;
 
 /** Arana's window: sidebar, request, response, command palette — and every command, each with a shortcut. */
@@ -183,8 +182,8 @@ public final class MainWindow {
         } else {
             topArea.getChildren().addFirst(menuBar);
         }
-        if (themeButton != null) {
-            Icons.name(themeButton, Icons.commandName(commands, "view.theme"));
+        if (settingsButton != null) {
+            Icons.name(settingsButton, Icons.commandName(commands, "settings.open"));
         }
         commands.setSuspended(() -> palette.isOpen() || overlays.isShowing());
         commands.setYield(FindBar::ownsKey); // Enter and Esc in a find field step and close the bar
@@ -593,11 +592,12 @@ public final class MainWindow {
         envButton.setMinWidth(Region.USE_PREF_SIZE);
         envButton.setFocusTraversable(false);
         envButton.setOnShowing(e -> fillEnvMenu());
-        var theme = new Button(null, new FontIcon(Material2AL.BRIGHTNESS_6));
-        theme.getStyleClass().addAll(Styles.BUTTON_ICON, Styles.FLAT);
-        theme.setFocusTraversable(false);
-        theme.setOnAction(e -> commands.run("view.theme"));
-        themeButton = theme;
+        // Settings, a click away; the theme is in it, in View and on Ctrl+Alt+T.
+        var settings = new Button(null, new FontIcon(Material2MZ.SETTINGS));
+        settings.getStyleClass().addAll(Styles.BUTTON_ICON, Styles.FLAT, "settings-button");
+        settings.setFocusTraversable(false);
+        settings.setOnAction(e -> commands.run("settings.open"));
+        settingsButton = settings;
         var left = new HBox(10, brand, workspaceLabel);
         left.setAlignment(Pos.CENTER_LEFT);
         left.setMinWidth(Region.USE_PREF_SIZE);
@@ -605,14 +605,21 @@ public final class MainWindow {
         var spacer2 = new Region();
         HBox.setHgrow(spacer1, Priority.ALWAYS);
         HBox.setHgrow(spacer2, Priority.ALWAYS);
-        var bar = new HBox(10, left, spacer1, searchWrap, spacer2, envButton, theme);
+        var bar = new HBox(10, left, spacer1, searchWrap, spacer2, envButton, settings);
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.setPadding(new Insets(6, 10, 6, 12));
         bar.getStyleClass().add("top-bar");
         return bar;
     }
 
-    private @Nullable Button themeButton;
+    private @Nullable Button settingsButton;
+
+    /** The top bar's Settings button, for the tests. */
+    @Nullable
+    Button settingsButton() {
+        return settingsButton;
+    }
+
     private javafx.scene.layout.VBox topArea;
     private java.util.function.Consumer<String> openUrl = url -> {};
 
