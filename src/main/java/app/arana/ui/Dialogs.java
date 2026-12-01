@@ -25,6 +25,7 @@ import app.arana.run.Runner;
 import atlantafx.base.theme.Styles;
 import com.editora.http.HttpEnv;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The few questions Arana asks. Each is answerable from the keyboard: Enter for the default, Esc to cancel. Every
@@ -168,6 +169,77 @@ final class Dialogs {
             }
         });
         return chosen;
+    }
+
+    /**
+     * Asks for the keys of a command's new shortcut (KBD-11): the box takes the keys pressed while it has the focus
+     * (two in a row for an Emacs chord like {@code C-c x}), Tab leaves it for the buttons, Esc cancels. Says which
+     * command the keys run now, if any: setting them here takes them from it. Returns the chord as a user binding
+     * writes it, "" to remove the shortcut, or null when cancelled.
+     */
+    static @Nullable String captureChord(
+            Window owner, String commandId, String title, app.arana.keys.Keybindings bindings, Commands commands) {
+        var set = new ButtonType("Set", ButtonBar.ButtonData.OK_DONE);
+        var remove = new ButtonType("Remove shortcut", ButtonBar.ButtonData.OTHER);
+        var cancel = new ButtonType("Cancel", ButtonBar.ButtonData.CANCEL_CLOSE);
+        var dialog = new javafx.scene.control.Dialog<ButtonType>();
+        dialog.getDialogPane().getButtonTypes().setAll(set, remove, cancel);
+        styled(dialog, owner);
+        dialog.setTitle("Change shortcut");
+        int most = bindings.keymap().emacs() ? 2 : 1;
+        var keys = new java.util.ArrayList<app.arana.keys.KeyStroke>();
+        var shown = new javafx.scene.control.Label("Press the keys");
+        shown.getStyleClass().add("kbd");
+        var box = new javafx.scene.layout.StackPane(shown);
+        box.getStyleClass().add("chord-capture");
+        box.setFocusTraversable(true);
+        box.setAccessibleText("Shortcut for " + title + ": press the keys");
+        box.setMinHeight(44);
+        var note = new javafx.scene.control.Label(
+                most == 2
+                        ? "One key with its modifiers, or two in a row (C-c x). Tab goes to the buttons."
+                        : "A key with its modifiers. Tab goes to the buttons.");
+        note.getStyleClass().addAll(Styles.TEXT_MUTED, Styles.TEXT_SMALL);
+        note.setWrapText(true);
+        var clash = new javafx.scene.control.Label();
+        clash.getStyleClass().addAll(Styles.TEXT_SMALL);
+        clash.setWrapText(true);
+        Button setButton = (Button) dialog.getDialogPane().lookupButton(set);
+        setButton.setDisable(true);
+        box.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, e -> {
+            if (e.getCode() == javafx.scene.input.KeyCode.TAB || e.getCode() == javafx.scene.input.KeyCode.ESCAPE) {
+                return; // Tab leaves the box, Esc cancels
+            }
+            var stroke = app.arana.keys.KeyStroke.of(e);
+            e.consume();
+            if (stroke == null) {
+                return;
+            }
+            if (keys.size() >= most) {
+                keys.clear();
+            }
+            keys.add(stroke);
+            shown.setText(bindings.label(keys));
+            setButton.setDisable(false);
+            String holder = bindings.owner(keys);
+            clash.setText(
+                    holder == null || holder.equals(commandId)
+                            ? ""
+                            : "Now runs "
+                                    + commands.byId(holder)
+                                            .map(Commands.Command::title)
+                                            .orElse(holder) + "; setting it here takes it from that command.");
+        });
+        var content = new javafx.scene.layout.VBox(
+                10, new javafx.scene.control.Label("New shortcut for " + title), box, note, clash);
+        content.setPrefWidth(440);
+        dialog.getDialogPane().setContent(content);
+        dialog.setOnShown(e -> box.requestFocus());
+        var answer = dialog.showAndWait().orElse(cancel);
+        if (answer == remove) {
+            return "";
+        }
+        return answer == set && !keys.isEmpty() ? app.arana.keys.KeyStroke.text(keys) : null;
     }
 
     /** What to do with unsaved edits to a file that also changed on disk, as the app quits. */

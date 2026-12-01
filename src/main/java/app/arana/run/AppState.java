@@ -65,6 +65,10 @@ public final class AppState {
     public boolean showStatusBar = true;
     /** Whether the menus sit in the title bar on Windows and Linux (WIN-03); read at start-up. */
     public boolean titleBarMenus = true;
+    /** The bundled keymap the chords come from: {@code cua} or {@code emacs} (KBD-09). */
+    public String keymap = "cua";
+    /** The user's own bindings, command id → chord, on top of the keymap; "" unbinds (KBD-11). */
+    public Map<String, String> keybindings = new LinkedHashMap<>();
     /** The environment chosen per .http file (absolute path → name; "" for none), as Editora keeps it per file. */
     public Map<String, String> environments = new LinkedHashMap<>();
     /** Folders whose secrets ($env, $dotenv) and scripts may be used without asking. */
@@ -242,6 +246,11 @@ public final class AppState {
         lastRequestIndex = Math.max(-1, lastRequestIndex);
         lastUpdateCheck = Math.max(0, lastUpdateCheck);
         uiZoom = clampUiZoom(uiZoom);
+        if (!"cua".equals(keymap) && !"emacs".equals(keymap)) {
+            keymap = "cua";
+        }
+        keybindings = keybindings == null ? new LinkedHashMap<>() : new LinkedHashMap<>(keybindings);
+        keybindings.entrySet().removeIf(e -> e.getKey() == null || e.getValue() == null);
         if (!THEME_LIGHT.equals(theme) && !THEME_DARK.equals(theme)) {
             theme = THEME_SYSTEM; // an unknown or missing value follows the system
         }

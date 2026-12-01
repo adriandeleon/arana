@@ -2,38 +2,78 @@ package app.arana.ui;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 import javafx.scene.Scene;
-import javafx.scene.input.KeyCombination;
 import javafx.scene.input.KeyEvent;
 
 import app.arana.i18n.Catalog;
-import org.jspecify.annotations.Nullable;
+import app.arana.keys.KeyStroke;
+import app.arana.keys.Keybindings;
+import app.arana.keys.Keymap;
 
 /**
- * Every action Arana has, with its shortcut. The palette lists them; one scene-wide key filter runs them, so a
- * shortcut works wherever focus is (a text field included) and nothing needs the mouse.
+ * Every action Arana has. The palette lists them; one scene-wide key filter runs them, so a shortcut works wherever
+ * focus is (a text field included) and nothing needs the mouse. A command's chords come from the keymap in effect,
+ * with the user's own bindings on top ({@link Keybindings}, KBD-09, KBD-11): never from the code.
  */
 public final class Commands {
 
     /**
-     * A command: its id, its category, its title and one-line description (from the message catalog, KBD-03), its
-     * chord, what it does and when it can.
+     * A command: its id, its category, its title and one-line description (from the message catalog, KBD-03), what
+     * it does and when it can. Its chord is the registry's, read from the bindings in effect.
      */
-    public record Command(
-            String id,
-            String category,
-            String title,
-            String description,
-            @Nullable KeyCombination key,
-            Runnable action,
-            BooleanSupplier enabled) {
+    public final class Command {
+        private final String id;
+        private final String category;
+        private final String title;
+        private final String description;
+        private final Runnable action;
+        private final BooleanSupplier enabled;
 
+        Command(
+                String id,
+                String category,
+                String title,
+                String description,
+                Runnable action,
+                BooleanSupplier enabled) {
+            this.id = id;
+            this.category = category;
+            this.title = title;
+            this.description = description;
+            this.action = action;
+            this.enabled = enabled;
+        }
+
+        public String id() {
+            return id;
+        }
+
+        public String category() {
+            return category;
+        }
+
+        public String title() {
+            return title;
+        }
+
+        public String description() {
+            return description;
+        }
+
+        public Runnable action() {
+            return action;
+        }
+
+        /** The command's chord as the keymap in effect writes it ("Ctrl+K", "⌘K", "C-x C-s"); empty when none. */
         public String shortcutText() {
-            return key == null ? "" : key.getDisplayText();
+            return bindings.label(id);
         }
 
         public boolean isEnabled() {
@@ -52,7 +92,7 @@ public final class Commands {
      * When a command can run, and why it can't otherwise: {@code reason} names an {@code unavailable.*} text, asked
      * for when it is shown, so a gate with two conditions says which one stops it.
      */
-    public record Gate(BooleanSupplier test, java.util.function.Supplier<String> reason) implements BooleanSupplier {
+    public record Gate(BooleanSupplier test, Supplier<String> reason) implements BooleanSupplier {
         @Override
         public boolean getAsBoolean() {
             return test.getAsBoolean();
@@ -65,39 +105,52 @@ public final class Commands {
     }
 
     /** A gate whose reason depends on which condition stops it. */
-    public static Gate when(BooleanSupplier test, java.util.function.Supplier<String> reason) {
+    public static Gate when(BooleanSupplier test, Supplier<String> reason) {
         return new Gate(test, reason);
     }
 
     private final List<Command> commands = new ArrayList<>();
     private BooleanSupplier suspended = () -> false;
     private Predicate<KeyEvent> yield = e -> false;
+    private Keybindings bindings = new Keybindings(Keymap.load(Keymap.DEFAULT), Map.of(), app.arana.Os.isMac());
+    /** The keys of a sequence typed so far ({@code C-x} of {@code C-x C-s}); empty between commands. */
+    private List<KeyStroke> pending = List.of();
+
+    private Consumer<String> onPrefix = prefix -> {};
 
     /** Registers command {@code id}, its title and description read from the catalog's {@code command.<id>}. */
-    public Command add(String id, String category, @Nullable String key, Runnable action) {
-        return add(id, category, key, action, () -> true);
+    public Command add(String id, String category, Runnable action) {
+        return add(id, category, action, () -> true);
     }
 
-    public Command add(String id, String category, @Nullable String key, Runnable action, BooleanSupplier enabled) {
+    public Command add(String id, String category, Runnable action, BooleanSupplier enabled) {
         return register(new Command(
-                id,
-                category,
-                Catalog.text("command." + id),
-                Catalog.text("command." + id + ".desc"),
-                key == null ? null : KeyCombination.valueOf(key),
-                action,
-                enabled));
+                id, category, Catalog.text("command." + id), Catalog.text("command." + id + ".desc"), action, enabled));
     }
 
     /** A command whose title is given here rather than in the catalog: for the tests' own commands. */
-    public Command addTitled(String id, String title, @Nullable String key, Runnable action) {
-        return register(new Command(
-                id, "Test", title, "", key == null ? null : KeyCombination.valueOf(key), action, () -> true));
+    public Command addTitled(String id, String title, Runnable action) {
+        return register(new Command(id, "Test", title, "", action, () -> true));
     }
 
     private Command register(Command c) {
         commands.add(c);
         return c;
+    }
+
+    /** The bindings in effect: the keymap, then the user's own (KBD-11). Changing them takes effect at once. */
+    public void setBindings(Keybindings bindings) {
+        this.bindings = bindings;
+        pending = List.of();
+    }
+
+    public Keybindings bindings() {
+        return bindings;
+    }
+
+    /** Told the keys of a sequence typed so far ("C-x"), to show while the rest is awaited; "" when it ends. */
+    public void setOnPrefix(Consumer<String> onPrefix) {
+        this.onPrefix = onPrefix;
     }
 
     public List<Command> all() {
@@ -123,19 +176,50 @@ public final class Commands {
     }
 
     public void install(Scene scene) {
-        scene.addEventFilter(KeyEvent.KEY_PRESSED, e -> {
-            if (suspended.getAsBoolean() || yield.test(e)) {
+        scene.addEventFilter(KeyEvent.KEY_PRESSED, this::dispatch);
+    }
+
+    /**
+     * Runs the command a key completes. A key that starts a longer chord ({@code C-x}) is held until the next one;
+     * a chord that runs several commands runs the first that can, and when none can the key goes on to the focused
+     * control.
+     */
+    void dispatch(KeyEvent e) {
+        if (suspended.getAsBoolean() || yield.test(e)) {
+            return;
+        }
+        KeyStroke stroke = KeyStroke.of(e);
+        if (stroke == null) {
+            return; // a modifier on its own
+        }
+        List<KeyStroke> sequence = new ArrayList<>(pending);
+        sequence.add(stroke);
+        boolean waiting = !pending.isEmpty();
+        for (String id : bindings.commandsFor(sequence)) {
+            Optional<Command> c = byId(id).filter(Command::isEnabled);
+            if (c.isPresent()) {
+                endSequence();
+                e.consume();
+                c.get().action().run();
                 return;
             }
-            for (Command c : commands) {
-                // Several commands may share a key (Esc cancels a run, else goes back to Run All): the first
-                // enabled one wins; when none is, the key goes on to the focused control.
-                if (c.key() != null && c.key().match(e) && c.isEnabled()) {
-                    c.action().run();
-                    e.consume();
-                    return;
-                }
-            }
-        });
+        }
+        if (bindings.isPrefix(sequence)) {
+            pending = List.copyOf(sequence);
+            onPrefix.accept(bindings.label(pending) + " …");
+            e.consume();
+            return;
+        }
+        endSequence();
+        if (waiting) {
+            e.consume(); // the second key of a chord that isn't bound: it is not typed into the field either
+        }
+    }
+
+    private void endSequence() {
+        if (!pending.isEmpty()) {
+            pending = List.of();
+            onPrefix.accept("");
+        }
     }
 }

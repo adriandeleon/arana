@@ -8,8 +8,11 @@
   where it makes sense, a key. The title and description live in the message catalog,
   `src/main/resources/app/arana/i18n/messages.properties`, as `command.<id>` and `command.<id>.desc`
   (KBD-03); a command without both fails `CommandCatalogFxTest`.
-- Keys are `KeyCombination` strings: `Shortcut+Enter`, `Alt+Shift+Up`, `F2`. `Shortcut` is Cmd on macOS
-  and Ctrl elsewhere.
+- Chords live in the keymaps, never in the code: `src/main/resources/app/arana/keymaps/cua.json`, its
+  `cua.mac.json` (the same commands, Cmd for Ctrl, and other keys where macOS keeps the chord) and
+  `emacs.json` (KBD-09, KBD-21). A new command with a shortcut gets a line in each; `KeymapTest` fails when
+  `cua.json` and `cua.mac.json` bind different commands, `CommandCatalogFxTest` when a keymap binds a command
+  that doesn't exist. The user's own bindings go on top (`keys/Keybindings`, KBD-11).
 - A command that cannot run now passes a gate, `when(this::hasRequest, "noRequest")`: the palette lists it
   greyed and says why, from the catalog's `unavailable.<reason>` (PAL-02). One scene-wide key
   filter runs the **first enabled** command whose key matches; when two commands share a key (Esc cancels

@@ -226,43 +226,11 @@
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
-      "rule": "KBD-09",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/keyboard/#kbd-09",
-      "kind": "pending",
-      "reason": "There are no Emacs or CUA keymaps to choose from yet; every shortcut is fixed in the app.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "KBD-10",
       "level": "SHOULD",
       "url": "https://pauta-project.dev/6.2.0/keyboard/#kbd-10",
       "kind": "pending",
-      "reason": "There are no IntelliJ, VS Code or Sublime keymaps yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "KBD-21",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/keyboard/#kbd-21",
-      "kind": "pending",
-      "reason": "There is no separate macOS keymap yet; macOS gets the same shortcuts with Cmd in place of Ctrl.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "KBD-11",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/keyboard/#kbd-11",
-      "kind": "pending",
-      "reason": "Shortcuts can't be changed yet; every chord is fixed.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "KBD-12",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/keyboard/#kbd-12",
-      "kind": "pending",
-      "reason": "The Keyboard settings page only lists shortcuts; you can't rebind one or see conflicts yet.",
+      "reason": "Arana ships the CUA and Emacs keymaps (CUA with its macOS variant), but no IntelliJ, VS Code or Sublime keymaps yet.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
@@ -270,7 +238,7 @@
       "level": "SHOULD",
       "url": "https://pauta-project.dev/6.2.0/keyboard/#kbd-14",
       "kind": "pending",
-      "reason": "There are no multi-key shortcuts yet, so there is no hint listing the possible next keys.",
+      "reason": "An Emacs chord's first key shows in the status bar (\"C-x …\"), but there is no hint listing the keys that can follow it yet.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
@@ -423,14 +391,6 @@
       "url": "https://pauta-project.dev/6.2.0/menus/#menu-18",
       "kind": "pending",
       "reason": "Menu rows and popups don't use the family's spacing, rounded corners and shadow yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "MENU-03",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/menus/#menu-03",
-      "kind": "pending",
-      "reason": "Menu shortcuts aren't rewritten on a keymap change, since there are no keymaps to switch yet.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
@@ -630,7 +590,7 @@
       "level": "SHOULD",
       "url": "https://pauta-project.dev/6.2.0/templates/command-palette/#pal-09",
       "kind": "pending",
-      "reason": "There are no keymaps to switch yet, so the palette's shortcut chips never change.",
+      "reason": "A keymap switch updates the palette's opener chip and its rows the next time it opens, but the palette has no rebind method of its own yet.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {

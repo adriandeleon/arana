@@ -40,7 +40,7 @@ RichTextFX and Flowless, so a checkout builds on its own. To try unreleased engi
 
 ## Keyboard
 
-Everything is a command, every command is in the palette (**Ctrl+K**), and most have a key. The menu bar
+Everything is a command, every command is in the palette (**Ctrl+K**), and most have a key. The table below is the CUA keymap; Settings → Keyboard switches to Emacs or changes any shortcut. The menu bar
 (File, Edit, Request, Response, Environment, View, Help; **F10** or **Alt** opens it) shows each command's
 shortcut. Help → About Arana and Help → Pauta Conformance show the version and the guidelines Arana follows.
 
@@ -126,7 +126,7 @@ numbers are set in Settings.
 | Requests & scripts | Node.js path (Browse / Detect), script timeout |
 | History | Share with Editora, where history is kept, clear this file's history |
 | Trusted folders | Folders whose secrets and scripts run without asking (remove with Delete) |
-| Keyboard | Every command and its shortcut |
+| Keyboard | The keymap (CUA or Emacs), and every command's shortcut: change one, or give it the keymap's back |
 | Updates | The once-a-day update check (on by default), and Check now |
 | Backup | Export your settings to a `.zip`, or import them from one |
 

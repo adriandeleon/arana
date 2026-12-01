@@ -57,7 +57,7 @@ public final class ConfigBackup {
         /** Theme, font size, line wrap and numbers, Node.js, script timeout, history sharing, update checks. */
         PREFERENCES(
                 "Preferences",
-                "Theme, zoom, code font size, the response view, Node.js, script timeout, history and updates"),
+                "Theme, zoom, keymap and shortcuts, code font size, the response view, Node.js, scripts, history, updates"),
         /** The recent folders and the environment chosen for each file. */
         RECENT("Recent folders", "The folders opened lately and the environment chosen for each .http file"),
         /** The folders whose secrets and scripts are used without asking. */
@@ -227,6 +227,8 @@ public final class ConfigBackup {
                     "uiZoom",
                     "showStatusBar",
                     "titleBarMenus",
+                    "keymap",
+                    "keybindings",
                     "codeFontSize",
                     "wrapResponse",
                     "lineNumbers",
@@ -247,6 +249,8 @@ public final class ConfigBackup {
             into.uiZoom = from.uiZoom;
             into.showStatusBar = from.showStatusBar;
             into.titleBarMenus = from.titleBarMenus;
+            into.keymap = from.keymap;
+            into.keybindings = new java.util.LinkedHashMap<>(from.keybindings);
             into.codeFontSize = from.codeFontSize;
             into.wrapResponse = from.wrapResponse;
             into.lineNumbers = from.lineNumbers;

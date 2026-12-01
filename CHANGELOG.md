@@ -42,6 +42,11 @@ Arana has had no release yet; the first will be 0.1.0 (the pom says `0.1.0-SNAPS
 - **Files changed by another program are picked up as they change** (Editora, git), unless you have unsaved
   edits there; Reload (`Ctrl+R`) reads every file again.
 - **The Inter typeface,** bundled and used across the window, dialogs and tooltips.
+- **Keymaps and your own shortcuts.** Settings → Keyboard picks the CUA or the Emacs keymap (`C-x C-s`,
+  `C-s`, `M-x`), and changes any command's shortcut or gives it the keymap's back; a shortcut that another
+  command has is named before you take it. macOS gets its own CUA keymap: Cmd for Ctrl, and other keys where
+  macOS keeps the chord (History is `Cmd+Y`, since `Cmd+H` hides the app). Your shortcuts are kept, exported
+  and imported with your settings.
 - **The palette lists every command,** greyed when it can't run right now, and the line under the list says
   what the selected command does, or why it can't run ("Open a request first."). Every command has a
   one-line description.

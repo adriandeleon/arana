@@ -172,14 +172,17 @@ public final class MainWindow {
         scene.getStylesheets().add(Appearance.appSheet(state.uiZoom)); // at the UI zoom (WIN-12)
 
         registerCommands();
+        // The chords: the keymap chosen, then the user's own bindings (KBD-09, KBD-11).
+        commands.setBindings(keybindings());
+        commands.setOnPrefix(this::showPrefix);
         // The menu bar, built from the registry once every command exists (MENU-01). On Windows and Linux it sits in
         // the title bar (WIN-03): the stage style is fixed before the window first shows, so this is decided once.
-        var menuBar = AppMenus.build(commands, java.util.Arrays.asList(RequestPane.CONTENT_TYPES));
+        menuBar = AppMenus.build(commands, java.util.Arrays.asList(RequestPane.CONTENT_TYPES));
         headerBar = titleBarMenusUnavailable() == null && state.titleBarMenus ? buildHeaderBar(menuBar) : null;
         if (headerBar != null && !stage.isShowing()) {
             stage.initStyle(javafx.stage.StageStyle.EXTENDED);
             topArea.getChildren().addFirst(headerBar);
-            stage.fullScreenProperty().addListener((o, was, full) -> placeHeaderBar(menuBar, full));
+            stage.fullScreenProperty().addListener((o, was, full) -> placeHeaderBar(full));
         } else {
             topArea.getChildren().addFirst(menuBar);
         }
@@ -285,7 +288,10 @@ public final class MainWindow {
     }
 
     /** Full screen has no title bar: the menus become an ordinary row, and go back on the way out. */
-    private void placeHeaderBar(javafx.scene.control.MenuBar menuBar, boolean fullScreen) {
+    /** The menu bar, built again when the chords change: its rows show them. */
+    private javafx.scene.control.MenuBar menuBar;
+
+    private void placeHeaderBar(boolean fullScreen) {
         var header = headerBar;
         if (header == null) {
             return;
@@ -518,6 +524,12 @@ public final class MainWindow {
                     }
                 },
                 () -> shot(dir, "7-settings-backup"),
+                () -> {
+                    if (settingsWindow != null) {
+                        settingsWindow.sidebar().getSelectionModel().select(SettingsWindow.Page.KEYBOARD);
+                    }
+                },
+                () -> shot(dir, "7-settings-keyboard"),
                 () -> closeOtherWindows(),
                 () -> commands.run("help.about"),
                 () -> shot(dir, "7b-about"),
@@ -776,12 +788,11 @@ public final class MainWindow {
 
     private void registerCommands() {
         var c = commands;
-        c.add("request.send", "Request", "Shortcut+Enter", this::send, when(this::hasRequest, "noRequest"));
-        c.add("request.cancel", "Request", "Esc", this::cancel, when(() -> running != null, "notRunning"));
+        c.add("request.send", "Request", this::send, when(this::hasRequest, "noRequest"));
+        c.add("request.cancel", "Request", this::cancel, when(() -> running != null, "notRunning"));
         c.add(
                 "response.backToRunAll",
                 "Response",
-                "Esc",
                 responsePane::backToRunAll,
                 when(
                         () -> running == null && !responsePane.isShowingRunAll() && lastRunAll,
@@ -789,46 +800,33 @@ public final class MainWindow {
         c.add(
                 "request.runAll",
                 "Request",
-                "Shortcut+Shift+Enter",
                 this::runAll,
                 when(() -> currentDoc() != null && running == null, () -> currentDoc() == null ? "noFile" : "running"));
-        c.add("palette.show", "General", "Shortcut+K", () -> palette().show(CommandPalette.Mode.ALL));
-        c.add("palette.commands", "General", "Shortcut+Shift+P", () -> palette().show(CommandPalette.Mode.COMMANDS));
-        c.add("palette.requests", "General", "Shortcut+P", () -> palette().show(CommandPalette.Mode.REQUESTS));
+        c.add("palette.show", "General", () -> palette().show(CommandPalette.Mode.ALL));
+        c.add("palette.commands", "General", () -> palette().show(CommandPalette.Mode.COMMANDS));
+        c.add("palette.requests", "General", () -> palette().show(CommandPalette.Mode.REQUESTS));
         c.add(
                 "env.choose",
                 "Environment",
-                "Shortcut+E",
                 () -> palette().show(CommandPalette.Mode.ENVIRONMENTS),
                 when(() -> currentDoc() != null, "noFile"));
         c.add(
                 "env.edit",
                 "Environment",
-                "Shortcut+Shift+E",
                 this::editEnvironments,
                 when(() -> currentDoc() != null || workspace != null, "noFolder"));
-        c.add("request.new", "Request", "Shortcut+N", this::newRequest, when(() -> workspace != null, "noFolder"));
-        c.add("request.duplicate", "Request", "Shortcut+D", this::duplicate, when(this::hasRequest, "noRequest"));
-        c.add("request.rename", "Request", "F2", requestPane::startRename, when(this::hasRequest, "noRequest"));
-        c.add(
-                "request.delete",
-                "Request",
-                "Shortcut+Shift+Delete",
-                this::deleteRequest,
-                when(this::hasRequest, "noRequest"));
-        c.add("request.moveUp", "Request", "Alt+Shift+Up", () -> move(-1), when(this::hasRequest, "noRequest"));
-        c.add("request.moveDown", "Request", "Alt+Shift+Down", () -> move(1), when(this::hasRequest, "noRequest"));
-        c.add("request.prev", "Request", "Alt+Up", () -> step(-1), when(() -> workspace != null, "noFolder"));
-        c.add("request.next", "Request", "Alt+Down", () -> step(1), when(() -> workspace != null, "noFolder"));
-        c.add("request.focusUrl", "Request", "Shortcut+L", requestPane::focusUrl, when(this::hasRequest, "noRequest"));
-        c.add(
-                "request.cycleMethod",
-                "Request",
-                "Shortcut+M",
-                requestPane::cycleMethod,
-                when(this::hasRequest, "noRequest"));
+        c.add("request.new", "Request", this::newRequest, when(() -> workspace != null, "noFolder"));
+        c.add("request.duplicate", "Request", this::duplicate, when(this::hasRequest, "noRequest"));
+        c.add("request.rename", "Request", requestPane::startRename, when(this::hasRequest, "noRequest"));
+        c.add("request.delete", "Request", this::deleteRequest, when(this::hasRequest, "noRequest"));
+        c.add("request.moveUp", "Request", () -> move(-1), when(this::hasRequest, "noRequest"));
+        c.add("request.moveDown", "Request", () -> move(1), when(this::hasRequest, "noRequest"));
+        c.add("request.prev", "Request", () -> step(-1), when(() -> workspace != null, "noFolder"));
+        c.add("request.next", "Request", () -> step(1), when(() -> workspace != null, "noFolder"));
+        c.add("request.focusUrl", "Request", requestPane::focusUrl, when(this::hasRequest, "noRequest"));
+        c.add("request.cycleMethod", "Request", requestPane::cycleMethod, when(this::hasRequest, "noRequest"));
         for (String m : Methods.COMMON) {
-            c.add("method." + m, "Method", null, () -> requestPane.setMethod(m), when(this::hasRequest, "noRequest"));
+            c.add("method." + m, "Method", () -> requestPane.setMethod(m), when(this::hasRequest, "noRequest"));
         }
         RequestPane.Section[] rs = RequestPane.Section.values();
         for (int i = 0; i < rs.length; i++) {
@@ -836,7 +834,6 @@ public final class MainWindow {
             c.add(
                     "request.tab." + s.name().toLowerCase(),
                     "Request",
-                    "Shortcut+" + (i + 1),
                     () -> requestPane.select(s),
                     when(this::hasRequest, "noRequest"));
         }
@@ -846,69 +843,58 @@ public final class MainWindow {
             c.add(
                     "response.tab." + s.name().toLowerCase(),
                     "Response",
-                    "Alt+" + (i + 1),
                     () -> responsePane.select(s),
                     when(() -> responsePane.shown() != null, "noResponse"));
         }
-        c.add(
-                "response.copyCurl",
-                "Response",
-                "Shortcut+Shift+C",
-                this::copyCurl,
-                when(() -> responsePane.shown() != null, "noResponse"));
+        c.add("response.copyCurl", "Response", this::copyCurl, when(() -> responsePane.shown() != null, "noResponse"));
         c.add(
                 "response.saveBody",
                 "Response",
-                "Shortcut+Shift+S",
                 this::saveBody,
                 when(
                         () -> responsePane.shown() != null
                                 && !responsePane.shown().result().failed(),
                         () -> responsePane.shown() == null ? "noResponse" : "failedResponse"));
-        c.add(
-                "request.importCurl",
-                "Request",
-                "Shortcut+Shift+I",
-                this::importCurl,
-                when(() -> workspace != null, "noFolder"));
-        c.add("file.new", "File", "Shortcut+Shift+N", this::newFile, when(() -> workspace != null, "noFolder"));
-        c.add("file.save", "File", "Shortcut+S", this::saveAllForced);
-        c.add("file.reload", "File", "Shortcut+R", this::reloadAll, when(() -> workspace != null, "noFolder"));
-        c.add("folder.open", "File", "Shortcut+O", this::chooseFolder);
-        c.add("tool.sidebar", "View", "Shortcut+B", this::toggleSidebar);
-        c.add("view.focusSidebar", "View", "Shortcut+0", () -> {
+        c.add("request.importCurl", "Request", this::importCurl, when(() -> workspace != null, "noFolder"));
+        c.add("file.new", "File", this::newFile, when(() -> workspace != null, "noFolder"));
+        c.add("file.save", "File", this::saveAllForced);
+        c.add("file.reload", "File", this::reloadAll, when(() -> workspace != null, "noFolder"));
+        c.add("folder.open", "File", this::chooseFolder);
+        c.add("tool.sidebar", "View", this::toggleSidebar);
+        c.add("view.focusSidebar", "View", () -> {
             if (!sidebarVisible) {
                 toggleSidebar();
             }
             sidebar.focus();
         });
+        c.add("view.theme", "View", () -> setTheme(isDark() ? AppState.THEME_LIGHT : AppState.THEME_DARK));
+        // KBD-09, KBD-11: the keymap, and the user's own shortcuts on top of it.
+        c.add("settings.keymap", "Settings", () -> palette().pick("Which keymap?", keymapItems()));
+        c.add("keyboard.rebind", "Settings", () -> palette().pick("Change the shortcut of", bindingItems(false)));
         c.add(
-                "view.theme",
-                "View",
-                "Shortcut+Alt+T",
-                () -> setTheme(isDark() ? AppState.THEME_LIGHT : AppState.THEME_DARK));
-        c.add("settings.theme", "Settings", null, () -> palette().pick("Which theme?", themeItems()));
+                "keyboard.reset",
+                "Settings",
+                () -> palette().pick("Give the keymap's shortcut back to", bindingItems(true)),
+                when(() -> !state.keybindings.isEmpty(), "noOwnShortcuts"));
+        c.add("settings.theme", "Settings", () -> palette().pick("Which theme?", themeItems()));
         // WIN-12: the UI zoom. Ctrl+= and Ctrl+- stay free for a zoom of the response text (WIN-09).
         c.add(
                 "view.uiZoomIn",
                 "View",
-                "Shortcut+Alt+EQUALS",
                 () -> zoom(Appearance.in(state.uiZoom)),
                 when(() -> state.uiZoom < AppState.MAX_UI_ZOOM, "zoomLargest"));
         c.add(
                 "view.uiZoomOut",
                 "View",
-                "Shortcut+Alt+MINUS",
                 () -> zoom(Appearance.out(state.uiZoom)),
                 when(() -> state.uiZoom > AppState.MIN_UI_ZOOM, "zoomSmallest"));
         c.add(
                 "view.uiZoomReset",
                 "View",
-                "Shortcut+Alt+DIGIT0",
                 () -> zoom(AppState.DEFAULT_UI_ZOOM),
                 when(() -> state.uiZoom != AppState.DEFAULT_UI_ZOOM, "zoomDefault"));
-        c.add("settings.uiZoom", "Settings", null, () -> palette().pick("Zoom the interface to", zoomItems()));
-        c.add("view.statusBar", "View", null, () -> {
+        c.add("settings.uiZoom", "Settings", () -> palette().pick("Zoom the interface to", zoomItems()));
+        c.add("view.statusBar", "View", () -> {
             state.showStatusBar = !state.showStatusBar;
             state.saveSoon();
             applyStatusBar();
@@ -917,7 +903,6 @@ public final class MainWindow {
         c.add(
                 "view.titleBarMenus",
                 "View",
-                null,
                 () -> {
                     state.titleBarMenus = !state.titleBarMenus;
                     state.saveSoon();
@@ -927,155 +912,113 @@ public final class MainWindow {
         c.add(
                 "history.show",
                 "History",
-                "Shortcut+H",
                 () -> palette().show(CommandPalette.Mode.HISTORY),
                 when(() -> currentDoc() != null, "noFile"));
-        c.add("history.clear", "History", null, this::clearHistory, when(() -> currentDoc() != null, "noFile"));
-        c.add("settings.open", "General", "Shortcut+COMMA", this::openSettings);
-        c.add("help.shortcuts", "Help", "F1", () -> palette().show(CommandPalette.Mode.COMMANDS));
+        c.add("history.clear", "History", this::clearHistory, when(() -> currentDoc() != null, "noFile"));
+        c.add("settings.open", "General", this::openSettings);
+        c.add("help.shortcuts", "Help", () -> palette().show(CommandPalette.Mode.COMMANDS));
         // About and the Pauta window (ABOUT-01, PWIN-01), and the pages their links open: each a command, so the
         // palette reaches them (KBD-01, PWIN-04).
-        c.add("help.about", "Help", null, () -> new AboutDialog(commands, environment(), stage, updates).show());
-        c.add("help.pauta", "Help", null, () -> new PautaWindow(commands, openUrl, stage).show());
-        c.add("help.pautaRules", "Help", null, () -> openUrl.accept(app.arana.AppInfo.pautaUrl()));
-        c.add("help.pautaDocs", "Help", null, () -> openUrl.accept(app.arana.AppInfo.PAUTA_DOCS));
-        c.add("help.copyDetails", "Help", null, () -> copyText(environment(), "Copied the environment details"));
+        c.add("help.about", "Help", () -> new AboutDialog(commands, environment(), stage, updates).show());
+        c.add("help.pauta", "Help", () -> new PautaWindow(commands, openUrl, stage).show());
+        c.add("help.pautaRules", "Help", () -> openUrl.accept(app.arana.AppInfo.pautaUrl()));
+        c.add("help.pautaDocs", "Help", () -> openUrl.accept(app.arana.AppInfo.PAUTA_DOCS));
+        c.add("help.copyDetails", "Help", () -> copyText(environment(), "Copied the environment details"));
         c.add(
                 "help.copyPauta",
                 "Help",
-                null,
                 () -> copyText(
                         PautaWindow.markdown(app.arana.PautaConformance.exceptions()), "Copied the Pauta conformance"));
-        c.add("help.license", "Help", null, () -> openUrl.accept(app.arana.AppInfo.LICENSE));
-        c.add("help.documentation", "Help", null, () -> openUrl.accept(app.arana.AppInfo.DOCUMENTATION)); // DOCS-06
+        c.add("help.license", "Help", () -> openUrl.accept(app.arana.AppInfo.LICENSE));
+        c.add("help.documentation", "Help", () -> openUrl.accept(app.arana.AppInfo.DOCUMENTATION)); // DOCS-06
         // Diagnostics (DIAG-01, DIAG-03, DIAG-06, DIAG-10): each a command, in the palette and the Help menu.
-        c.add("help.checkForUpdates", "Help", null, () -> updates.checkNow(true));
-        c.add("view.messageLog", "Help", null, () -> messageLogView().show());
-        c.add("messageLog.copy", "Message Log", null, () -> {
+        c.add("help.checkForUpdates", "Help", () -> updates.checkNow(true));
+        c.add("view.messageLog", "Help", () -> messageLogView().show());
+        c.add("messageLog.copy", "Message Log", () -> {
             var listed = messageLogView().listed();
             copyText(
                     MessageLogView.asText(listed),
                     "Copied " + listed.size() + (listed.size() == 1 ? " message" : " messages"));
         });
-        c.add("messageLog.clear", "Message Log", null, () -> {
+        c.add("messageLog.clear", "Message Log", () -> {
             messageLog.clear();
             if (messageLogView != null) {
                 messageLogView.refresh();
             }
         });
-        c.add("help.debugLog", "Help", null, () -> debugLog().show());
+        c.add("help.debugLog", "Help", () -> debugLog().show());
         // FIND-04: Find opens the bar over the text in hand, or steps to the next match when it is open.
-        c.add("find.show", "Edit", "Shortcut+F", this::find, when(() -> findTarget() != null, "noText"));
-        c.add("find.next", "Edit", "F3", () -> step(true), when(() -> openFindBar() != null, "findClosed"));
-        c.add("find.previous", "Edit", "Shift+F3", () -> step(false), when(() -> openFindBar() != null, "findClosed"));
-        c.add(
-                "debugLog.refresh",
-                "Debug Log",
-                null,
-                () -> debugLog().refresh(),
-                when(this::debugLogOpen, "debugLogClosed"));
-        c.add("debugLog.copy", "Debug Log", null, () -> debugLog().copy(), when(this::debugLogOpen, "debugLogClosed"));
-        c.add(
-                "debugLog.clear",
-                "Debug Log",
-                null,
-                () -> debugLog().clear(),
-                when(this::debugLogOpen, "debugLogClosed"));
-        c.add(
-                "debugLog.export",
-                "Debug Log",
-                null,
-                () -> debugLog().export(),
-                when(this::debugLogOpen, "debugLogClosed"));
+        c.add("find.show", "Edit", this::find, when(() -> findTarget() != null, "noText"));
+        c.add("find.next", "Edit", () -> step(true), when(() -> openFindBar() != null, "findClosed"));
+        c.add("find.previous", "Edit", () -> step(false), when(() -> openFindBar() != null, "findClosed"));
+        c.add("debugLog.refresh", "Debug Log", () -> debugLog().refresh(), when(this::debugLogOpen, "debugLogClosed"));
+        c.add("debugLog.copy", "Debug Log", () -> debugLog().copy(), when(this::debugLogOpen, "debugLogClosed"));
+        c.add("debugLog.clear", "Debug Log", () -> debugLog().clear(), when(this::debugLogOpen, "debugLogClosed"));
+        c.add("debugLog.export", "Debug Log", () -> debugLog().export(), when(this::debugLogOpen, "debugLogClosed"));
         c.add(
                 "debugLog.find",
-                "Debug Log",
-                null, // the window binds Ctrl+F itself: these chords do not reach its scene
+                "Debug Log", // the window binds Ctrl+F itself: these chords do not reach its scene
                 () -> debugLog().find(),
                 when(this::debugLogOpen, "debugLogClosed"));
         c.add(
                 "help.reportProblem",
                 "Help",
-                null,
                 () -> new ReportProblemWindow(state, environment(), stage, openUrl, this::echo).show());
-        c.add("help.homepage", "Help", null, () -> openUrl.accept(app.arana.AppInfo.HOMEPAGE));
-        c.add("help.releases", "Help", null, () -> openUrl.accept(app.arana.AppInfo.RELEASES));
+        c.add("help.homepage", "Help", () -> openUrl.accept(app.arana.AppInfo.HOMEPAGE));
+        c.add("help.releases", "Help", () -> openUrl.accept(app.arana.AppInfo.RELEASES));
         // The Body tab's buttons and rows, the rows of the header and param tables, and the Settings buttons:
         // each is a command, so the keys and the palette reach what the mouse does (KBD-01).
-        c.add(
-                "request.formatJson",
-                "Request",
-                "Shortcut+Shift+F",
-                requestPane::formatJson,
-                when(this::hasRequest, "noRequest"));
-        c.add(
-                "request.bodyFromFile",
-                "Request",
-                null,
-                requestPane::chooseBodyFile,
-                when(this::hasRequest, "noRequest"));
+        c.add("request.formatJson", "Request", requestPane::formatJson, when(this::hasRequest, "noRequest"));
+        c.add("request.bodyFromFile", "Request", requestPane::chooseBodyFile, when(this::hasRequest, "noRequest"));
         for (String[] t : RequestPane.CONTENT_TYPES) {
             c.add(
                     "request.contentType." + t[0],
                     "Request",
-                    null,
                     () -> requestPane.setContentType(t[2]),
                     when(this::hasRequest, "noRequest"));
         }
-        c.add(
-                "request.removeRow",
-                "Request",
-                "Shortcut+Delete",
-                requestPane::removeFocusedRow,
-                when(requestPane::hasFocusedRow, "noRow"));
-        c.add(
-                "request.toggleRow",
-                "Request",
-                "Shortcut+Space",
-                requestPane::toggleFocusedRow,
-                when(requestPane::hasFocusedRow, "noRow"));
+        c.add("request.removeRow", "Request", requestPane::removeFocusedRow, when(requestPane::hasFocusedRow, "noRow"));
+        c.add("request.toggleRow", "Request", requestPane::toggleFocusedRow, when(requestPane::hasFocusedRow, "noRow"));
         c.add(
                 "edit.undo",
                 "Edit",
-                "Shortcut+Alt+Z",
                 this::undo,
                 when(() -> currentDoc() != null && currentDoc().undoLabel().isPresent(), "nothingToUndo"));
         // SET-06: every setting the Settings window shows has a command that flips it or asks for its value.
-        c.add("settings.codeFontSize", "Settings", null, this::askCodeFontSize);
-        c.add("view.wrapResponse", "View", null, () -> {
+        c.add("settings.codeFontSize", "Settings", this::askCodeFontSize);
+        c.add("view.wrapResponse", "View", () -> {
             state.wrapResponse = !state.wrapResponse;
             state.saveSoon();
             applyResponseView();
             status("Line wrap in the response body " + (state.wrapResponse ? "on" : "off"));
         });
-        c.add("view.lineNumbers", "View", null, () -> {
+        c.add("view.lineNumbers", "View", () -> {
             state.lineNumbers = !state.lineNumbers;
             state.saveSoon();
             applyResponseView();
             status("Line numbers in the response body " + (state.lineNumbers ? "on" : "off"));
         });
-        c.add("settings.scriptTimeout", "Settings", null, this::askScriptTimeout);
-        c.add("history.share", "History", null, () -> {
+        c.add("settings.scriptTimeout", "Settings", this::askScriptTimeout);
+        c.add("history.share", "History", () -> {
             state.shareHistoryWithEditora = !state.shareHistoryWithEditora;
             state.saveSoon();
             moveHistory();
         });
-        c.add("settings.checkForUpdates", "Settings", null, () -> {
+        c.add("settings.checkForUpdates", "Settings", () -> {
             state.checkForUpdates = !state.checkForUpdates;
             state.saveSoon();
             status("Automatic update checks " + (state.checkForUpdates ? "on" : "off"));
         });
-        c.add("config.export", "Settings", null, this::exportSettings);
-        c.add("config.import", "Settings", null, this::importSettings);
-        c.add("node.choose", "Settings", null, this::chooseNode);
-        c.add("node.detect", "Settings", null, this::detectNode);
+        c.add("config.export", "Settings", this::exportSettings);
+        c.add("config.import", "Settings", this::importSettings);
+        c.add("node.choose", "Settings", this::chooseNode);
+        c.add("node.detect", "Settings", this::detectNode);
         c.add(
                 "trust.remove",
                 "Settings",
-                null,
                 () -> palette().pick("Stop trusting which folder?", trustedFolderItems()),
                 when(() -> !state.trustedFolders.isEmpty(), "noTrusted"));
-        c.add("app.quit", "General", "Shortcut+Q", this::quit);
+        c.add("app.quit", "General", this::quit);
     }
 
     private boolean lastRunAll;
@@ -2090,6 +2033,21 @@ public final class MainWindow {
             public void statusBarChanged() {
                 applyStatusBar();
             }
+
+            @Override
+            public void keymapChanged(String id) {
+                setKeymap(id);
+            }
+
+            @Override
+            public void rebind(String id) {
+                MainWindow.this.rebind(id);
+            }
+
+            @Override
+            public void resetBinding(String id) {
+                MainWindow.this.resetBinding(id);
+            }
         });
         settingsWindow = window;
         window.stage().showingProperty().addListener((obs, was, showing) -> {
@@ -2250,6 +2208,115 @@ public final class MainWindow {
         codeFontSheet = "data:text/css;base64,"
                 + java.util.Base64.getEncoder().encodeToString(css.getBytes(java.nio.charset.StandardCharsets.UTF_8));
         scene.getStylesheets().add(codeFontSheet);
+    }
+
+    /** The bindings in effect: the keymap chosen, then the user's own on top (KBD-11). */
+    private app.arana.keys.Keybindings keybindings() {
+        return new app.arana.keys.Keybindings(
+                app.arana.keys.Keymap.load(state.keymap), state.keybindings, app.arana.Os.isMac());
+    }
+
+    /**
+     * Applies a change of keymap or of the user's bindings at once: the registry dispatches the new chords, and what
+     * shows chords (the menus, the palette hint, the status bar's hints, the buttons' tooltips) reads them again.
+     */
+    void applyKeybindings() {
+        commands.setBindings(keybindings());
+        var fresh = AppMenus.build(commands, java.util.Arrays.asList(RequestPane.CONTENT_TYPES));
+        var header = headerBar;
+        if (header != null && header.getLeft() == menuBar) {
+            header.setLeft(fresh);
+        } else {
+            int at = topArea.getChildren().indexOf(menuBar);
+            if (at >= 0) {
+                topArea.getChildren().set(at, fresh);
+            }
+        }
+        menuBar = fresh;
+        paletteChord.setText(Icons.chord(commands, "palette.show"));
+        statusRight.setText(hints());
+        if (settingsButton != null) {
+            Icons.name(settingsButton, Icons.commandName(commands, "settings.open"));
+        }
+        requestPane.setCommands(commands);
+        responsePane.setCommands(commands);
+        state.saveSoon();
+        if (settingsWindow != null) {
+            settingsWindow.reload();
+        }
+    }
+
+    /** Picks the keymap the chords come from (KBD-09): the user's own bindings stay on top. */
+    void setKeymap(String id) {
+        state.keymap = id;
+        applyKeybindings();
+        status("Keymap: " + app.arana.keys.Keymap.load(id).name());
+    }
+
+    /** Asks for new keys for command {@code id} and makes them the user's own binding (KBD-11). */
+    void rebind(String id) {
+        commands.byId(id).ifPresent(c -> {
+            String chord = Dialogs.captureChord(focusedWindow(), id, c.title(), commands.bindings(), commands);
+            if (chord == null) {
+                return;
+            }
+            state.keybindings.put(id, chord);
+            applyKeybindings();
+            status(
+                    chord.isEmpty()
+                            ? c.title() + " has no shortcut now"
+                            : c.title() + ": " + commands.bindings().label(id));
+        });
+    }
+
+    /** Gives command {@code id} back the keymap's chord. */
+    void resetBinding(String id) {
+        if (state.keybindings.remove(id) != null) {
+            applyKeybindings();
+            status(commands.byId(id).map(Commands.Command::title).orElse(id) + ": the keymap's shortcut again");
+        }
+    }
+
+    private List<CommandPalette.Item> keymapItems() {
+        List<CommandPalette.Item> out = new ArrayList<>();
+        for (String id : app.arana.keys.Keymap.PRESETS) {
+            out.add(new CommandPalette.Item(
+                    "Keymap",
+                    app.arana.keys.Keymap.load(id).name(),
+                    id.equals(state.keymap) ? "current" : "",
+                    "",
+                    null,
+                    () -> setKeymap(id)));
+        }
+        return out;
+    }
+
+    /** Every command, to pick one to change the shortcut of, or (with {@code changed}) one the user rebound. */
+    private List<CommandPalette.Item> bindingItems(boolean changed) {
+        List<CommandPalette.Item> out = new ArrayList<>();
+        for (var c : commands.all()) {
+            if (changed && !state.keybindings.containsKey(c.id())) {
+                continue;
+            }
+            String id = c.id();
+            out.add(new CommandPalette.Item(
+                    c.category(),
+                    c.title(),
+                    "",
+                    c.shortcutText(),
+                    null,
+                    changed ? () -> resetBinding(id) : () -> rebind(id)));
+        }
+        return out;
+    }
+
+    /** The keys of a chord typed so far ("C-x …"), in the echo area while the rest is awaited; nothing logged. */
+    private void showPrefix(String prefix) {
+        if (!prefix.isEmpty()) {
+            statusFade.stop();
+            statusLeft.getStyleClass().removeAll("warning", "error");
+        }
+        statusLeft.setText(prefix);
     }
 
     /** Whether the theme in effect is dark: the one chosen, or the system's when it follows the system. */

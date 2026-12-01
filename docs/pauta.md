@@ -2,9 +2,9 @@
 
 <!-- Generated from src/main/resources/com/arana/pauta.json by PautaConformanceTest (mvn test -Dpauta.write=true). Do not edit by hand. -->
 
-Arana works toward [Pauta 6.2.0](https://pauta-project.dev/6.2.0/), the adl desktop apps guidelines. Its conformance is **Partial**: Arana does not meet every MUST yet: 31 are pending.
+Arana works toward [Pauta 6.2.0](https://pauta-project.dev/6.2.0/), the adl desktop apps guidelines. Its conformance is **Partial**: Arana does not meet every MUST yet: 28 are pending.
 
-115 pending.
+110 pending.
 
 Every rule Arana does not meet yet is listed below, as the app's Pauta window lists it (Help → Pauta Conformance). The pending ones are tracked in their linked issue.
 
@@ -23,9 +23,6 @@ Every rule Arana does not meet yet is listed below, as the app's Pauta window li
 | [INTL-01](https://pauta-project.dev/6.2.0/i18n/#intl-01) | MUST | The app is English only; there are no translations yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [INTL-08](https://pauta-project.dev/6.2.0/i18n/#intl-08) | MUST | There are no translation catalogs yet to keep complete. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [INTL-14](https://pauta-project.dev/6.2.0/i18n/#intl-14) | MUST | Messages from the bundled HTTP engine stay in English even when your system uses Spanish, French or German. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [KBD-09](https://pauta-project.dev/6.2.0/keyboard/#kbd-09) | MUST | There are no Emacs or CUA keymaps to choose from yet; every shortcut is fixed in the app. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [KBD-11](https://pauta-project.dev/6.2.0/keyboard/#kbd-11) | MUST | Shortcuts can't be changed yet; every chord is fixed. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [KBD-21](https://pauta-project.dev/6.2.0/keyboard/#kbd-21) | MUST | There is no separate macOS keymap yet; macOS gets the same shortcuts with Cmd in place of Ctrl. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [PAUTA-13](https://pauta-project.dev/6.2.0/conformance/#pauta-13) | MUST | There is no website yet, so there is no conformance page in the user docs. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [PAUTA-15](https://pauta-project.dev/6.2.0/conformance/#pauta-15) | MUST | The read-me's conformance badge and line link a page in the repository, not one on the website. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [PLAT-12](https://pauta-project.dev/6.2.0/platform/#plat-12) | MUST | Test coverage is measured and the build fails if it drops, but it is not yet at the 90% the guidelines ask for. | [#1](https://github.com/adriandeleon/arana/issues/1) |
@@ -79,17 +76,15 @@ Every rule Arana does not meet yet is listed below, as the app's Pauta window li
 | [INTL-12](https://pauta-project.dev/6.2.0/i18n/#intl-12) | SHOULD | Messages with counts aren't worded per language for singular and plural yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [KBD-04](https://pauta-project.dev/6.2.0/keyboard/#kbd-04) | SHOULD | Commands that can't run right now are hidden from the palette instead of grayed with a reason. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [KBD-06](https://pauta-project.dev/6.2.0/keyboard/#kbd-06) | SHOULD | Palette rows don't show a description of what each command does yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [KBD-10](https://pauta-project.dev/6.2.0/keyboard/#kbd-10) | SHOULD | There are no IntelliJ, VS Code or Sublime keymaps yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [KBD-12](https://pauta-project.dev/6.2.0/keyboard/#kbd-12) | SHOULD | The Keyboard settings page only lists shortcuts; you can't rebind one or see conflicts yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [KBD-14](https://pauta-project.dev/6.2.0/keyboard/#kbd-14) | SHOULD | There are no multi-key shortcuts yet, so there is no hint listing the possible next keys. | [#1](https://github.com/adriandeleon/arana/issues/1) |
+| [KBD-10](https://pauta-project.dev/6.2.0/keyboard/#kbd-10) | SHOULD | Arana ships the CUA and Emacs keymaps (CUA with its macOS variant), but no IntelliJ, VS Code or Sublime keymaps yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
+| [KBD-14](https://pauta-project.dev/6.2.0/keyboard/#kbd-14) | SHOULD | An Emacs chord's first key shows in the status bar ("C-x …"), but there is no hint listing the keys that can follow it yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [KBD-18](https://pauta-project.dev/6.2.0/keyboard/#kbd-18) | SHOULD | On/off settings use check boxes, not switches that screen readers announce as toggles. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [MENU-03](https://pauta-project.dev/6.2.0/menus/#menu-03) | SHOULD | Menu shortcuts aren't rewritten on a keymap change, since there are no keymaps to switch yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [MENU-18](https://pauta-project.dev/6.2.0/menus/#menu-18) | SHOULD | Menu rows and popups don't use the family's spacing, rounded corners and shadow yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [MLOG-05](https://pauta-project.dev/6.2.0/templates/message-log/#mlog-05) | SHOULD | A message's severity is set where it is posted, not read from its key: Arana's messages have no keys yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [OS-03](https://pauta-project.dev/6.2.0/same-on-every-os/#os-03) | SHOULD | Nothing yet checks that commands and settings are the same on Windows, macOS and Linux. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [PAL-06](https://pauta-project.dev/6.2.0/templates/command-palette/#pal-06) | SHOULD | In the palette, line moves use fixed Ctrl+N/J/P/K keys rather than your keymap's chords. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [PAL-08](https://pauta-project.dev/6.2.0/templates/command-palette/#pal-08) | SHOULD | There is no help key in the palette to open a command's documentation. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [PAL-09](https://pauta-project.dev/6.2.0/templates/command-palette/#pal-09) | SHOULD | There are no keymaps to switch yet, so the palette's shortcut chips never change. | [#1](https://github.com/adriandeleon/arana/issues/1) |
+| [PAL-09](https://pauta-project.dev/6.2.0/templates/command-palette/#pal-09) | SHOULD | A keymap switch updates the palette's opener chip and its rows the next time it opens, but the palette has no rebind method of its own yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [PAL-10](https://pauta-project.dev/6.2.0/templates/command-palette/#pal-10) | SHOULD | The palette is a little wider and taller than standard, and its prompt is fixed English text. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [PAUTA-14](https://pauta-project.dev/6.2.0/conformance/#pauta-14) | SHOULD | There is no website yet, so no conformance page is generated for it. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [PERF-09](https://pauta-project.dev/6.2.0/performance/#perf-09) | SHOULD | Typing in a query param rebuilds the whole URL on each keystroke, which does more work than needed. | [#1](https://github.com/adriandeleon/arana/issues/1) |

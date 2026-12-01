@@ -201,7 +201,9 @@ class FindBarFxTest {
         var ran = new AtomicInteger();
         FxTestSupport.run(() -> {
             var commands = new Commands();
-            commands.addTitled("test.esc", "Esc", "Esc", ran::incrementAndGet);
+            commands.addTitled("test.esc", "Esc", ran::incrementAndGet);
+            commands.setBindings(new app.arana.keys.Keybindings(
+                    app.arana.keys.Keymap.load("cua"), java.util.Map.of("test.esc", "Esc"), false));
             commands.setYield(FindBar::ownsKey);
             commands.install(stage.getScene());
             bar.open();
@@ -298,10 +300,11 @@ class FindBarFxTest {
             return w;
         });
         Commands commands = FxTestSupport.call(window::commands);
+        // FIND-04: the CUA keymap binds Find to Ctrl+F (Cmd+F on macOS).
         assertEquals(
-                "Shortcut+F",
-                FxTestSupport.call(
-                        () -> commands.byId("find.show").orElseThrow().key().getName()));
+                List.of("find.show"),
+                FxTestSupport.call(() ->
+                        commands.bindings().commandsFor(List.of(app.arana.keys.KeyStroke.of(shortcut(KeyCode.F))))));
         assertTrue(FxTestSupport.call(() -> commands.byId("find.next").isPresent()
                 && commands.byId("find.previous").isPresent()));
         assertFalse(
@@ -312,8 +315,9 @@ class FindBarFxTest {
         for (KeyCode code : List.of(KeyCode.A, KeyCode.C, KeyCode.V, KeyCode.X, KeyCode.Z, KeyCode.Y)) {
             var chord = shortcut(code);
             assertTrue(
-                    FxTestSupport.call(() -> commands.all().stream()
-                            .noneMatch(c -> c.key() != null && c.key().match(chord))),
+                    FxTestSupport.call(() -> commands.bindings()
+                            .commandsFor(List.of(app.arana.keys.KeyStroke.of(chord)))
+                            .isEmpty()),
                     "Shortcut+" + code);
         }
 

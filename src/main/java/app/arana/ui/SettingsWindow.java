@@ -90,6 +90,15 @@ final class SettingsWindow {
 
         void statusBarChanged();
 
+        /** Picks the keymap the chords come from (KBD-09). */
+        void keymapChanged(String id);
+
+        /** Asks for new keys for command {@code id} (KBD-11). */
+        void rebind(String id);
+
+        /** Gives command {@code id} the keymap's chord back. */
+        void resetBinding(String id);
+
         /** What the last Detect found (the {@code node.detect} command fills it). */
         javafx.beans.property.StringProperty nodeDetection();
 
@@ -108,8 +117,8 @@ final class SettingsWindow {
             @Nullable String command,
             boolean setting) {}
 
-    /** A key binding as the Keyboard page lists it. */
-    public record Binding(String command, String category, String shortcut) {
+    /** A key binding as the Keyboard page lists it: {@code mine} when the user set it, not the keymap. */
+    public record Binding(String id, String command, String category, String shortcut, boolean mine) {
         public String getCommand() {
             return command;
         }
@@ -119,7 +128,7 @@ final class SettingsWindow {
         }
 
         public String getShortcut() {
-            return shortcut;
+            return mine ? shortcut + "  (yours)" : shortcut;
         }
     }
 
@@ -566,9 +575,38 @@ final class SettingsWindow {
     }
 
     private void keyboard() {
+        // KBD-09: the keymap the chords come from.
+        var keymap = new javafx.scene.control.ComboBox<String>(
+                FXCollections.observableArrayList(app.arana.keys.Keymap.PRESETS));
+        keymap.setValue(state.keymap);
+        keymap.setConverter(new javafx.util.StringConverter<>() {
+            @Override
+            public String toString(@Nullable String id) {
+                return id == null ? "" : app.arana.keys.Keymap.load(id).name();
+            }
+
+            @Override
+            public @Nullable String fromString(String text) {
+                return null;
+            }
+        });
+        keymap.valueProperty().addListener((obs, o, n) -> {
+            if (n != null && !n.equals(state.keymap)) {
+                hooks.keymapChanged(n);
+            }
+        });
+        row(
+                Page.KEYBOARD,
+                "Keymap",
+                "CUA (Ctrl+S, Ctrl+F) or Emacs (C-x C-s, C-s). Your own shortcuts stay on top of either.",
+                keymap,
+                "settings.keymap",
+                "emacs cua shortcuts keys bindings preset");
+
         var all = FXCollections.<Binding>observableArrayList();
         for (var c : commands.all()) {
-            var b = new Binding(c.title(), c.category(), c.shortcutText());
+            var b = new Binding(
+                    c.id(), c.title(), c.category(), c.shortcutText(), state.keybindings.containsKey(c.id()));
             all.add(b);
             bindingEntries.put(
                     b,
@@ -579,22 +617,55 @@ final class SettingsWindow {
         var table = new TableView<>(bindings);
         var cmd = new TableColumn<Binding, String>("Command");
         cmd.setCellValueFactory(new PropertyValueFactory<>("command"));
-        cmd.setPrefWidth(320);
+        cmd.setPrefWidth(300);
         var cat = new TableColumn<Binding, String>("Category");
         cat.setCellValueFactory(new PropertyValueFactory<>("category"));
-        cat.setPrefWidth(120);
+        cat.setPrefWidth(110);
         var key = new TableColumn<Binding, String>("Shortcut");
         key.setCellValueFactory(new PropertyValueFactory<>("shortcut"));
-        key.setPrefWidth(160);
+        key.setPrefWidth(180);
         table.getColumns().setAll(List.of(cmd, cat, key));
         table.getStyleClass().add(Styles.DENSE);
-        table.setPrefHeight(380);
+        table.setPrefHeight(340);
         table.setAccessibleText("Shortcuts");
+        // KBD-11: change a command's keys, or give it the keymap's back. Enter on a row changes it too.
+        var change = new Button("Change…");
+        var reset = new Button("Reset");
+        change.disableProperty()
+                .bind(table.getSelectionModel().selectedItemProperty().isNull());
+        reset.disableProperty()
+                .bind(javafx.beans.binding.Bindings.createBooleanBinding(
+                        () -> {
+                            Binding b = table.getSelectionModel().getSelectedItem();
+                            return b == null || !b.mine();
+                        },
+                        table.getSelectionModel().selectedItemProperty()));
+        change.setOnAction(e -> {
+            Binding b = table.getSelectionModel().getSelectedItem();
+            if (b != null) {
+                hooks.rebind(b.id());
+            }
+        });
+        reset.setOnAction(e -> {
+            Binding b = table.getSelectionModel().getSelectedItem();
+            if (b != null) {
+                hooks.resetBinding(b.id());
+            }
+        });
+        Icons.command(change, commands, "keyboard.rebind");
+        Icons.command(reset, commands, "keyboard.reset");
+        table.setOnKeyPressed(e -> {
+            if (e.getCode() == KeyCode.ENTER && table.getSelectionModel().getSelectedItem() != null) {
+                hooks.rebind(table.getSelectionModel().getSelectedItem().id());
+                e.consume();
+            }
+        });
+        var buttons = new HBox(8, change, reset);
         var page = page(Page.KEYBOARD);
         var hint = hint("Every command is also in the command palette (" + Icons.chord(commands, "palette.show")
                 + "). The search above narrows this list.");
         hint.setWrapText(true);
-        page.getChildren().addAll(hint, table);
+        page.getChildren().addAll(hint, table, buttons);
     }
 
     private void updates() {

@@ -116,4 +116,71 @@ class CommandCatalogFxTest {
         }
         FxTestSupport.run(palette::hide);
     }
+
+    /** KBD-09: every command a keymap binds is registered: a renamed command leaves no dead binding. */
+    @Test
+    void everyKeymapBindsOnlyRegisteredCommands() throws Exception {
+        List<String> ids = FxTestSupport.call(
+                () -> window.commands().all().stream().map(Commands.Command::id).toList());
+        for (String keymap : app.arana.keys.Keymap.PRESETS) {
+            for (boolean mac : List.of(false, true)) {
+                List<String> unknown = app.arana.keys.Keymap.load(keymap, mac).bindings().keySet().stream()
+                        .filter(id -> !ids.contains(id))
+                        .toList();
+                assertEquals(List.of(), unknown, keymap + (mac ? ".mac" : ""));
+            }
+        }
+    }
+
+    /** An Emacs chord of two keys runs its command, and the first key alone runs nothing. */
+    @Test
+    void aTwoKeyChordRunsItsCommand() throws Exception {
+        var ran = new java.util.concurrent.atomic.AtomicInteger();
+        var commands = new Commands();
+        commands.addTitled("test.save", "Save", ran::incrementAndGet);
+        commands.setBindings(new app.arana.keys.Keybindings(
+                app.arana.keys.Keymap.load("emacs", false), java.util.Map.of("test.save", "C-x C-s"), false));
+        var prefixes = new ArrayList<String>();
+        commands.setOnPrefix(prefixes::add);
+        KeyEvent first = new KeyEvent(KeyEvent.KEY_PRESSED, "", "", KeyCode.X, false, true, false, false);
+        KeyEvent second = new KeyEvent(KeyEvent.KEY_PRESSED, "", "", KeyCode.S, false, true, false, false);
+        commands.dispatch(first);
+        assertEquals(0, ran.get());
+        assertTrue(first.isConsumed(), "the prefix is held, not typed");
+        assertEquals(List.of("C-x …"), prefixes);
+        commands.dispatch(second);
+        assertEquals(1, ran.get());
+        assertEquals(List.of("C-x …", ""), prefixes);
+    }
+
+    /** KBD-09: switching to the Emacs keymap takes effect at once, in the dispatch and in the menus' chords. */
+    @Test
+    void switchingTheKeymapTakesEffectAtOnce() throws Exception {
+        try {
+            FxTestSupport.run(() -> window.setKeymap("emacs"));
+            assertEquals(
+                    "C-x C-s",
+                    FxTestSupport.call(() ->
+                            window.commands().byId("file.save").orElseThrow().shortcutText()));
+            boolean menuShowsIt = FxTestSupport.call(() -> {
+                var bar = (javafx.scene.control.MenuBar)
+                        window.requestPane().getScene().getRoot().lookup(".app-menu-bar");
+                return bar.getMenus().stream()
+                        .flatMap(m -> m.getItems().stream())
+                        .filter(item -> "file.save".equals(item.getUserData()))
+                        .anyMatch(item -> item instanceof javafx.scene.control.CustomMenuItem c
+                                && c.getContent().getAccessibleText().contains("C-x C-s"));
+            });
+            assertTrue(menuShowsIt, "the menu row shows the new chord");
+        } finally {
+            FxTestSupport.run(() -> window.setKeymap("cua"));
+        }
+        assertEquals(
+                "Ctrl+S",
+                FxTestSupport.call(() -> window.commands()
+                                .byId("file.save")
+                                .orElseThrow()
+                                .shortcutText())
+                        .replace("⌘", "Ctrl+"));
+    }
 }

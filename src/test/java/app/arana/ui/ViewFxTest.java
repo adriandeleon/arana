@@ -102,8 +102,9 @@ class ViewFxTest {
                 () -> commands.byId("view.uiZoomIn").orElseThrow().isEnabled()));
         assertTrue(FxTestSupport.call(
                 () -> commands.byId("view.uiZoomOut").orElseThrow().isEnabled()));
-        assertNotNull(FxTestSupport.call(
-                () -> commands.byId("view.uiZoomIn").orElseThrow().key()));
+        assertFalse(FxTestSupport.call(
+                        () -> commands.byId("view.uiZoomIn").orElseThrow().shortcutText())
+                .isEmpty());
     }
 
     /** MENU-16: a menu opened from a monospace node is drawn in 14 px with 11 px chords, scaled by the zoom. */
