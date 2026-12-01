@@ -25,6 +25,8 @@ import javafx.scene.layout.VBox;
 import atlantafx.base.theme.Styles;
 import org.jspecify.annotations.Nullable;
 
+import static app.arana.i18n.Catalog.tr;
+
 /**
  * The command palette: one search box over commands, requests and environments. Type to filter (letters in
  * order, like VS Code), arrows to move, Enter to run, Esc to close. A leading {@code >} limits it to commands,
@@ -54,11 +56,11 @@ public final class CommandPalette extends StackPane {
     }
 
     public enum Mode {
-        ALL("", "Search commands, requests and environments…"),
-        COMMANDS(">", "Run a command…"),
-        REQUESTS("#", "Go to request…"),
-        ENVIRONMENTS("@", "Choose environment…"),
-        HISTORY("%", "Response history of this file…");
+        ALL("", "palette.prompt.all"),
+        COMMANDS(">", "palette.prompt.commands"),
+        REQUESTS("#", "palette.prompt.requests"),
+        ENVIRONMENTS("@", "palette.prompt.environments"),
+        HISTORY("%", "palette.prompt.history");
 
         final String prefix;
         final String prompt;
@@ -142,7 +144,7 @@ public final class CommandPalette extends StackPane {
 
         search.getStyleClass().addAll("palette-search");
         list.getStyleClass().addAll("palette-list", Styles.DENSE);
-        list.setAccessibleText("Results");
+        list.setAccessibleText(tr("palette.results"));
         list.setCellFactory(lv -> new Row());
         Appearance.bind(list.fixedCellSizeProperty(), 36); // follows the UI zoom (WIN-12)
         list.setFocusTraversable(false);
@@ -272,8 +274,8 @@ public final class CommandPalette extends StackPane {
         returnFocus = getScene() == null ? null : getScene().getFocusOwner();
         setManaged(true);
         setVisible(true);
-        search.setPromptText(mode.prompt);
-        search.setAccessibleText(mode.prompt);
+        search.setPromptText(tr(mode.prompt));
+        search.setAccessibleText(tr(mode.prompt));
         search.setText(mode.prefix);
         requestFilter();
         search.requestFocus();
@@ -430,7 +432,7 @@ public final class CommandPalette extends StackPane {
                 said.append(", ").append(it.detail());
             }
             if (it.unavailable() != null) {
-                said.append(", unavailable: ").append(it.unavailable());
+                said.append(", ").append(tr("palette.unavailable", it.unavailable()));
             }
             if (!it.shortcut().isBlank()) {
                 said.append(", ").append(it.shortcut());

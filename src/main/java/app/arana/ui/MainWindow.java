@@ -61,6 +61,7 @@ import org.jspecify.annotations.Nullable;
 import org.kordamp.ikonli.javafx.FontIcon;
 import org.kordamp.ikonli.material2.Material2MZ;
 
+import static app.arana.i18n.Catalog.tr;
 import static app.arana.ui.Commands.when;
 
 /** Arana's window: sidebar, request, response, command palette — and every command, each with a shortcut. */
@@ -220,8 +221,10 @@ public final class MainWindow {
         responsePane.setCommands(commands);
         paletteChord.setText(Icons.chord(commands, "palette.show"));
         statusRight.setText(hints());
-        requestPane.setOnUndoable(what -> status(what + " · "
-                + commands.byId("edit.undo").map(c -> c.shortcutText()).orElse("") + " undoes it"));
+        requestPane.setOnUndoable(what -> status(tr(
+                "status.undoable",
+                what,
+                commands.byId("edit.undo").map(c -> c.shortcutText()).orElse(""))));
 
         stage.setTitle("Arana");
         AppIcons.apply(stage);
@@ -336,7 +339,7 @@ public final class MainWindow {
                     return next;
                 },
                 this::applyZoom,
-                e -> fail("⚠ Could not zoom: " + e.getMessage()));
+                e -> fail(tr("status.zoomFailed", e.getMessage())));
     }
 
     /** Switches to {@code percent} now; {@link #zoom} builds the sheets first. FX thread. */
@@ -351,7 +354,7 @@ public final class MainWindow {
         if (settingsWindow != null) {
             settingsWindow.reload();
         }
-        status("Zoom " + state.uiZoom + "%");
+        status(tr("status.zoom", state.uiZoom));
     }
 
     /** Builds the scaled sheets for the saved zoom before the window exists: off the FX thread, at start-up. */
@@ -363,9 +366,9 @@ public final class MainWindow {
         List<CommandPalette.Item> out = new ArrayList<>();
         for (String theme : List.of(AppState.THEME_SYSTEM, AppState.THEME_LIGHT, AppState.THEME_DARK)) {
             out.add(new CommandPalette.Item(
-                    "Theme",
+                    tr("palette.kind.theme"),
                     Appearance.label(theme),
-                    theme.equals(state.theme) ? "current" : "",
+                    theme.equals(state.theme) ? tr("palette.current") : "",
                     "",
                     null,
                     () -> setTheme(theme)));
@@ -377,9 +380,11 @@ public final class MainWindow {
         List<CommandPalette.Item> out = new ArrayList<>();
         for (int level : Appearance.levels()) {
             out.add(new CommandPalette.Item(
-                    "Zoom",
-                    level + "%",
-                    level == state.uiZoom ? "current" : level == AppState.DEFAULT_UI_ZOOM ? "default" : "",
+                    tr("palette.kind.zoom"),
+                    tr("zoom.level", level),
+                    level == state.uiZoom
+                            ? tr("palette.current")
+                            : level == AppState.DEFAULT_UI_ZOOM ? tr("palette.default") : "",
                     "",
                     null,
                     () -> zoom(level)));
@@ -391,7 +396,7 @@ public final class MainWindow {
         state.theme = theme;
         state.saveSoon();
         applyTheme();
-        status("Theme: " + Appearance.label(theme));
+        status(tr("status.theme", Appearance.label(theme)));
     }
 
     /** The command registry, for the FX tests. */
@@ -597,7 +602,7 @@ public final class MainWindow {
                 () -> shot(dir, "7c-pauta"),
                 () -> closeOtherWindows(),
                 () -> {
-                    warn("⚠ A sample warning, for the tour");
+                    warn(tr("tour.sampleWarning"));
                     commands.run("view.messageLog");
                 },
                 () -> shot(dir, "7d-message-log"),
@@ -683,7 +688,7 @@ public final class MainWindow {
         workspaceLabel.getStyleClass().addAll(Styles.TEXT_MUTED);
         workspaceLabel.setMinWidth(0);
         Appearance.bind(workspaceLabel.maxWidthProperty(), 260);
-        var search = new Button("Search or run a command…");
+        var search = new Button(tr("top.search"));
         search.getStyleClass().add("palette-launcher");
         search.setGraphic(new FontIcon(Material2MZ.SEARCH));
         var kbd = paletteChord;
@@ -756,14 +761,14 @@ public final class MainWindow {
     private String hints() {
         var parts = new ArrayList<String>();
         for (String[] hint : new String[][] {
-            {"palette.show", "commands"},
-            {"palette.requests", "go to request"},
-            {"request.send", "send"},
-            {"help.shortcuts", "shortcuts"}
+            {"palette.show", "hint.commands"},
+            {"palette.requests", "hint.goTo"},
+            {"request.send", "hint.send"},
+            {"help.shortcuts", "hint.shortcuts"}
         }) {
             String chord = Icons.chord(commands, hint[0]);
             if (!chord.isEmpty()) {
-                parts.add(chord + " " + hint[1]);
+                parts.add(chord + " " + tr(hint[1]));
             }
         }
         return String.join("  ·  ", parts);
@@ -776,7 +781,7 @@ public final class MainWindow {
         Appearance.bind(statusLeft.minWidthProperty(), 220);
         statusLeft.setMaxWidth(Double.MAX_VALUE);
         statusLeft.setCursor(javafx.scene.Cursor.HAND);
-        statusLeft.setTooltip(new javafx.scene.control.Tooltip("Show the message log"));
+        statusLeft.setTooltip(new javafx.scene.control.Tooltip(tr("status.showLog")));
         statusLeft.setOnMouseClicked(e -> commands.run("view.messageLog"));
         HBox.setHgrow(statusLeft, Priority.ALWAYS);
         statusRight.getStyleClass().addAll(Styles.TEXT_SMALL, Styles.TEXT_MUTED);
@@ -795,12 +800,9 @@ public final class MainWindow {
     }
 
     private Node welcome() {
-        var title = new Label("No request selected");
+        var title = new Label(tr("welcome.title"));
         title.getStyleClass().add(Styles.TITLE_3);
-        var text = new Label(
-                workspace == null
-                        ? "Open a folder with .http files, or start a new one."
-                        : "Pick a request in the sidebar, or create one.");
+        var text = new Label(workspace == null ? tr("welcome.noFolder") : tr("welcome.pick"));
         text.getStyleClass().add(Styles.TEXT_MUTED);
         var grid = shortcutGrid(List.of(
                 "folder.open", "file.new", "request.new", "request.importCurl", "palette.requests", "palette.show"));
@@ -810,7 +812,7 @@ public final class MainWindow {
     }
 
     private Node cheatSheet() {
-        var title = new Label("Keyboard first");
+        var title = new Label(tr("cheatSheet.title"));
         title.getStyleClass().add(Styles.TITLE_3);
         var grid = shortcutGrid(List.of(
                 "request.send",
@@ -935,14 +937,15 @@ public final class MainWindow {
         });
         c.add("view.theme", "View", () -> setTheme(isDark() ? AppState.THEME_LIGHT : AppState.THEME_DARK));
         // KBD-09, KBD-11: the keymap, and the user's own shortcuts on top of it.
-        c.add("settings.keymap", "Settings", () -> palette().pick("Which keymap?", keymapItems()));
-        c.add("keyboard.rebind", "Settings", () -> palette().pick("Change the shortcut of", bindingItems(false)));
+        c.add("settings.language", "Settings", () -> palette().pick(tr("language.pick"), languageItems()));
+        c.add("settings.keymap", "Settings", () -> palette().pick(tr("keymap.pick"), keymapItems()));
+        c.add("keyboard.rebind", "Settings", () -> palette().pick(tr("keyboard.rebindPick"), bindingItems(false)));
         c.add(
                 "keyboard.reset",
                 "Settings",
-                () -> palette().pick("Give the keymap's shortcut back to", bindingItems(true)),
+                () -> palette().pick(tr("keyboard.resetPick"), bindingItems(true)),
                 when(() -> !state.keybindings.isEmpty(), "noOwnShortcuts"));
-        c.add("settings.theme", "Settings", () -> palette().pick("Which theme?", themeItems()));
+        c.add("settings.theme", "Settings", () -> palette().pick(tr("theme.pick"), themeItems()));
         // WIN-12: the UI zoom. Ctrl+= and Ctrl+- stay free for a zoom of the response text (WIN-09).
         c.add(
                 "view.uiZoomIn",
@@ -959,12 +962,12 @@ public final class MainWindow {
                 "View",
                 () -> zoom(AppState.DEFAULT_UI_ZOOM),
                 when(() -> state.uiZoom != AppState.DEFAULT_UI_ZOOM, "zoomDefault"));
-        c.add("settings.uiZoom", "Settings", () -> palette().pick("Zoom the interface to", zoomItems()));
+        c.add("settings.uiZoom", "Settings", () -> palette().pick(tr("zoom.pick"), zoomItems()));
         c.add("view.statusBar", "View", () -> {
             state.showStatusBar = !state.showStatusBar;
             state.saveSoon();
             applyStatusBar();
-            status("Status bar " + (state.showStatusBar ? "shown" : "hidden"));
+            status(tr(state.showStatusBar ? "status.statusBarShown" : "status.statusBarHidden"));
         });
         c.add(
                 "view.titleBarMenus",
@@ -972,7 +975,7 @@ public final class MainWindow {
                 () -> {
                     state.titleBarMenus = !state.titleBarMenus;
                     state.saveSoon();
-                    status("Menus " + (state.titleBarMenus ? "in" : "below") + " the title bar when Arana restarts");
+                    status(tr(state.titleBarMenus ? "status.menusIn" : "status.menusBelow"));
                 },
                 when(() -> titleBarMenusUnavailable() == null, MainWindow::titleBarMenusReason));
         c.add(
@@ -989,12 +992,12 @@ public final class MainWindow {
         c.add("help.pauta", "Help", () -> new PautaWindow(commands, openUrl, stage).show());
         c.add("help.pautaRules", "Help", () -> openUrl.accept(app.arana.AppInfo.pautaUrl()));
         c.add("help.pautaDocs", "Help", () -> openUrl.accept(app.arana.AppInfo.PAUTA_DOCS));
-        c.add("help.copyDetails", "Help", () -> copyText(environment(), "Copied the environment details"));
+        c.add("help.copyDetails", "Help", () -> copyText(environment(), tr("status.copiedDetails")));
         c.add(
                 "help.copyPauta",
                 "Help",
                 () -> copyText(
-                        PautaWindow.markdown(app.arana.PautaConformance.exceptions()), "Copied the Pauta conformance"));
+                        PautaWindow.markdown(app.arana.PautaConformance.exceptions()), tr("status.copiedPauta")));
         c.add("help.license", "Help", () -> openUrl.accept(app.arana.AppInfo.LICENSE));
         c.add("help.documentation", "Help", () -> openUrl.accept(app.arana.AppInfo.DOCUMENTATION)); // DOCS-06
         // Diagnostics (DIAG-01, DIAG-03, DIAG-06, DIAG-10): each a command, in the palette and the Help menu.
@@ -1002,9 +1005,7 @@ public final class MainWindow {
         c.add("view.messageLog", "Help", () -> messageLogView().show());
         c.add("messageLog.copy", "Message Log", () -> {
             var listed = messageLogView().listed();
-            copyText(
-                    MessageLogView.asText(listed),
-                    "Copied " + listed.size() + (listed.size() == 1 ? " message" : " messages"));
+            copyText(MessageLogView.asText(listed), tr("status.copiedMessages", listed.size()));
         });
         c.add("messageLog.clear", "Message Log", () -> {
             messageLog.clear();
@@ -1056,13 +1057,13 @@ public final class MainWindow {
             state.wrapResponse = !state.wrapResponse;
             state.saveSoon();
             applyResponseView();
-            status("Line wrap in the response body " + (state.wrapResponse ? "on" : "off"));
+            status(tr(state.wrapResponse ? "status.wrapOn" : "status.wrapOff"));
         });
         c.add("view.lineNumbers", "View", () -> {
             state.lineNumbers = !state.lineNumbers;
             state.saveSoon();
             applyResponseView();
-            status("Line numbers in the response body " + (state.lineNumbers ? "on" : "off"));
+            status(tr(state.lineNumbers ? "status.lineNumbersOn" : "status.lineNumbersOff"));
         });
         c.add("settings.scriptTimeout", "Settings", this::askScriptTimeout);
         c.add("history.share", "History", () -> {
@@ -1073,7 +1074,7 @@ public final class MainWindow {
         c.add("settings.checkForUpdates", "Settings", () -> {
             state.checkForUpdates = !state.checkForUpdates;
             state.saveSoon();
-            status("Automatic update checks " + (state.checkForUpdates ? "on" : "off"));
+            status(tr(state.checkForUpdates ? "status.updateChecksOn" : "status.updateChecksOff"));
         });
         c.add("config.export", "Settings", this::exportSettings);
         c.add("config.import", "Settings", this::importSettings);
@@ -1082,7 +1083,7 @@ public final class MainWindow {
         c.add(
                 "trust.remove",
                 "Settings",
-                () -> palette().pick("Stop trusting which folder?", trustedFolderItems()),
+                () -> palette().pick(tr("trust.pick"), trustedFolderItems()),
                 when(() -> !state.trustedFolders.isEmpty(), "noTrusted"));
         c.add("app.quit", "General", this::quit);
     }
@@ -1140,24 +1141,24 @@ public final class MainWindow {
         }
         String current = runner.environment(doc);
         out.add(new CommandPalette.Item(
-                "Environment",
-                "No environment",
-                current.isEmpty() ? "● current" : "",
+                tr("palette.kind.environment"),
+                tr("env.none"),
+                current.isEmpty() ? tr("palette.currentMark") : "",
                 "",
                 null,
                 () -> setEnvironment(doc, "")));
         for (String name : envNames(doc)) {
             out.add(new CommandPalette.Item(
-                    "Environment",
+                    tr("palette.kind.environment"),
                     name,
-                    name.equals(current) ? "● current" : "",
+                    name.equals(current) ? tr("palette.currentMark") : "",
                     "",
                     null,
                     () -> setEnvironment(doc, name)));
         }
         out.add(new CommandPalette.Item(
-                "Environment",
-                "Edit environments…",
+                tr("palette.kind.environment"),
+                tr("env.edit"),
                 "http-client.env.json",
                 Icons.chord(commands, "env.edit"),
                 null,
@@ -1170,7 +1171,7 @@ public final class MainWindow {
     /** Opens {@code folder}: its files are read off the FX thread, then shown; a watcher follows its changes. */
     public void openFolder(Path folder) {
         saveAll();
-        status("Opening " + folder.getFileName() + "…");
+        status(tr("status.opening", folder.getFileName()));
         long generation = ++openGeneration;
         Io.then(
                 () -> {
@@ -1187,7 +1188,7 @@ public final class MainWindow {
                     showWorkspace(opened.getKey());
                     opened.getKey().problems().forEach(problem -> warn("⚠ " + problem)); // PERF-12
                 },
-                e -> Dialogs.error(stage, "Open folder", "Could not read " + folder + ": " + e.getMessage()));
+                e -> Dialogs.error(stage, tr("folder.openTitle"), tr("folder.readFailed", folder, e.getMessage())));
     }
 
     private void showWorkspace(Workspace ws) {
@@ -1215,14 +1216,14 @@ public final class MainWindow {
                     }
                 });
             } catch (java.io.IOException e) {
-                Platform.runLater(() -> warn("⚠ Not watching " + folder + " for changes: " + e.getMessage()));
+                Platform.runLater(() -> warn(tr("status.notWatching", folder, e.getMessage())));
             }
         });
         state.rememberFolder(folder);
         state.saveSoon();
         workspaceLabel.setText(ws.name());
         workspaceLabel.setTooltip(new javafx.scene.control.Tooltip(ws.root().toString()));
-        stage.setTitle(ws.name() + " — Arana");
+        stage.setTitle(tr("window.title", ws.name()));
         sidebar.setWorkspace(ws);
         requestPane.setEmptyState(welcome());
         status("");
@@ -1361,7 +1362,7 @@ public final class MainWindow {
                             sidebar.requestRefresh();
                         } else if (!known.isDirty() && known.differsFrom(disk.stamp())) {
                             known.applyDisk(disk);
-                            status("Reloaded " + known.fileName() + " (changed on disk)");
+                            status(tr("status.reloadedChanged", known.fileName()));
                         }
                     },
                     e -> {});
@@ -1399,7 +1400,7 @@ public final class MainWindow {
                                     d.saved(job, stamp);
                                     sidebar.refreshMarks(); // the unsaved mark goes; the tree's shape is the same
                                 },
-                                e -> fail("⚠ Could not save " + d.fileName() + ": " + e.getMessage()));
+                                e -> fail(tr("status.saveFailed", d.fileName(), e.getMessage())));
                     },
                     e -> {});
         }
@@ -1407,8 +1408,11 @@ public final class MainWindow {
 
     /** The message for a file changed both on disk and here, with the reload and save chords from the registry. */
     private String changedBoth(String file) {
-        return "⚠ " + file + " changed on disk and here — " + Icons.commandName(commands, "file.reload")
-                + " reloads it, " + Icons.commandName(commands, "file.save") + " keeps yours.";
+        return tr(
+                "status.changedBoth",
+                file,
+                Icons.commandName(commands, "file.reload"),
+                Icons.commandName(commands, "file.save"));
     }
 
     /** Ctrl+S: saves every file, keeping this app's version of a file that also changed on disk. */
@@ -1428,10 +1432,9 @@ public final class MainWindow {
                         if (d.differsFrom(now)
                                 && !Dialogs.confirm(
                                         stage,
-                                        "Save",
-                                        d.fileName()
-                                                + " was changed on disk by another program.\nReplace those changes with yours?",
-                                        "Replace")) {
+                                        tr("save.title"),
+                                        tr("save.replaceText", d.fileName()),
+                                        tr("save.replaceAction"))) {
                             return;
                         }
                         var job = d.saveJob();
@@ -1440,9 +1443,9 @@ public final class MainWindow {
                                 stamp -> {
                                     d.saved(job, stamp);
                                     sidebar.refreshMarks();
-                                    status("Saved " + d.fileName());
+                                    status(tr("status.saved", d.fileName()));
                                 },
-                                e -> fail("⚠ Could not save " + d.fileName() + ": " + e.getMessage()));
+                                e -> fail(tr("status.saveFailed", d.fileName(), e.getMessage())));
                     },
                     e -> {});
         }
@@ -1460,14 +1463,15 @@ public final class MainWindow {
         if (!dirty.isEmpty()
                 && !Dialogs.confirm(
                         stage,
-                        "Reload from disk",
-                        "Discard your unsaved changes to "
-                                + String.join(
+                        tr("reload.title"),
+                        tr(
+                                "reload.text",
+                                String.join(
                                         ", ",
                                         dirty.stream()
                                                 .map(HttpDocument::fileName)
-                                                .toList()) + " and read the files again from disk?",
-                        "Discard and reload")) {
+                                                .toList())),
+                        tr("reload.action"))) {
             return;
         }
         long generation = ++reloadGeneration;
@@ -1485,12 +1489,12 @@ public final class MainWindow {
                     },
                     e -> {});
         }
-        status("Reloaded from disk");
+        status(tr("status.reloaded"));
     }
 
     private void chooseFolder() {
         var chooser = new DirectoryChooser();
-        chooser.setTitle("Open a folder of .http files");
+        chooser.setTitle(tr("chooser.openFolder"));
         if (workspace != null) {
             chooser.setInitialDirectory(workspace.root().toFile());
         }
@@ -1571,7 +1575,7 @@ public final class MainWindow {
                             .toLocalTime();
                     responsePane.showExchange(back.exchange(), at, "from history ·");
                 },
-                e -> warn("⚠ Could not show the saved response: " + e.getMessage()));
+                e -> warn(tr("status.showStoredFailed", e.getMessage())));
     }
 
     private List<CommandPalette.Item> historyItems() {
@@ -1590,7 +1594,12 @@ public final class MainWindow {
             String title = state + "  " + (r.name() != null ? r.name() : r.method() + " " + r.url());
             String env = r.environment() == null || r.environment().isEmpty() ? "" : "  · " + r.environment();
             out.add(new CommandPalette.Item(
-                    "History", title, when + env + "  " + r.elapsedMs() + " ms", "", r.method(), () -> {
+                    tr("palette.kind.history"),
+                    title,
+                    tr("history.detail", when, env, r.elapsedMs()),
+                    "",
+                    r.method(),
+                    () -> {
                         if (r.requestIndex() >= 0 && doc.request(r.requestIndex()) != null) {
                             requestPane.show(doc, r.requestIndex());
                             sidebar.select(doc, r.requestIndex());
@@ -1600,7 +1609,7 @@ public final class MainWindow {
         }
         if (out.isEmpty()) {
             out.add(new CommandPalette.Item(
-                    "History", "No saved responses for " + doc.fileName(), "", "", null, () -> {}));
+                    tr("palette.kind.history"), tr("history.none", doc.fileName()), "", "", null, () -> {}));
         }
         return out;
     }
@@ -1610,15 +1619,15 @@ public final class MainWindow {
         if (doc == null
                 || !Dialogs.confirm(
                         stage,
-                        "Clear history",
-                        "Clear the saved responses of " + doc.fileName() + "?\nThis clears them in Editora too.",
-                        "Clear")) {
+                        tr("history.clearTitle"),
+                        tr("history.clearText", doc.fileName()),
+                        tr("history.clearAction"))) {
             return;
         }
         history.clear(doc);
         lastExchange.keySet().removeIf(k -> k.startsWith(doc.path() + "#"));
         responsePane.showEmpty(cheatSheet());
-        status("Cleared the history of " + doc.fileName());
+        status(tr("status.historyCleared", doc.fileName()));
     }
 
     private static String key(HttpDocument doc, int index) {
@@ -1674,7 +1683,7 @@ public final class MainWindow {
         long at = System.currentTimeMillis();
         storedGeneration++; // a saved response still being restored must not cover this one
         String env = runner.environment(doc);
-        responsePane.showRunning("Sending " + title + "…");
+        responsePane.showRunning(tr("send.sending", title));
         requestPane.setRunning(true);
         lastRunAll = false;
         try {
@@ -1689,14 +1698,14 @@ public final class MainWindow {
                     responsePane.showExchange(ex, s.at());
                 } else {
                     echo(
-                            (ex.result().failed() ? "✗ " : "✓ ") + title + " finished",
+                            tr(ex.result().failed() ? "status.finishedFailed" : "status.finishedOk", title),
                             ex.result().failed() ? MessageLog.Severity.WARNING : MessageLog.Severity.INFO);
                 }
             });
         } catch (RuntimeException e) {
             running = null;
             requestPane.setRunning(false);
-            responsePane.showEmpty(new Label("Could not send: " + e.getMessage()));
+            responsePane.showEmpty(new Label(tr("send.failed", e.getMessage())));
         }
     }
 
@@ -1712,11 +1721,11 @@ public final class MainWindow {
         storedGeneration++;
         String env = runner.environment(doc);
         requestPane.setRunning(true);
-        responsePane.showRunning("Running 1 of " + n + " in " + doc.fileName() + "…");
+        responsePane.showRunning(tr("runAll.running", 1, n, doc.fileName()));
         var progress = new FxBatcher<Integer>(started -> {
             if (running != null) {
                 int i = started.getLast(); // only the newest matters
-                responsePane.showRunning("Running " + (i + 1) + " of " + n + " in " + doc.fileName() + "…");
+                responsePane.showRunning(tr("runAll.running", i + 1, n, doc.fileName()));
             }
         });
         running = runner.runAll(doc, progress::offer, (parsed, exchanges) -> {
@@ -1762,7 +1771,7 @@ public final class MainWindow {
     }
 
     private void appendNewRequest(HttpDocument doc) {
-        int i = doc.appendRequest(HttpDocument.newRequestLines("New request", "GET", "https://"));
+        int i = doc.appendRequest(HttpDocument.newRequestLines(tr("request.newName"), "GET", "https://"));
         open(doc, i);
         sidebar.reveal(doc, i);
         requestPane.focusUrl();
@@ -1789,10 +1798,9 @@ public final class MainWindow {
         }
         if (!Dialogs.confirm(
                 stage,
-                "Delete request",
-                "Delete \"" + Sections.title(l) + "\" from " + doc.fileName()
-                        + "?\nIts lines are removed from the file.",
-                "Delete")) {
+                tr("request.deleteTitle"),
+                tr("request.deleteText", Sections.title(l), doc.fileName()),
+                tr("request.deleteAction"))) {
             return;
         }
         doc.deleteRequest(index);
@@ -1820,17 +1828,18 @@ public final class MainWindow {
         if (workspace == null) {
             return;
         }
-        Dialogs.ask(stage, "New .http file", "File name:", "requests.http").ifPresent(name -> {
-            String n = name.endsWith(".http") || name.endsWith(".rest") ? name : name + ".http";
-            ensureFile(n, doc -> {
-                if (doc.requests().isEmpty()) {
-                    appendNewRequest(doc);
-                } else {
-                    open(doc, 0);
-                    sidebar.reveal(doc, 0);
-                }
-            });
-        });
+        Dialogs.ask(stage, tr("file.newTitle"), tr("file.newPrompt"), "requests.http")
+                .ifPresent(name -> {
+                    String n = name.endsWith(".http") || name.endsWith(".rest") ? name : name + ".http";
+                    ensureFile(n, doc -> {
+                        if (doc.requests().isEmpty()) {
+                            appendNewRequest(doc);
+                        } else {
+                            open(doc, 0);
+                            sidebar.reveal(doc, 0);
+                        }
+                    });
+                });
     }
 
     /** Finds or creates {@code name} in the folder (written off the FX thread), then hands it to {@code then}. */
@@ -1871,7 +1880,7 @@ public final class MainWindow {
                     }
                     then.accept(again);
                 },
-                e -> Dialogs.error(stage, "New file", "Could not create " + p + ": " + e.getMessage()));
+                e -> Dialogs.error(stage, tr("file.newErrorTitle"), tr("file.createFailed", p, e.getMessage())));
     }
 
     /** The longest curl command Import takes from the clipboard. */
@@ -1880,12 +1889,11 @@ public final class MainWindow {
     private void importCurl() {
         String text = Clipboard.getSystemClipboard().getString();
         if (text == null || !text.strip().startsWith("curl")) {
-            warn("⚠ The clipboard holds no curl command");
+            warn(tr("curl.none"));
             return;
         }
         if (text.length() > MAX_CURL_CHARS) {
-            warn("⚠ That curl command is over " + MAX_CURL_CHARS / 1024
-                    + " KB; save its body to a file and use -d @file");
+            warn(tr("curl.tooLarge", MAX_CURL_CHARS / 1024));
             return; // PERF-12: what won't fit in a .http request isn't read in
         }
         Io.then(
@@ -1897,7 +1905,7 @@ public final class MainWindow {
                         appendImported(currentDoc(), request);
                     }
                 },
-                e -> fail("⚠ Could not read that curl command: " + e.getMessage()));
+                e -> fail(tr("curl.readFailed", e.getMessage())));
     }
 
     private void appendImported(HttpDocument doc, String request) {
@@ -1908,7 +1916,7 @@ public final class MainWindow {
         int i = doc.appendRequest(lines);
         open(doc, i);
         sidebar.reveal(doc, i);
-        status("Imported a curl command into " + doc.fileName());
+        status(tr("curl.imported", doc.fileName()));
     }
 
     private void copyCurl() {
@@ -1923,9 +1931,9 @@ public final class MainWindow {
                     var content = new ClipboardContent();
                     content.putString(curl);
                     Clipboard.getSystemClipboard().setContent(content);
-                    status("Copied as cURL");
+                    status(tr("curl.copied"));
                 },
-                e -> fail("⚠ Could not copy as cURL: " + e.getMessage()));
+                e -> fail(tr("curl.copyFailed", e.getMessage())));
     }
 
     private void saveBody() {
@@ -1934,7 +1942,7 @@ public final class MainWindow {
             return;
         }
         var chooser = new FileChooser();
-        chooser.setTitle("Save response body");
+        chooser.setTitle(tr("chooser.saveBody"));
         chooser.setInitialFileName("response"
                 + com.editora.http.HttpResponseFormat.extensionFor(ex.result().contentType()));
         HttpDocument doc = currentDoc();
@@ -1951,8 +1959,8 @@ public final class MainWindow {
                 // Encoding a body of up to 50 MB is work for the background thread too (PERF-01).
                 () -> Files.write(
                         file.toPath(), raw != null ? raw : text.getBytes(java.nio.charset.StandardCharsets.UTF_8)),
-                done -> status("Saved " + file.getName()),
-                e -> Dialogs.error(stage, "Save response", String.valueOf(e.getMessage())));
+                done -> status(tr("status.saved", file.getName())),
+                e -> Dialogs.error(stage, tr("response.saveTitle"), String.valueOf(e.getMessage())));
     }
 
     // ----------------------------------------------------------------------------------------- environments
@@ -1960,13 +1968,13 @@ public final class MainWindow {
     private void setEnvironment(HttpDocument doc, String env) {
         runner.setEnvironment(doc, env);
         updateEnvButton();
-        status(env.isEmpty() ? "No environment" : "Environment: " + env);
+        status(env.isEmpty() ? tr("env.none") : tr("status.environment", env));
     }
 
     private void updateEnvButton() {
         HttpDocument doc = currentDoc();
         if (doc == null) {
-            envButton.setText("No environment");
+            envButton.setText(tr("env.none"));
             envButton.setDisable(true);
             return;
         }
@@ -1981,7 +1989,7 @@ public final class MainWindow {
             return;
         }
         String env = HttpEnvironments.choose(runner.environment(doc), files.names());
-        envButton.setText(env.isEmpty() ? "No environment" : "● " + env);
+        envButton.setText(env.isEmpty() ? tr("env.none") : "● " + env);
         envButton.getStyleClass().remove("env-active");
         if (!env.isEmpty()) {
             envButton.getStyleClass().add("env-active");
@@ -2002,7 +2010,7 @@ public final class MainWindow {
         if (doc == null) {
             return;
         }
-        var none = new MenuItem("No environment");
+        var none = new MenuItem(tr("env.none"));
         none.setOnAction(e -> setEnvironment(doc, ""));
         envButton.getItems().add(none);
         for (String name : envNames(doc)) {
@@ -2012,7 +2020,7 @@ public final class MainWindow {
         }
         envButton.getItems().add(new SeparatorMenuItem());
         // A row like the menu bar's: title, then the chord in the keyboard color from the registry (MENU-15).
-        envButton.getItems().add(AppMenus.row(commands, "env.edit", "Edit environments…"));
+        envButton.getItems().add(AppMenus.row(commands, "env.edit", tr("env.edit")));
     }
 
     /** Edits the env files: read, checked and written off the FX thread, shown in the dialog on it. */
@@ -2033,10 +2041,10 @@ public final class MainWindow {
                                 dir -> {
                                     runner.forgetEnvironments();
                                     updateEnvButton();
-                                    status("Saved environments in " + dir);
+                                    status(tr("env.saved", dir));
                                 },
-                                e -> Dialogs.error(stage, "Environments", "Could not save: " + e.getMessage()))),
-                e -> Dialogs.error(stage, "Environments", "Could not read the env files: " + e.getMessage()));
+                                e -> Dialogs.error(stage, tr("env.title"), tr("env.saveFailed", e.getMessage())))),
+                e -> Dialogs.error(stage, tr("env.title"), tr("env.readFailed", e.getMessage())));
     }
 
     // ----------------------------------------------------------------------------------------------- misc
@@ -2138,7 +2146,7 @@ public final class MainWindow {
         if (doc != null) {
             open(doc, requestPane.index());
         }
-        status("History is now kept in " + history.folder());
+        status(tr("status.historyFolder", history.folder()));
     }
 
     /** The window a chooser or a question belongs to: the focused one (Settings, when it is open), else this one. */
@@ -2154,17 +2162,17 @@ public final class MainWindow {
         String now = state.codeFontSize == Math.rint(state.codeFontSize)
                 ? String.valueOf((long) state.codeFontSize)
                 : String.valueOf(state.codeFontSize);
-        Dialogs.ask(focusedWindow(), "Code font size", "Size in pixels, from 9 to 24:", now)
+        Dialogs.ask(focusedWindow(), tr("codeFont.title"), tr("codeFont.prompt"), now)
                 .ifPresent(typed -> {
                     Double v = SettingsWindow.parse(typed, AppState.MIN_CODE_FONT, AppState.MAX_CODE_FONT, false);
                     if (v == null) {
-                        warn("⚠ Not a size from 9 to 24: " + typed);
+                        warn(tr("codeFont.invalid", typed));
                         return;
                     }
                     state.codeFontSize = v;
                     state.saveSoon();
                     applyCodeFont();
-                    status("Code font size: " + typed);
+                    status(tr("codeFont.set", typed));
                 });
     }
 
@@ -2172,28 +2180,28 @@ public final class MainWindow {
     private void askScriptTimeout() {
         Dialogs.ask(
                         focusedWindow(),
-                        "Script timeout",
-                        "Seconds, from 1 to 600:",
+                        tr("scriptTimeout.title"),
+                        tr("scriptTimeout.prompt"),
                         String.valueOf(state.scriptTimeoutSeconds))
                 .ifPresent(typed -> {
                     Double v =
                             SettingsWindow.parse(typed, AppState.MIN_SCRIPT_TIMEOUT, AppState.MAX_SCRIPT_TIMEOUT, true);
                     if (v == null) {
-                        warn("⚠ Not a whole number of seconds from 1 to 600: " + typed);
+                        warn(tr("scriptTimeout.invalid", typed));
                         return;
                     }
                     state.scriptTimeoutSeconds = v.intValue();
                     state.saveSoon();
-                    status("Script timeout: " + state.scriptTimeoutSeconds + " s");
+                    status(tr("scriptTimeout.set", state.scriptTimeoutSeconds));
                 });
     }
 
     /** {@code config.export}: the config folder to a timestamped .zip the user names (SET-12), written off FX. */
     private void exportSettings() {
         var chooser = new FileChooser();
-        chooser.setTitle("Export settings");
+        chooser.setTitle(tr("chooser.exportSettings"));
         chooser.setInitialFileName(app.arana.run.ConfigBackup.defaultName(java.time.LocalDateTime.now()));
-        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Zip archive", "*.zip"));
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(tr("chooser.zip"), "*.zip"));
         var file = Choosers.save(chooser, focusedWindow());
         if (file == null) {
             return;
@@ -2204,15 +2212,15 @@ public final class MainWindow {
                     state.save(); // what the export holds is what is set now
                     return app.arana.run.ConfigBackup.export(AppState.configDir(), zip);
                 },
-                n -> status("Exported settings to " + zip.getFileName()),
-                e -> fail("⚠ Could not export settings: " + e.getMessage()));
+                n -> status(tr("settings.exported", zip.getFileName())),
+                e -> fail(tr("settings.exportFailed", e.getMessage())));
     }
 
     /** {@code config.import}: reads an export off FX, asks which parts to take, then applies them here (SET-12). */
     private void importSettings() {
         var chooser = new FileChooser();
-        chooser.setTitle("Import settings");
-        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Zip archive", "*.zip"));
+        chooser.setTitle(tr("chooser.importSettings"));
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(tr("chooser.zip"), "*.zip"));
         var file = Choosers.open(chooser, focusedWindow());
         if (file != null) {
             importSettings(file.toPath());
@@ -2225,12 +2233,12 @@ public final class MainWindow {
                 () -> app.arana.run.ConfigBackup.read(zip),
                 scan -> {
                     if (scan.available().isEmpty()) {
-                        warn("⚠ " + name + " holds no settings to import");
+                        warn(tr("settings.importEmpty", name));
                         return;
                     }
                     applyImport(scan, Dialogs.importParts(focusedWindow(), name, scan.available()), name);
                 },
-                e -> warn("⚠ Could not import " + name + ": " + e.getMessage()));
+                e -> warn(tr("settings.importFailed", name, e.getMessage())));
     }
 
     /** Copies the chosen parts into the running app and shows them: theme, font, views, history, Settings. */
@@ -2256,7 +2264,7 @@ public final class MainWindow {
         if (settingsWindow != null) {
             settingsWindow.reload();
         }
-        status("Imported " + parts.size() + (parts.size() == 1 ? " part" : " parts") + " of the settings from " + name);
+        status(tr("settings.imported", parts.size(), name));
     }
 
     private String codeFontSheet;
@@ -2313,7 +2321,7 @@ public final class MainWindow {
     void setKeymap(String id) {
         state.keymap = id;
         applyKeybindings();
-        status("Keymap: " + app.arana.keys.Keymap.load(id).name());
+        status(tr("status.keymap", app.arana.keys.Keymap.load(id).name()));
     }
 
     /** Asks for new keys for command {@code id} and makes them the user's own binding (KBD-11). */
@@ -2340,13 +2348,35 @@ public final class MainWindow {
         }
     }
 
+    /** The languages to pick from: the system's, then each bundled one by its own name. */
+    private List<CommandPalette.Item> languageItems() {
+        List<CommandPalette.Item> out = new ArrayList<>();
+        List<String> codes = new ArrayList<>();
+        codes.add("");
+        codes.addAll(app.arana.i18n.Catalog.available().keySet());
+        for (String code : codes) {
+            out.add(new CommandPalette.Item(
+                    tr("language.kind"),
+                    SettingsWindow.languageName(code),
+                    code.equals(state.language) ? tr("palette.current") : "",
+                    "",
+                    null,
+                    () -> {
+                        state.language = code;
+                        state.saveSoon();
+                        status(tr("language.restart", SettingsWindow.languageName(code)));
+                    }));
+        }
+        return out;
+    }
+
     private List<CommandPalette.Item> keymapItems() {
         List<CommandPalette.Item> out = new ArrayList<>();
         for (String id : app.arana.keys.Keymap.PRESETS) {
             out.add(new CommandPalette.Item(
-                    "Keymap",
+                    tr("palette.kind.keymap"),
                     app.arana.keys.Keymap.load(id).name(),
-                    id.equals(state.keymap) ? "current" : "",
+                    id.equals(state.keymap) ? tr("palette.current") : "",
                     "",
                     null,
                     () -> setKeymap(id)));
@@ -2527,8 +2557,7 @@ public final class MainWindow {
 
     /** An uncaught exception, already in the Debug Log, as an echo message: never a dialog (DIAG-04). */
     private void uncaught(Throwable error) {
-        javafx.application.Platform.runLater(
-                () -> fail("Something went wrong: " + error + " (details in Help › Debug log)"));
+        javafx.application.Platform.runLater(() -> fail(tr("status.unexpected", error)));
     }
 
     /**
@@ -2583,10 +2612,9 @@ public final class MainWindow {
             } catch (IOException e) {
                 if (!Dialogs.confirm(
                         stage,
-                        "Quit",
-                        "Could not save " + d.fileName() + ": " + e.getMessage()
-                                + "\nQuit anyway and lose those changes?",
-                        "Quit Anyway")) {
+                        tr("quit.title"),
+                        tr("quit.saveFailed", d.fileName(), e.getMessage()),
+                        tr("quit.anyway"))) {
                     quitAsked = false;
                     return;
                 }
@@ -2653,13 +2681,13 @@ public final class MainWindow {
     private void undo() {
         HttpDocument doc = currentDoc();
         if (doc != null) {
-            doc.undo().ifPresent(what -> status("Undid: " + what));
+            doc.undo().ifPresent(what -> status(tr("status.undid", what)));
         }
     }
 
     private void chooseNode() {
         var chooser = new FileChooser();
-        chooser.setTitle("Node.js executable");
+        chooser.setTitle(tr("chooser.node"));
         javafx.stage.Window owner = javafx.stage.Window.getWindows().stream()
                 .filter(javafx.stage.Window::isFocused)
                 .findFirst()
@@ -2668,7 +2696,7 @@ public final class MainWindow {
         if (f != null) {
             state.nodePath = f.getAbsolutePath();
             state.saveSoon();
-            status("Node.js: " + state.nodePath);
+            status(tr("node.set", state.nodePath));
         }
     }
 
@@ -2676,7 +2704,7 @@ public final class MainWindow {
     private long detectGeneration;
 
     private void detectNode() {
-        nodeDetection.set("Looking…");
+        nodeDetection.set(tr("node.looking"));
         long asked = ++detectGeneration;
         Io.then(
                 () -> com.editora.http.support.ProcessRunner.resolveExecutable(List.of("node"))
@@ -2685,13 +2713,13 @@ public final class MainWindow {
                     if (asked != detectGeneration) {
                         return; // a newer Detect is on its way (PERF-03)
                     }
-                    String found = exe.equals("node") ? "Not found on the PATH" : "Found: " + exe;
+                    String found = exe.equals("node") ? tr("node.notFound") : tr("node.found", exe);
                     nodeDetection.set(found);
-                    status("Node.js — " + found);
+                    status(tr("node.status", found));
                 },
                 e -> {
                     if (asked == detectGeneration) {
-                        nodeDetection.set("Could not look: " + e.getMessage());
+                        nodeDetection.set(tr("node.lookFailed", e.getMessage()));
                     }
                 });
     }
@@ -2699,7 +2727,8 @@ public final class MainWindow {
     private List<CommandPalette.Item> trustedFolderItems() {
         List<CommandPalette.Item> out = new ArrayList<>();
         for (String folder : List.copyOf(state.trustedFolders)) {
-            out.add(new CommandPalette.Item("Trusted", folder, "", "", null, () -> removeTrusted(folder)));
+            out.add(new CommandPalette.Item(
+                    tr("palette.kind.trusted"), folder, "", "", null, () -> removeTrusted(folder)));
         }
         return out;
     }
@@ -2710,16 +2739,12 @@ public final class MainWindow {
                 .filter(javafx.stage.Window::isFocused)
                 .findFirst()
                 .orElse(stage);
-        if (!Dialogs.confirm(
-                owner,
-                "Stop trusting",
-                "Stop trusting " + folder + "?\nRequests there will ask again before they use secrets or run scripts.",
-                "Stop Trusting")) {
+        if (!Dialogs.confirm(owner, tr("trust.stopTitle"), tr("trust.stopText", folder), tr("trust.stopAction"))) {
             return false;
         }
         state.trustedFolders.remove(folder);
         state.saveSoon();
-        status("No longer trusted: " + folder);
+        status(tr("trust.stopped", folder));
         return true;
     }
 }

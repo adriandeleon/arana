@@ -23,7 +23,7 @@ engine, `mvn install` a snapshot in `../editora-http` and pass `-Deditora-http.v
 | `config` | Where the config folder is | `ConfigDir` (the one resolver, and the one-time copy from the old folder) |
 | `doc` | The files, pure of JavaFX | `HttpDocument` (one file's lines, its requests as the engine lays them out, line replacements, undo, save jobs; files over 10 MB are refused), `Relayout` (lays out only the sections an edit touched, with the variables each later request inherits), `RequestForm` (one request's editable parts, read from and written back to its lines), `Sections` (directives, `###` titles, `# @name`), `Workspace` (a folder of `.http`/`.rest` files), `FolderWatcher` (file-system events on a thread of its own) |
 | `keys` | Keymaps and bindings (KBD-09, KBD-11, KBD-21) | `KeyStroke` (one key in CUA or Emacs notation), `Keymap` (a bundled `keymaps/<id>.json`, its `.mac.json` on macOS), `Keybindings` (the keymap, then the user's own bindings on top; a chord may run several commands, the first that can wins) |
-| `i18n` | The message catalog (KBD-03) | `Catalog` (`app/arana/i18n/messages.properties`: each command's title and description, and why a command can't run) |
+| `i18n` | The message catalog (KBD-03, INTL-01) | `Catalog` (`app/arana/i18n/messages.properties` and its five translations: every string the UI shows) |
 | `instance` | One Arana per config folder (CLI-07) | `SingleInstance` (a Unix-domain socket in the config folder; `AranaApp.init` listens, `Main` hands a second launch's folders over and exits unless `--new-instance`) |
 | `run` | Running and remembering | `Runner` (sends through the engine as Editora does: env lookup, one chaining session per file, the secret and script questions), `History` (per-file history in Editora's files, on its own thread), `Io` (the one background thread for file work, and `Io.then` back to the FX thread), `AppState` (Arana's own settings and window state), `ConfigBackup` (Export and Import Configuration: a timestamped `.zip` of the config folder, read back with size, path and version checks, applied by part) |
 | `report` | Report a Problem, pure of JavaFX | `ProblemReport` (the report and the prefilled `bug_report.yml` link, with the report left out past 7,500 characters), `Redactor` (home paths, user and host names, e-mail, credentials, tokens, IPs), `ReportCommand` (`--report`), `Browser` (opens a link without the toolkit) |
@@ -38,7 +38,9 @@ engine, `mvn install` a snapshot in `../editora-http` and pass `-Deditora-http.v
    unknown option (status 2) answer and exit; anything else launches the app.
 2. Before `launch`, still off the FX thread, `main` resolves the config folder (`ConfigDir`), copies the old
    one the first time, attaches the session log file there, reads `state.json` (`AppState.load`),
-   initialises the engine's messages and reads `pauta.json`, so the FX thread reads no file at start.
+   starts the message catalog in the chosen language (or the system's, else English), sets the locale that
+   formats dates and numbers (INTL-14), initialises the engine's messages in the same language and reads
+   `pauta.json`, so the FX thread reads no file at start.
 3. `AranaApp.start` takes the state `main` read, builds `MainWindow` and shows it. Which folder to open (the one named,
    else the last one) is decided off the FX thread, then `MainWindow.openFolder` scans it in the background
    and starts a `FolderWatcher`.

@@ -9,6 +9,7 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Hyperlink;
@@ -28,6 +29,8 @@ import app.arana.PautaConformance.Entry;
 import app.arana.PautaConformance.Kind;
 import atlantafx.base.theme.Styles;
 
+import static app.arana.i18n.Catalog.tr;
+
 /**
  * The Pauta window, after Pauta's template of that name: the edition, the conformance with what it means, a count
  * of exceptions by kind, and every exception. It reads {@code pauta.json} and {@link AppInfo} alone and takes the
@@ -46,12 +49,12 @@ final class PautaWindow {
         this.exceptions = PautaConformance.sorted(all);
         Conformance conformance = PautaConformance.of(all);
         Dialogs.styled(dialog, owner);
-        dialog.setTitle("Pauta Conformance");
+        dialog.setTitle(tr("pauta.title"));
         dialog.setResizable(true);
 
         var edition = new Label("Pauta " + AppInfo.PAUTA_EDITION);
         edition.getStyleClass().addAll(Styles.TITLE_2, "about-name");
-        var pill = new Label(conformance.english());
+        var pill = new Label(tr("pauta.conformance." + conformance.key()));
         pill.getStyleClass().addAll("pauta-pill", conformance.key());
         var meaning = new Label(meaning(conformance, all));
         meaning.setWrapText(true);
@@ -71,24 +74,25 @@ final class PautaWindow {
         VBox.setVgrow(scroll, Priority.ALWAYS);
         content.getChildren().add(scroll);
 
-        var copy = new Button("Copy as text");
+        var copy = new Button(tr("pauta.copy"));
         copy.setOnAction(e -> {
             commands.run("help.copyPauta");
-            copy.setText("Copied");
+            copy.setText(tr("pauta.copied"));
         });
         content.getChildren()
                 .addAll(
                         new VBox(
                                 2,
                                 AboutDialog.link(
-                                        commands, "Pauta " + AppInfo.PAUTA_EDITION + " rules", "help.pautaRules"),
-                                AboutDialog.link(commands, "Conformance in the docs", "help.pautaDocs")),
+                                        commands, tr("pauta.rulesLink", AppInfo.PAUTA_EDITION), "help.pautaRules"),
+                                AboutDialog.link(commands, tr("pauta.docsLink"), "help.pautaDocs")),
                         copy);
         content.setPadding(new Insets(6, 8, 2, 8));
         content.setPrefWidth(720);
         dialog.getDialogPane().setContent(content);
-        dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
-        if (dialog.getDialogPane().lookupButton(ButtonType.CLOSE) instanceof Button close) {
+        var closeType = new ButtonType(tr("button.close"), ButtonBar.ButtonData.CANCEL_CLOSE);
+        dialog.getDialogPane().getButtonTypes().add(closeType);
+        if (dialog.getDialogPane().lookupButton(closeType) instanceof Button close) {
             close.setDefaultButton(true);
         }
     }
@@ -142,35 +146,33 @@ final class PautaWindow {
             return issue;
         }
         String decision = PautaConformance.decisionNumber(link);
-        return decision != null ? "Decision " + decision : "Details";
+        return decision != null ? tr("pauta.decision", decision) : tr("pauta.details");
     }
 
     static String kindName(Kind kind) {
         return switch (kind) {
-            case PENDING -> "Pending";
-            case DEVIATION -> "Deviation";
-            case APP_ONLY -> "For each app made from it";
-            case NOT_APPLICABLE -> "Not applicable";
+            case PENDING -> tr("pauta.kind.pending");
+            case DEVIATION -> tr("pauta.kind.deviation");
+            case APP_ONLY -> tr("pauta.kind.appOnly");
+            case NOT_APPLICABLE -> tr("pauta.kind.notApplicable");
         };
     }
 
     static String none() {
-        return "No exceptions: " + AppInfo.NAME + " meets every MUST and SHOULD of Pauta " + AppInfo.PAUTA_EDITION
-                + ".";
+        return tr("pauta.none", AppInfo.NAME, AppInfo.PAUTA_EDITION);
     }
 
     /** What the conformance means for Arana, in one sentence. */
     static String meaning(Conformance conformance, List<Entry> exceptions) {
         return switch (conformance) {
-            case COMPLETE -> AppInfo.NAME + " meets every MUST and SHOULD of this edition.";
+            case COMPLETE -> tr("pauta.meaning.complete", AppInfo.NAME);
             case CORE -> {
                 long n = PautaConformance.pending(exceptions, "SHOULD");
-                yield AppInfo.NAME + " meets every MUST of this edition; "
-                        + (n == 1 ? "1 SHOULD is" : n + " SHOULDs are") + " pending.";
+                yield tr("pauta.meaning.core", AppInfo.NAME, n);
             }
             case PARTIAL -> {
                 long n = PautaConformance.pending(exceptions, "MUST");
-                yield AppInfo.NAME + " does not meet every MUST yet: " + (n == 1 ? "1 is" : n + " are") + " pending.";
+                yield tr("pauta.meaning.partial", AppInfo.NAME, n);
             }
         };
     }
@@ -182,10 +184,10 @@ final class PautaWindow {
             int n = c.getValue();
             line.add(
                     switch (c.getKey()) {
-                        case PENDING -> n + " pending";
-                        case DEVIATION -> n == 1 ? "1 deviation" : n + " deviations";
-                        case APP_ONLY -> n + " for each app";
-                        case NOT_APPLICABLE -> n + " not applicable";
+                        case PENDING -> tr("pauta.count.pending", n);
+                        case DEVIATION -> tr("pauta.count.deviation", n);
+                        case APP_ONLY -> tr("pauta.count.appOnly", n);
+                        case NOT_APPLICABLE -> tr("pauta.count.notApplicable", n);
                     });
         }
         return line.toString();

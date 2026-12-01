@@ -13,6 +13,8 @@ import javafx.scene.layout.StackPane;
 
 import org.jspecify.annotations.Nullable;
 
+import static app.arana.i18n.Catalog.tr;
+
 /**
  * In-scene cards (the Message Log) in the window's root {@code StackPane}, over a faint backdrop. Not a
  * {@code javafx.stage.Popup}: on Windows a popup does not reliably take the keyboard. Esc or a click on the backdrop
@@ -40,7 +42,7 @@ final class OverlayHost {
         this.root = root;
         backdrop.getStyleClass().add("overlay-backdrop");
         backdrop.setAccessibleRole(AccessibleRole.BUTTON);
-        backdrop.setAccessibleText("Close");
+        backdrop.setAccessibleText(tr("button.close"));
         backdrop.setOnMouseClicked(e -> hide());
         root.addEventFilter(KeyEvent.KEY_PRESSED, e -> {
             if (isShowing() && e.getCode() == KeyCode.ESCAPE) {

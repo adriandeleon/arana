@@ -122,7 +122,7 @@ numbers are set in Settings.
 
 | Page | What it sets |
 |---|---|
-| Appearance | Theme (System, Light, Dark), zoom, code font size, response wrap, line numbers, status bar, menus in the title bar |
+| Appearance | Theme (System, Light, Dark), language (from the next start), zoom, code font size, response wrap, line numbers, status bar, menus in the title bar |
 | Requests & scripts | Node.js path (Browse / Detect), script timeout |
 | History | Share with Editora, where history is kept, clear this file's history |
 | Trusted folders | Folders whose secrets and scripts run without asking (remove with Delete) |

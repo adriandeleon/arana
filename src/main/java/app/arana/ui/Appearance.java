@@ -28,6 +28,8 @@ import atlantafx.base.theme.PrimerDark;
 import atlantafx.base.theme.PrimerLight;
 import org.jspecify.annotations.Nullable;
 
+import static app.arana.i18n.Catalog.tr;
+
 /**
  * The theme and the UI zoom, after the Pauta app template's {@code Themes} and {@code UiZoom}.
  *
@@ -67,9 +69,9 @@ final class Appearance {
     /** How the theme is named to the user. */
     static String label(String theme) {
         return switch (theme) {
-            case AppState.THEME_DARK -> "Dark";
-            case AppState.THEME_LIGHT -> "Light";
-            default -> "Follow the system";
+            case AppState.THEME_DARK -> tr("theme.dark");
+            case AppState.THEME_LIGHT -> tr("theme.light");
+            default -> tr("theme.system");
         };
     }
 

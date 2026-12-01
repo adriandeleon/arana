@@ -19,6 +19,8 @@ import app.arana.report.Redactor;
 import app.arana.run.AppState;
 import atlantafx.base.theme.Styles;
 
+import static app.arana.i18n.Catalog.tr;
+
 /**
  * Help → Report a Problem (DIAG-12): the redacted report (DIAG-11) in a field the user can read and edit, then copied
  * to the clipboard as edited and opened as a GitHub issue prefilled from {@code bug_report.yml}. Nothing is uploaded:
@@ -30,7 +32,7 @@ final class ReportProblemWindow {
     private final TextArea report = new TextArea();
     private final Label environmentLabel = new Label();
     private final String environment;
-    private final ButtonType submit = new ButtonType("Open GitHub Issue", ButtonBar.ButtonData.OK_DONE);
+    private final ButtonType submit = new ButtonType(tr("report.submit"), ButtonBar.ButtonData.OK_DONE);
     private final Consumer<String> openUrl;
     private final BiConsumer<String, MessageLog.Severity> echo;
 
@@ -57,23 +59,23 @@ final class ReportProblemWindow {
         report.setWrapText(true);
         report.setPrefRowCount(16);
         report.getStyleClass().add("mono");
-        report.setAccessibleText("Problem report");
+        report.setAccessibleText(tr("report.name"));
 
-        var note = new Label("Home paths, user names, e-mail addresses, credentials and tokens have been taken out. "
-                + "Read the report and edit anything else you don't want public: it is copied to your clipboard "
-                + "and opened as a new GitHub issue, which you submit yourself.");
+        var note = new Label(tr("report.note"));
         note.setWrapText(true);
         environmentLabel.setText(this.environment);
         environmentLabel.getStyleClass().addAll("mono", Styles.TEXT_SMALL, Styles.TEXT_MUTED);
         environmentLabel.setWrapText(true);
 
         Dialogs.styled(dialog, owner);
-        dialog.setTitle("Report a Problem");
+        dialog.setTitle(tr("report.title"));
         dialog.setResizable(true);
         var content = new VBox(10, note, environmentLabel, report);
         content.setPrefWidth(680);
         dialog.getDialogPane().setContent(content);
-        dialog.getDialogPane().getButtonTypes().addAll(submit, ButtonType.CANCEL);
+        dialog.getDialogPane()
+                .getButtonTypes()
+                .addAll(submit, new ButtonType(tr("button.cancel"), ButtonBar.ButtonData.CANCEL_CLOSE));
         dialog.setResultConverter(button -> {
             if (button == submit) {
                 submit();
@@ -95,9 +97,7 @@ final class ReportProblemWindow {
         Clipboard.getSystemClipboard().setContent(content);
         openUrl.accept(ProblemReport.issueUrl(environment, text));
         echo.accept(
-                ProblemReport.fitsInUrl(environment, text)
-                        ? "Opened the issue on GitHub; the report is also on your clipboard"
-                        : "Opened the issue on GitHub: paste the report from your clipboard",
+                ProblemReport.fitsInUrl(environment, text) ? tr("report.opened") : tr("report.openedPaste"),
                 MessageLog.Severity.INFO);
     }
 

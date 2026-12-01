@@ -27,6 +27,8 @@ import com.editora.http.HttpEnv;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.jspecify.annotations.Nullable;
 
+import static app.arana.i18n.Catalog.tr;
+
 /**
  * The few questions Arana asks. Each is answerable from the keyboard: Enter for the default, Esc to cancel. Every
  * dialog goes through {@link #styled}, which gives it its owner, the app stylesheet and one button order on every
@@ -63,9 +65,9 @@ final class Dialogs {
     }
 
     static Runner.Answer trust(Window owner, String title, String header, String detail) {
-        var allowOnce = new ButtonType("Allow once", ButtonBar.ButtonData.OK_DONE);
-        var trustFolder = new ButtonType("Trust folder", ButtonBar.ButtonData.OTHER);
-        var cancel = new ButtonType("Don't send", ButtonBar.ButtonData.CANCEL_CLOSE);
+        var allowOnce = new ButtonType(tr("trust.allowOnce"), ButtonBar.ButtonData.OK_DONE);
+        var trustFolder = new ButtonType(tr("trust.trustFolder"), ButtonBar.ButtonData.OTHER);
+        var cancel = new ButtonType(tr("trust.dontSend"), ButtonBar.ButtonData.CANCEL_CLOSE);
         var alert = new Alert(Alert.AlertType.WARNING, detail, allowOnce, trustFolder, cancel);
         styled(alert, owner);
         alert.setTitle(title);
@@ -81,23 +83,19 @@ final class Dialogs {
     static Runner.Answer secrets(Window owner, Path folder, List<String> reads, List<String> hosts) {
         var sb = new StringBuilder();
         if (!reads.isEmpty()) {
-            sb.append("It reads:\n");
+            sb.append(tr("secrets.reads")).append('\n');
             reads.forEach(r -> sb.append("   • ").append(r).append('\n'));
         }
         if (!hosts.isEmpty()) {
-            sb.append(sb.isEmpty() ? "" : "\n").append("and sends them to:\n");
+            sb.append(sb.isEmpty() ? "" : "\n").append(tr("secrets.sends")).append('\n');
             hosts.forEach(h -> sb.append("   • ").append(h).append('\n'));
         }
-        sb.append("\nFolder: ").append(folder);
-        return trust(owner, "Use secrets?", "This request uses secrets from your environment.", sb.toString());
+        sb.append('\n').append(tr("secrets.folder", folder));
+        return trust(owner, tr("secrets.title"), tr("secrets.header"), sb.toString());
     }
 
     static Runner.Answer scripts(Window owner, Path folder) {
-        return trust(
-                owner,
-                "Run scripts?",
-                "This file has JavaScript handlers or pre-request scripts.",
-                "They run with Node.js on this computer.\n\nFolder: " + folder);
+        return trust(owner, tr("scripts.title"), tr("scripts.header"), tr("scripts.detail", folder));
     }
 
     /**
@@ -107,7 +105,7 @@ final class Dialogs {
      */
     static boolean confirm(Window owner, String title, String text, String actionLabel) {
         var action = new ButtonType(actionLabel, ButtonBar.ButtonData.OK_DONE);
-        var cancel = new ButtonType("Cancel", ButtonBar.ButtonData.CANCEL_CLOSE);
+        var cancel = new ButtonType(tr("button.cancel"), ButtonBar.ButtonData.CANCEL_CLOSE);
         var alert = new Alert(Alert.AlertType.CONFIRMATION, text, action, cancel);
         styled(alert, owner);
         alert.setTitle(title);
@@ -126,28 +124,28 @@ final class Dialogs {
      */
     static java.util.Set<app.arana.run.ConfigBackup.Part> importParts(
             Window owner, String file, java.util.Set<app.arana.run.ConfigBackup.Part> available) {
-        var importButton = new ButtonType("Import", ButtonBar.ButtonData.OK_DONE);
-        var cancel = new ButtonType("Cancel", ButtonBar.ButtonData.CANCEL_CLOSE);
+        var importButton = new ButtonType(tr("import.button"), ButtonBar.ButtonData.OK_DONE);
+        var cancel = new ButtonType(tr("button.cancel"), ButtonBar.ButtonData.CANCEL_CLOSE);
         var dialog = new javafx.scene.control.Dialog<ButtonType>();
         dialog.getDialogPane().getButtonTypes().setAll(importButton, cancel);
         styled(dialog, owner);
-        dialog.setTitle("Import settings");
+        dialog.setTitle(tr("import.title"));
         var boxes = new java.util.EnumMap<app.arana.run.ConfigBackup.Part, javafx.scene.control.CheckBox>(
                 app.arana.run.ConfigBackup.Part.class);
         var content = new javafx.scene.layout.VBox(10);
-        var intro = new javafx.scene.control.Label(
-                "Replace these settings with the ones in " + file + "? What you leave unticked stays as it is.");
+        var intro = new javafx.scene.control.Label(tr("import.intro", file));
         intro.setWrapText(true);
         content.getChildren().add(intro);
         for (var part : app.arana.run.ConfigBackup.Part.values()) {
             if (!available.contains(part)) {
                 continue;
             }
-            var box = new javafx.scene.control.CheckBox(part.title());
+            var box = new javafx.scene.control.CheckBox(
+                    tr("import.part." + part.name().toLowerCase(java.util.Locale.ROOT)));
             boolean trusted = part == app.arana.run.ConfigBackup.Part.TRUSTED;
             box.setSelected(!trusted);
             var detail = new javafx.scene.control.Label(
-                    trusted ? part.detail() + ". Tick only if you trust every folder in the file." : part.detail());
+                    tr("import.part." + part.name().toLowerCase(java.util.Locale.ROOT) + ".detail"));
             detail.getStyleClass().addAll(Styles.TEXT_MUTED, Styles.TEXT_SMALL);
             detail.setWrapText(true);
             detail.setPadding(new javafx.geometry.Insets(0, 0, 0, 26));
@@ -179,26 +177,23 @@ final class Dialogs {
      */
     static @Nullable String captureChord(
             Window owner, String commandId, String title, app.arana.keys.Keybindings bindings, Commands commands) {
-        var set = new ButtonType("Set", ButtonBar.ButtonData.OK_DONE);
-        var remove = new ButtonType("Remove shortcut", ButtonBar.ButtonData.OTHER);
-        var cancel = new ButtonType("Cancel", ButtonBar.ButtonData.CANCEL_CLOSE);
+        var set = new ButtonType(tr("shortcut.set"), ButtonBar.ButtonData.OK_DONE);
+        var remove = new ButtonType(tr("shortcut.remove"), ButtonBar.ButtonData.OTHER);
+        var cancel = new ButtonType(tr("button.cancel"), ButtonBar.ButtonData.CANCEL_CLOSE);
         var dialog = new javafx.scene.control.Dialog<ButtonType>();
         dialog.getDialogPane().getButtonTypes().setAll(set, remove, cancel);
         styled(dialog, owner);
-        dialog.setTitle("Change shortcut");
+        dialog.setTitle(tr("shortcut.title"));
         int most = bindings.keymap().emacs() ? 2 : 1;
         var keys = new java.util.ArrayList<app.arana.keys.KeyStroke>();
-        var shown = new javafx.scene.control.Label("Press the keys");
+        var shown = new javafx.scene.control.Label(tr("shortcut.pressKeys"));
         shown.getStyleClass().add("kbd");
         var box = new javafx.scene.layout.StackPane(shown);
         box.getStyleClass().add("chord-capture");
         box.setFocusTraversable(true);
-        box.setAccessibleText("Shortcut for " + title + ": press the keys");
+        box.setAccessibleText(tr("shortcut.boxName", title));
         box.setMinHeight(44);
-        var note = new javafx.scene.control.Label(
-                most == 2
-                        ? "One key with its modifiers, or two in a row (C-c x). Tab goes to the buttons."
-                        : "A key with its modifiers. Tab goes to the buttons.");
+        var note = new javafx.scene.control.Label(most == 2 ? tr("shortcut.noteTwoKeys") : tr("shortcut.noteOneKey"));
         note.getStyleClass().addAll(Styles.TEXT_MUTED, Styles.TEXT_SMALL);
         note.setWrapText(true);
         var clash = new javafx.scene.control.Label();
@@ -225,13 +220,14 @@ final class Dialogs {
             clash.setText(
                     holder == null || holder.equals(commandId)
                             ? ""
-                            : "Now runs "
-                                    + commands.byId(holder)
+                            : tr(
+                                    "shortcut.clash",
+                                    commands.byId(holder)
                                             .map(Commands.Command::title)
-                                            .orElse(holder) + "; setting it here takes it from that command.");
+                                            .orElse(holder)));
         });
         var content = new javafx.scene.layout.VBox(
-                10, new javafx.scene.control.Label("New shortcut for " + title), box, note, clash);
+                10, new javafx.scene.control.Label(tr("shortcut.for", title)), box, note, clash);
         content.setPrefWidth(440);
         dialog.getDialogPane().setContent(content);
         dialog.setOnShown(e -> box.requestFocus());
@@ -254,19 +250,13 @@ final class Dialogs {
      * writes Arana's version over the other one, Don't Save drops Arana's edits, Cancel stops the quit.
      */
     static Unsaved unsavedOnQuit(Window owner, String file) {
-        var save = new ButtonType("Save mine", ButtonBar.ButtonData.YES);
-        var discard = new ButtonType("Don't Save", ButtonBar.ButtonData.NO);
-        var cancel = new ButtonType("Cancel", ButtonBar.ButtonData.CANCEL_CLOSE);
-        var alert = new Alert(
-                Alert.AlertType.WARNING,
-                file + " has unsaved changes here, and it was also changed on disk by another program.\n"
-                        + "Save mine replaces the other changes with yours.",
-                save,
-                discard,
-                cancel);
+        var save = new ButtonType(tr("unsaved.saveMine"), ButtonBar.ButtonData.YES);
+        var discard = new ButtonType(tr("unsaved.dontSave"), ButtonBar.ButtonData.NO);
+        var cancel = new ButtonType(tr("button.cancel"), ButtonBar.ButtonData.CANCEL_CLOSE);
+        var alert = new Alert(Alert.AlertType.WARNING, tr("unsaved.text", file), save, discard, cancel);
         styled(alert, owner);
-        alert.setTitle("Unsaved changes");
-        alert.setHeaderText("Save your changes to " + file + "?");
+        alert.setTitle(tr("unsaved.title"));
+        alert.setHeaderText(tr("unsaved.header", file));
         Button dont = (Button) alert.getDialogPane().lookupButton(discard);
         dont.getStyleClass().add(Styles.DANGER);
         dont.setDefaultButton(false);
@@ -277,6 +267,12 @@ final class Dialogs {
 
     static Optional<String> ask(Window owner, String title, String label, String initial) {
         var d = new TextInputDialog(initial);
+        // CONF-14: the buttons in the catalog's words, never JavaFX's stock OK and Cancel.
+        d.getDialogPane()
+                .getButtonTypes()
+                .setAll(
+                        new ButtonType(tr("button.ok"), ButtonBar.ButtonData.OK_DONE),
+                        new ButtonType(tr("button.cancel"), ButtonBar.ButtonData.CANCEL_CLOSE));
         styled(d, owner);
         d.setTitle(title);
         d.setHeaderText(null);
@@ -285,7 +281,8 @@ final class Dialogs {
     }
 
     static void error(Window owner, String title, String text) {
-        var alert = new Alert(Alert.AlertType.ERROR, text, ButtonType.OK);
+        var alert =
+                new Alert(Alert.AlertType.ERROR, text, new ButtonType(tr("button.ok"), ButtonBar.ButtonData.OK_DONE));
         styled(alert, owner);
         alert.setTitle(title);
         alert.setHeaderText(null);
@@ -352,18 +349,12 @@ final class Dialogs {
         Path dir = current.dir();
         var pubArea = envArea(current.publicJson());
         var privArea = envArea(current.privateJson());
-        privArea.setPromptText("""
-                {
-                  "dev": { "token": "…" }
-                }
-
-                Secrets go here: keep this file out of version control.""");
+        privArea.setPromptText(tr("env.privatePrompt"));
         var tabs = new TabPane(
-                new Tab(HttpEnv.PUBLIC_FILE, pubArea), new Tab(HttpEnv.PRIVATE_FILE + "  (secrets)", privArea));
+                new Tab(HttpEnv.PUBLIC_FILE, pubArea), new Tab(tr("env.privateTab", HttpEnv.PRIVATE_FILE), privArea));
         tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
         tabs.getStyleClass().add(Styles.DENSE);
-        var note = new Label("Folder: " + dir + "\n\"$shared\" holds values every environment gets. "
-                + "Values may use {{other}} variables.");
+        var note = new Label(tr("env.note", dir));
         note.getStyleClass().addAll(Styles.TEXT_MUTED, Styles.TEXT_SMALL);
         note.setWrapText(true);
         var error = new Label();
@@ -374,11 +365,13 @@ final class Dialogs {
 
         var dialog = new Dialog<ButtonType>();
         styled(dialog, owner);
-        dialog.setTitle("Environments");
+        dialog.setTitle(tr("env.title"));
         dialog.setResizable(true);
         dialog.getDialogPane().setContent(box);
-        var save = new ButtonType("Save", ButtonBar.ButtonData.OK_DONE);
-        dialog.getDialogPane().getButtonTypes().setAll(save, ButtonType.CANCEL);
+        var save = new ButtonType(tr("button.save"), ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane()
+                .getButtonTypes()
+                .setAll(save, new ButtonType(tr("button.cancel"), ButtonBar.ButtonData.CANCEL_CLOSE));
         boolean[] checked = {false};
         var saveButton = dialog.getDialogPane().lookupButton(save);
         saveButton.addEventFilter(javafx.event.ActionEvent.ACTION, e -> {
@@ -388,7 +381,7 @@ final class Dialogs {
             e.consume();
             var edited = new EnvTexts(dir, pubArea.getText(), privArea.getText());
             saveButton.setDisable(true);
-            error.setText("Checking…");
+            error.setText(tr("env.checking"));
             app.arana.run.Io.then(
                     edited::problem,
                     problem -> {
@@ -426,8 +419,7 @@ final class Dialogs {
         }
         long size = Files.size(p);
         if (size > MAX_ENV_BYTES) {
-            throw new IOException(
-                    p.getFileName() + " is larger than " + MAX_ENV_BYTES / 1024 + " KB; edit it in a text editor");
+            throw new IOException(tr("env.tooLarge", p.getFileName(), MAX_ENV_BYTES / 1024));
         }
         return Files.readString(p, StandardCharsets.UTF_8);
     }

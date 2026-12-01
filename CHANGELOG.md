@@ -86,6 +86,10 @@ Arana has had no release yet; the first will be 0.1.0 (the pom says `0.1.0-SNAPS
   says in the status bar and in About when a newer one is out. Help → Check for Updates asks now, and
   Settings → Updates turns the automatic check off. Arana never downloads or installs anything itself.
 - **Help → Documentation** opens the read-me.
+- **Arana in six languages:** English, Spanish, Portuguese, French, Italian and German. It starts in your
+  system's language when it has it, else in English; Settings → Appearance → Language (or the palette's
+  "Language…" command) picks one, from the next start. Dates and numbers keep your system's region, and every
+  dialog's buttons are worded in the language you chose.
 - **A session log for bug reports.** `arana-session.log` in the config folder keeps this run's log and any
   unexpected error; the previous run's is kept as `arana-session.prev.log`.
 - **A demo workspace,** `samples/demo`, with two `.http` files, an env file and a small echo server to run

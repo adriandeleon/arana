@@ -10,6 +10,7 @@ import javafx.application.Application;
 
 import app.arana.cli.CommandLine;
 import app.arana.config.ConfigDir;
+import app.arana.i18n.Catalog;
 import app.arana.instance.SingleInstance;
 import app.arana.report.Browser;
 import app.arana.report.ReportCommand;
@@ -62,7 +63,10 @@ public final class Main {
         ConfigDir.migrateDefault(dir); // the first run after the move to ~/.arana copies ~/.config/arana (SET-07)
         DebugLog.attachFile(dir);
         state = AppState.load();
-        Messages.init("en");
+        // INTL-14: the language chosen in Settings, else the system's when Arana has it, else English; and the
+        // locale that formats dates and numbers, as the JVM's default. The engine's messages follow the same choice.
+        Catalog.start(state.language);
+        Messages.init(Catalog.current());
         PautaConformance
                 .exceptions(); // read and parsed here, off the FX thread: About and the Pauta window parse nothing
         Application.launch(AranaApp.class);

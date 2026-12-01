@@ -125,7 +125,13 @@ public final class Commands {
 
     public Command add(String id, String category, Runnable action, BooleanSupplier enabled) {
         return register(new Command(
-                id, category, Catalog.text("command." + id), Catalog.text("command." + id + ".desc"), action, enabled));
+                id,
+                Catalog.text("category."
+                        + category.toLowerCase(java.util.Locale.ROOT).replace(" ", "")),
+                Catalog.text("command." + id),
+                Catalog.text("command." + id + ".desc"),
+                action,
+                enabled));
     }
 
     /** A command whose title is given here rather than in the catalog: for the tests' own commands. */

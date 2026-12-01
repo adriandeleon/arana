@@ -2,9 +2,9 @@
 
 <!-- Generated from src/main/resources/com/arana/pauta.json by PautaConformanceTest (mvn test -Dpauta.write=true). Do not edit by hand. -->
 
-Arana works toward [Pauta 6.2.0](https://pauta-project.dev/6.2.0/), the adl desktop apps guidelines. Its conformance is **Partial**: Arana does not meet every MUST yet: 27 are pending.
+Arana works toward [Pauta 6.2.0](https://pauta-project.dev/6.2.0/), the adl desktop apps guidelines. Its conformance is **Partial**: Arana does not meet every MUST yet: 22 are pending.
 
-109 pending.
+97 pending.
 
 Every rule Arana does not meet yet is listed below, as the app's Pauta window lists it (Help → Pauta Conformance). The pending ones are tracked in their linked issue.
 
@@ -13,16 +13,11 @@ Every rule Arana does not meet yet is listed below, as the app's Pauta window li
 | Rule | Level | What is different | Link |
 |---|---|---|---|
 | [ABOUT-01](https://pauta-project.dev/6.2.0/templates/about/#about-01) | MUST | On macOS, About isn't in the application menu yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [ABOUT-05](https://pauta-project.dev/6.2.0/templates/about/#about-05) | MUST | About's guidelines edition link is English only; there are no translations yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [CLI-07](https://pauta-project.dev/6.2.0/command-line/#cli-07) | MUST | A second launch hands its folder to the running Arana, but on macOS a file opened from Finder doesn't reach it yet: that comes with the macOS app bundle, which isn't built yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [CLI-11](https://pauta-project.dev/6.2.0/command-line/#cli-11) | MUST | On Windows there is no console launcher, so --help output may not appear in the terminal. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [CONF-14](https://pauta-project.dev/6.2.0/templates/confirm-dialog/#conf-14) | MUST | Dialog buttons include stock OK and Cancel labels and fixed English words that can't be translated. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [DOCS-01](https://pauta-project.dev/6.2.0/documentation/#docs-01) | MUST | There is no user documentation yet; the app has no website. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [DOCS-02](https://pauta-project.dev/6.2.0/documentation/#docs-02) | MUST | There is no website to hold the user documentation yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [DOCS-05](https://pauta-project.dev/6.2.0/documentation/#docs-05) | MUST | There are no releases yet, so there are no release notes for users. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [INTL-01](https://pauta-project.dev/6.2.0/i18n/#intl-01) | MUST | The app is English only; there are no translations yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [INTL-08](https://pauta-project.dev/6.2.0/i18n/#intl-08) | MUST | There are no translation catalogs yet to keep complete. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [INTL-14](https://pauta-project.dev/6.2.0/i18n/#intl-14) | MUST | Messages from the bundled HTTP engine stay in English even when your system uses Spanish, French or German. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [PAUTA-13](https://pauta-project.dev/6.2.0/conformance/#pauta-13) | MUST | There is no website yet, so there is no conformance page in the user docs. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [PAUTA-15](https://pauta-project.dev/6.2.0/conformance/#pauta-15) | MUST | The read-me's conformance badge and line link a page in the repository, not one on the website. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [REL-01](https://pauta-project.dev/6.2.0/release/#rel-01) | MUST | There are no installers for Linux, macOS or Windows yet; the app is built from source. | [#1](https://github.com/adriandeleon/arana/issues/1) |
@@ -65,14 +60,7 @@ Every rule Arana does not meet yet is listed below, as the app's Pauta window li
 | [ICON-13](https://pauta-project.dev/6.2.0/icons-and-color/#icon-13) | SHOULD | The purple for PATCH and JSON booleans is a fixed pair of shades, not derived from the background. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [ICON-18](https://pauta-project.dev/6.2.0/icons-and-color/#icon-18) | SHOULD | Green, amber and red also decorate method badges, JSON values and the active environment. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [ICON-23](https://pauta-project.dev/6.2.0/icons-and-color/#icon-23) | SHOULD | Every file in the sidebar shows the same fixed icon, whatever its type. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [INTL-02](https://pauta-project.dev/6.2.0/i18n/#intl-02) | SHOULD | There is no language picker in Settings yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [INTL-03](https://pauta-project.dev/6.2.0/i18n/#intl-03) | SHOULD | There are no translations yet, so none can be checked for leftover English. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [INTL-04](https://pauta-project.dev/6.2.0/i18n/#intl-04) | SHOULD | The layout hasn't been checked in other languages, since only English exists. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [INTL-07](https://pauta-project.dev/6.2.0/i18n/#intl-07) | SHOULD | Interface text is written in English directly in the code, so it can't be translated yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [INTL-09](https://pauta-project.dev/6.2.0/i18n/#intl-09) | SHOULD | There are no translation catalogs yet, so apostrophes in translated messages aren't handled. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [INTL-10](https://pauta-project.dev/6.2.0/i18n/#intl-10) | SHOULD | There are no message catalogs yet to show numbers like ports without digit grouping. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [INTL-11](https://pauta-project.dev/6.2.0/i18n/#intl-11) | SHOULD | There are no translations yet, so nothing keeps technical names untranslated. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [INTL-12](https://pauta-project.dev/6.2.0/i18n/#intl-12) | SHOULD | Messages with counts aren't worded per language for singular and plural yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [KBD-04](https://pauta-project.dev/6.2.0/keyboard/#kbd-04) | SHOULD | Commands that can't run right now are hidden from the palette instead of grayed with a reason. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [KBD-06](https://pauta-project.dev/6.2.0/keyboard/#kbd-06) | SHOULD | Palette rows don't show a description of what each command does yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [KBD-10](https://pauta-project.dev/6.2.0/keyboard/#kbd-10) | SHOULD | Arana ships the CUA and Emacs keymaps (CUA with its macOS variant), but no IntelliJ, VS Code or Sublime keymaps yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |

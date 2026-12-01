@@ -227,6 +227,7 @@ public final class ConfigBackup {
                     "uiZoom",
                     "showStatusBar",
                     "titleBarMenus",
+                    "language",
                     "keymap",
                     "keybindings",
                     "codeFontSize",
@@ -249,6 +250,7 @@ public final class ConfigBackup {
             into.uiZoom = from.uiZoom;
             into.showStatusBar = from.showStatusBar;
             into.titleBarMenus = from.titleBarMenus;
+            into.language = from.language;
             into.keymap = from.keymap;
             into.keybindings = new java.util.LinkedHashMap<>(from.keybindings);
             into.codeFontSize = from.codeFontSize;

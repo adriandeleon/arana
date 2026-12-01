@@ -99,7 +99,13 @@ the differences few and in one place; the menu bar's macOS form (`AppMenus`) is 
   monospaced text (URL, bodies, responses) uses the `.mono` class.
 - Glyphs are Ikonli's Material2 pack. An icon-only button gets its tooltip and accessible text from one
   string through `Icons.name` (TBAR-01).
-- UI text is plain English in the code; there are no message catalogs yet.
+- UI text comes from the message catalog, never a literal: `tr("some.key")` (`app.arana.i18n.Catalog`, a static
+  import), with English in `app/arana/i18n/messages.properties` and a `messages_<lang>.properties` for es, pt,
+  fr, it and de holding every key (INTL-08). A value with a placeholder is a `MessageFormat` pattern: its
+  apostrophes are doubled, and a count is a `{0,choice,…}` with a limb per form, never "(s)". Dialog buttons
+  are `ButtonType`s worded from the catalog, never JavaFX's stock OK or Cancel (CONF-14). `CatalogTest` checks
+  all of it, and fails a control given a literal (INTL-07). A new key goes into all six files; tests run in
+  English.
 
 ## Logging and failures
 

@@ -24,6 +24,8 @@ import org.jspecify.annotations.Nullable;
 import org.kordamp.ikonli.javafx.FontIcon;
 import org.kordamp.ikonli.material2.Material2AL;
 
+import static app.arana.i18n.Catalog.tr;
+
 /**
  * Editable name/value rows with a blank row at the bottom that becomes real as you type. Enter moves to the next
  * field. Removing a row and switching one on or off are commands (the window registers them; the row's own
@@ -40,9 +42,9 @@ public class KeyValueEditor extends ScrollPane {
     private final String keyPrompt;
     private final String valuePrompt;
     private final boolean toggles;
-    private String removeName = "Remove";
-    private String toggleName = "On or off";
-    private String sourceName = "the Source tab";
+    private String removeName = tr("kv.remove");
+    private String toggleName = tr("kv.toggle");
+    private String sourceName = tr("kv.sourceTab");
     private List<Header> items = new ArrayList<>();
     private Runnable onChange = () -> {};
     private Consumer<Header> onRemoved = h -> {};
@@ -91,7 +93,7 @@ public class KeyValueEditor extends ScrollPane {
             rows.getChildren().add(row(items.get(i), false));
         }
         if (items.size() > MAX_ROWS) {
-            var more = new Label((items.size() - MAX_ROWS) + " more — edit them in " + sourceName);
+            var more = new Label(tr("kv.more", items.size() - MAX_ROWS, sourceName));
             more.getStyleClass().addAll(Styles.TEXT_MUTED, Styles.TEXT_SMALL);
             rows.getChildren().add(more);
         } else {
@@ -171,14 +173,14 @@ public class KeyValueEditor extends ScrollPane {
 
         var key = new TextField(h.name);
         key.setPromptText(keyPrompt);
-        key.setAccessibleText(toggles ? "Header name" : "Parameter name"); // the prompt goes once typed in (ACC-01)
+        key.setAccessibleText(tr(toggles ? "kv.headerName" : "kv.paramName")); // the prompt goes once typed in (ACC-01)
         key.getStyleClass().add("mono");
         HBox.setHgrow(key, Priority.ALWAYS);
         key.setPrefWidth(180);
 
         var value = new TextField(h.value);
         value.setPromptText(valuePrompt);
-        value.setAccessibleText(toggles ? "Header value" : "Parameter value");
+        value.setAccessibleText(tr(toggles ? "kv.headerValue" : "kv.paramValue"));
         value.getStyleClass().add("mono");
         HBox.setHgrow(value, Priority.ALWAYS);
         value.setPrefWidth(320);

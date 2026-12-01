@@ -27,6 +27,8 @@ import org.jspecify.annotations.Nullable;
 import org.kordamp.ikonli.javafx.FontIcon;
 import org.kordamp.ikonli.material2.Material2AL;
 
+import static app.arana.i18n.Catalog.tr;
+
 /** The workspace's files and their requests. Arrows move, Enter opens, Space sends, F2 renames, Delete deletes. */
 public final class Sidebar extends VBox {
 
@@ -53,7 +55,7 @@ public final class Sidebar extends VBox {
         tree.setShowRoot(false);
         tree.getStyleClass().addAll(Styles.DENSE, Tweaks.EDGE_TO_EDGE, "request-tree");
         tree.setCellFactory(tv -> new Cell());
-        tree.setAccessibleText("Files and requests");
+        tree.setAccessibleText(tr("sidebar.name"));
         VBox.setVgrow(tree, Priority.ALWAYS);
         getChildren().addAll(header, tree);
 
@@ -190,7 +192,7 @@ public final class Sidebar extends VBox {
                 root.getChildren().add(file);
             }
         } else {
-            header.setText("NO FOLDER");
+            header.setText(tr("sidebar.noFolder"));
         }
         selecting = true;
         try {
@@ -250,7 +252,7 @@ public final class Sidebar extends VBox {
                 dirty.getStyleClass().add("dirty-mark");
                 var row = new HBox(6, icon, label, dirty);
                 row.setAlignment(Pos.CENTER_LEFT);
-                row.setAccessibleText(entry.doc().isDirty() ? name + ", unsaved" : name); // ACC-01
+                row.setAccessibleText(entry.doc().isDirty() ? tr("sidebar.unsaved", name) : name); // ACC-01
                 setGraphic(row);
             } else {
                 HttpLayout.Layout l = entry.doc().request(entry.index());

@@ -26,6 +26,8 @@ import org.jspecify.annotations.Nullable;
 import org.kordamp.ikonli.javafx.FontIcon;
 import org.kordamp.ikonli.material2.Material2AL;
 
+import static app.arana.i18n.Catalog.tr;
+
 /**
  * A find bar over one text (Pauta's find bar template, after the app template's {@code ui/FindBar}): a row in the
  * window, never a popup (FIND-01). It searches as the query is typed, once typing pauses, and shows the count
@@ -107,22 +109,22 @@ final class FindBar extends HBox {
         target.onTextChanged(this::textChanged);
         getStyleClass().add(STYLE);
         setAlignment(Pos.CENTER_LEFT);
-        query.setPromptText("Find");
-        query.setAccessibleText("Find in " + name); // the prompt goes once typing starts (ACC-01)
+        query.setPromptText(tr("find.prompt"));
+        query.setAccessibleText(tr("find.in", name)); // the prompt goes once typing starts (ACC-01)
         query.setPrefColumnCount(24);
         query.getStyleClass().add("find-field");
         matchCase.getStyleClass().addAll("find-toggle", Styles.SMALL);
         matchCase.setMinWidth(Region.USE_PREF_SIZE);
-        Icons.name(matchCase, "Match case");
+        Icons.name(matchCase, tr("find.matchCase"));
         query.setMinWidth(90); // the field gives way in a narrow pane, never the toggle or the count
         HBox.setHgrow(query, javafx.scene.layout.Priority.SOMETIMES);
         count.getStyleClass().addAll("find-count", Styles.TEXT_SMALL, Styles.TEXT_MUTED);
         count.setMinWidth(Region.USE_PREF_SIZE);
         // FIND-16: the three buttons leave the Tab order, since Shift+Enter, Enter and Escape in the field do the
         // same; Match case stays in it.
-        Button previous = iconButton(Material2AL.KEYBOARD_ARROW_UP, "Previous match (Shift+Enter)");
-        Button next = iconButton(Material2AL.KEYBOARD_ARROW_DOWN, "Next match (Enter)");
-        Button close = iconButton(Material2AL.CLOSE, "Close (Esc)");
+        Button previous = iconButton(Material2AL.KEYBOARD_ARROW_UP, tr("find.previous"));
+        Button next = iconButton(Material2AL.KEYBOARD_ARROW_DOWN, tr("find.next"));
+        Button close = iconButton(Material2AL.CLOSE, tr("find.close"));
         previous.setOnAction(e -> step(false));
         next.setOnAction(e -> step(true));
         close.setOnAction(e -> close());
@@ -396,11 +398,11 @@ final class FindBar extends HBox {
         if (search.needle().isEmpty()) {
             count.setText("");
         } else if (matches.isEmpty()) {
-            count.setText("No matches");
+            count.setText(tr("find.none"));
         } else if (at < 0) {
-            count.setText(total + (matches.size() == 1 && !search.capped() ? " match" : " matches"));
+            count.setText(search.capped() ? tr("find.manyMatches", total) : tr("find.matches", matches.size()));
         } else {
-            count.setText((at + 1) + " of " + total);
+            count.setText(tr("find.count", at + 1, total));
         }
         target.unpaint();
         if (!matches.isEmpty()) {

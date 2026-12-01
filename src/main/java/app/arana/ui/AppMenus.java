@@ -16,6 +16,8 @@ import javafx.scene.layout.Region;
 import atlantafx.base.theme.Styles;
 import org.jspecify.annotations.Nullable;
 
+import static app.arana.i18n.Catalog.tr;
+
 /**
  * Arana's menu bar. Every row is a registered command: its title, its chord and its enabled state come from the
  * registry (MENU-01), read again each time a menu opens (MENU-03). Rows carry no accelerators of their own: the
@@ -67,7 +69,7 @@ final class AppMenus {
                 .toList();
         var bar = new MenuBar(
                 menus.menu(
-                        "_File",
+                        tr("menu.file"),
                         List.of(
                                 cmd("request.new"),
                                 cmd("file.new"),
@@ -81,7 +83,7 @@ final class AppMenus {
                                 SEP,
                                 cmd("app.quit"))),
                 menus.menu(
-                        "_Edit",
+                        tr("menu.edit"),
                         List.of(
                                 cmd("edit.undo"),
                                 SEP,
@@ -97,7 +99,7 @@ final class AppMenus {
                                 SEP,
                                 cmd("request.formatJson"))),
                 menus.menu(
-                        "_Request",
+                        tr("menu.request"),
                         List.of(
                                 cmd("request.send"),
                                 cmd("request.runAll"),
@@ -109,10 +111,10 @@ final class AppMenus {
                                 SEP,
                                 cmd("request.focusUrl"),
                                 cmd("request.cycleMethod"),
-                                new Sub("Content-Type", types),
+                                new Sub(tr("menu.contentType"), types),
                                 cmd("request.bodyFromFile"))),
                 menus.menu(
-                        "Res_ponse",
+                        tr("menu.response"),
                         concat(
                                 List.of(
                                         cmd("response.copyCurl"),
@@ -122,14 +124,14 @@ final class AppMenus {
                                         danger("history.clear"),
                                         SEP),
                                 responseTabs)),
-                menus.menu("E_nvironment", List.of(cmd("env.choose"), cmd("env.edit"))),
+                menus.menu(tr("menu.environment"), List.of(cmd("env.choose"), cmd("env.edit"))),
                 menus.menu(
-                        "_View",
+                        tr("menu.view"),
                         List.of(
                                 cmd("palette.show"),
                                 cmd("tool.sidebar"),
                                 cmd("view.focusSidebar"),
-                                new Sub("Request Tabs", requestTabs),
+                                new Sub(tr("menu.requestTabs"), requestTabs),
                                 SEP,
                                 cmd("view.theme"),
                                 cmd("settings.theme"),
@@ -143,7 +145,7 @@ final class AppMenus {
                 // DOCS-07's order: Command Palette · Documentation · the keyboard reference · Check for Updates ·
                 // Message Log · Debug Log · Report a Problem · Pauta Conformance · About.
                 menus.menu(
-                        "_Help",
+                        tr("menu.help"),
                         List.of(
                                 cmd("palette.show"),
                                 cmd("help.documentation"),

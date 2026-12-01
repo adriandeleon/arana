@@ -19,6 +19,8 @@ import app.arana.update.UpdateCheck;
 import app.arana.update.UpdateService;
 import org.jspecify.annotations.Nullable;
 
+import static app.arana.i18n.Catalog.tr;
+
 /**
  * The update check (DIAG-05): once per app session, at most once a day, a few seconds after the first frame, and only
  * while the setting is on. A newer release is said in the status bar and in About (DIAG-09, ABOUT-02); Check for
@@ -132,7 +134,7 @@ final class UpdateCoordinator {
         current = State.CHECKING;
         fire();
         if (manual) {
-            echo.accept("Checking for updates…", MessageLog.Severity.INFO);
+            echo.accept(tr("update.checking"), MessageLog.Severity.INFO);
         }
         long mine = generation.incrementAndGet();
         Thread.ofPlatform().daemon().name("update-check").start(() -> {
@@ -172,17 +174,17 @@ final class UpdateCoordinator {
         String failure = error;
         if (found != null) {
             current = State.AVAILABLE;
-            echo.accept(AppInfo.NAME + " " + found.version() + " is available", MessageLog.Severity.INFO);
+            echo.accept(tr("update.available", AppInfo.NAME, found.version()), MessageLog.Severity.INFO);
         } else if (failure != null) {
             current = State.FAILED;
             LOG.info("Update check failed: " + failure);
             if (manual) {
-                echo.accept("⚠ Could not check for updates: " + failure, MessageLog.Severity.WARNING);
+                echo.accept(tr("update.failed", failure), MessageLog.Severity.WARNING);
             }
         } else {
             current = State.UP_TO_DATE;
             if (manual) {
-                echo.accept(AppInfo.NAME + " " + AppInfo.VERSION + " is up to date", MessageLog.Severity.INFO);
+                echo.accept(tr("update.upToDate", AppInfo.NAME, AppInfo.VERSION), MessageLog.Severity.INFO);
             }
         }
         fire();
@@ -192,15 +194,14 @@ final class UpdateCoordinator {
     String summary() {
         ReleaseInfo found = latest;
         return switch (current) {
-            case NEVER ->
-                state.lastUpdateCheck > 0
-                        ? "Checked for updates in an earlier session."
-                        : "Not checked for updates yet.";
-            case CHECKING -> "Checking for updates…";
+            case NEVER -> state.lastUpdateCheck > 0 ? tr("update.summary.earlier") : tr("update.summary.never");
+            case CHECKING -> tr("update.checking");
             case AVAILABLE ->
-                found == null ? "An update is available." : AppInfo.NAME + " " + found.version() + " is available.";
-            case UP_TO_DATE -> "Up to date.";
-            case FAILED -> "Could not check for updates: " + error + ".";
+                found == null
+                        ? tr("update.summary.someAvailable")
+                        : tr("update.summary.available", AppInfo.NAME, found.version());
+            case UP_TO_DATE -> tr("update.summary.upToDate");
+            case FAILED -> tr("update.summary.failed", error);
         };
     }
 

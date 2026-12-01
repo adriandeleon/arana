@@ -41,6 +41,8 @@ import org.kordamp.ikonli.javafx.FontIcon;
 import org.kordamp.ikonli.material2.Material2AL;
 import org.kordamp.ikonli.material2.Material2MZ;
 
+import static app.arana.i18n.Catalog.tr;
+
 /** The response of the selected request, a Run All list, a run in progress, or the keyboard cheat sheet. */
 public final class ResponsePane extends StackPane {
 
@@ -61,8 +63,8 @@ public final class ResponsePane extends StackPane {
     private final Label status = new Label();
     private final Label stats = new Label();
     private final Label when = new Label();
-    private final Button copyCurl = iconButton(Material2AL.CONTENT_COPY, "Copy as cURL");
-    private final Button saveBody = iconButton(Material2MZ.SAVE_ALT, "Save response body…");
+    private final Button copyCurl = iconButton(Material2AL.CONTENT_COPY, tr("command.response.copyCurl"));
+    private final Button saveBody = iconButton(Material2MZ.SAVE_ALT, tr("command.response.saveBody"));
     private final CodeArea body = new CodeArea();
     private final VirtualizedScrollPane<CodeArea> bodyScroll = new VirtualizedScrollPane<>(body);
     private final TableView<HeaderRow> headers = new TableView<>();
@@ -71,16 +73,16 @@ public final class ResponsePane extends StackPane {
     private final TextArea notes = new TextArea();
     private final TabPane tabs = new TabPane();
     /** The find bar over the body (FIND-01), a row above it. */
-    private final FindBar bodyFind = new FindBar(FindBar.over(body), "the response body");
+    private final FindBar bodyFind = new FindBar(FindBar.over(body), tr("find.target.response"));
 
     private final VBox bodyBox = new VBox(bodyFind, bodyScroll);
-    private final Tab bodyTab = new Tab("Body", bodyBox);
-    private final Tab headersTab = new Tab("Headers", headers);
-    private final Tab testsTab = new Tab("Tests", tests);
-    private final FindBar requestFind = new FindBar(FindBar.over(request), "the request sent");
-    private final FindBar notesFind = new FindBar(FindBar.over(notes), "the notes");
-    private final Tab requestTab = new Tab("Request", findable(requestFind, request));
-    private final Tab notesTab = new Tab("Notes", findable(notesFind, notes));
+    private final Tab bodyTab = new Tab(tr("tab.body"), bodyBox);
+    private final Tab headersTab = new Tab(tr("tab.headers"), headers);
+    private final Tab testsTab = new Tab(tr("tab.tests"), tests);
+    private final FindBar requestFind = new FindBar(FindBar.over(request), tr("find.target.sent"));
+    private final FindBar notesFind = new FindBar(FindBar.over(notes), tr("find.target.notes"));
+    private final Tab requestTab = new Tab(tr("tab.request"), findable(requestFind, request));
+    private final Tab notesTab = new Tab(tr("tab.notes"), findable(notesFind, notes));
     private final VBox resultView;
 
     private final Label runningLabel = new Label();
@@ -120,10 +122,10 @@ public final class ResponsePane extends StackPane {
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.setPadding(new Insets(12, 12, 4, 12));
 
-        request.setAccessibleText("Request sent");
-        notes.setAccessibleText("Notes");
-        headers.setAccessibleText("Response headers");
-        tests.setAccessibleText("Test results");
+        request.setAccessibleText(tr("response.requestSent"));
+        notes.setAccessibleText(tr("tab.notes"));
+        headers.setAccessibleText(tr("response.headers"));
+        tests.setAccessibleText(tr("response.tests"));
         for (TextArea a : List.of(request, notes)) {
             a.setEditable(false);
             a.getStyleClass().addAll("mono", "code-area");
@@ -132,10 +134,10 @@ public final class ResponsePane extends StackPane {
         body.getStyleClass().addAll("mono", "response-body");
         setLineNumbers(true);
         notes.setWrapText(true);
-        var nameCol = new TableColumn<HeaderRow, String>("Name");
+        var nameCol = new TableColumn<HeaderRow, String>(tr("response.headerName"));
         nameCol.setCellValueFactory(new PropertyValueFactory<>("name"));
         nameCol.setPrefWidth(200);
-        var valueCol = new TableColumn<HeaderRow, String>("Value");
+        var valueCol = new TableColumn<HeaderRow, String>(tr("response.headerValue"));
         valueCol.setCellValueFactory(new PropertyValueFactory<>("value"));
         valueCol.prefWidthProperty()
                 .bind(headers.widthProperty().subtract(nameCol.widthProperty()).subtract(4));
@@ -157,7 +159,7 @@ public final class ResponsePane extends StackPane {
         var progress = new ProgressBar();
         progress.setMaxWidth(320);
         runningLabel.getStyleClass().add(Styles.TEXT_MUTED);
-        var esc = new Label("Esc to cancel");
+        var esc = new Label(tr("response.escToCancel"));
         esc.getStyleClass().add("kbd");
         runningView = new VBox(14, runningLabel, progress, esc);
         runningView.setAlignment(Pos.CENTER);
@@ -166,7 +168,7 @@ public final class ResponsePane extends StackPane {
         runAllList.setCellFactory(lv -> new ExchangeCell());
         runAllList.getStyleClass().addAll(Styles.DENSE, "run-all-list");
         VBox.setVgrow(runAllList, Priority.ALWAYS);
-        var back = new Label("Enter shows a response · Esc returns here from it");
+        var back = new Label(tr("response.runAllHint"));
         back.getStyleClass().addAll(Styles.TEXT_MUTED, Styles.TEXT_SMALL);
         runAllView = new VBox(8, runAllTitle, back, runAllList);
         runAllView.setPadding(new Insets(12));
@@ -261,17 +263,20 @@ public final class ResponsePane extends StackPane {
                     HttpResponseFormat.BodyView view = HttpResponseFormat.view(r, MAX_BODY_CHARS);
                     if (view.binary()) {
                         return new Rendered(
-                                "Binary response (" + HttpResponseFormat.humanSize(r.sizeBytes()) + ", "
-                                        + r.contentType() + ").\nSave it with Save response body"
-                                        + (saveHint.isEmpty() ? "" : " (" + saveHint + ")")
-                                        + ".",
+                                saveHint.isEmpty()
+                                        ? tr(
+                                                "response.binary",
+                                                HttpResponseFormat.humanSize(r.sizeBytes()),
+                                                r.contentType())
+                                        : tr(
+                                                "response.binaryChord",
+                                                HttpResponseFormat.humanSize(r.sizeBytes()),
+                                                r.contentType(),
+                                                saveHint),
                                 null);
                     }
                     String text = view.text()
-                            + (view.clipped()
-                                    ? "\n\n… cut at " + MAX_BODY_CHARS + " of " + view.totalChars()
-                                            + " characters; save the body to see all of it."
-                                    : "");
+                            + (view.clipped() ? "\n\n" + tr("response.cut", MAX_BODY_CHARS, view.totalChars()) : "");
                     Highlight.Kind kind = Highlight.kindOf(r.contentType(), view.text());
                     return new Rendered(
                             text, kind == Highlight.Kind.PLAIN || text.isEmpty() ? null : Highlight.spans(kind, text));
@@ -283,7 +288,7 @@ public final class ResponsePane extends StackPane {
                 },
                 e -> {
                     if (generation == renderGeneration) {
-                        setBody("Could not show the body: " + e.getMessage(), Highlight.Kind.PLAIN);
+                        setBody(tr("response.cannotShow", e.getMessage()), Highlight.Kind.PLAIN);
                     }
                 });
     }
@@ -308,9 +313,10 @@ public final class ResponsePane extends StackPane {
             Consumer<HttpExchange> open) {
         runAllTitles = titles;
         long failed = exchanges.stream().filter(ResponsePane::failed).count();
-        runAllTitle.setText("Run All · " + fileName + " · "
-                + (failed == 0 ? "all " + exchanges.size() + " passed" : failed + " of " + exchanges.size() + " failed")
-                + " · " + seconds(millis));
+        runAllTitle.setText(
+                failed == 0
+                        ? tr("runAll.titlePassed", fileName, exchanges.size(), seconds(millis))
+                        : tr("runAll.titleFailed", fileName, failed, exchanges.size(), seconds(millis)));
         runAllList.setItems(FXCollections.observableArrayList(exchanges));
         runAllList.setOnKeyPressed(e -> {
             if (e.getCode() == KeyCode.ENTER && runAllList.getSelectionModel().getSelectedItem() != null) {
@@ -390,7 +396,8 @@ public final class ResponsePane extends StackPane {
         HttpResult r = ex.result();
         status.getStyleClass().removeAll("ok", "redirect", "client-error", "server-error", "failed");
         if (r.failed()) {
-            status.setText(HttpClientService.CANCELLED.equals(r.error()) ? "Cancelled" : "Error");
+            status.setText(
+                    HttpClientService.CANCELLED.equals(r.error()) ? tr("response.cancelled") : tr("response.error"));
             status.getStyleClass().add("failed");
         } else {
             status.setText(r.status() + " " + reason(r.status()));
@@ -416,7 +423,9 @@ public final class ResponsePane extends StackPane {
         headers.setItems(FXCollections.observableArrayList(
                 r.headers().stream().map(h -> new HeaderRow(h[0], h[1])).toList()));
         headersTab.setText(
-                r.headers().isEmpty() ? "Headers" : "Headers  " + r.headers().size());
+                r.headers().isEmpty()
+                        ? tr("tab.headers")
+                        : tr("tab.headers") + "  " + r.headers().size());
 
         HttpTests t = r.tests();
         var lines = FXCollections.<String>observableArrayList();
@@ -430,10 +439,10 @@ public final class ResponsePane extends StackPane {
                 lines.add("⚠  " + t.error());
             }
             t.log().forEach(l -> lines.add("   " + l));
-            testsTab.setText("Tests  " + t.passed() + "/" + (t.passed() + t.failed()));
+            testsTab.setText(tr("tab.tests") + "  " + t.passed() + "/" + (t.passed() + t.failed()));
         } else {
-            lines.add("No tests. Add # @assert lines or client.test(…) in a handler (Scripts tab).");
-            testsTab.setText("Tests");
+            lines.add(tr("response.noTests"));
+            testsTab.setText(tr("tab.tests"));
         }
         tests.setItems(lines);
 
@@ -445,11 +454,8 @@ public final class ResponsePane extends StackPane {
             if (body.length() > MAX_REQUEST_CHARS) {
                 sent.append('\n')
                         .append(body, 0, MAX_REQUEST_CHARS)
-                        .append("\n\n… cut at ")
-                        .append(MAX_REQUEST_CHARS)
-                        .append(" of ")
-                        .append(body.length())
-                        .append(" characters");
+                        .append("\n\n")
+                        .append(tr("response.sentCut", MAX_REQUEST_CHARS, body.length()));
             } else {
                 sent.append('\n').append(body);
             }
@@ -462,16 +468,16 @@ public final class ResponsePane extends StackPane {
         }
         r.warnings().forEach(w -> n.append("⚠ ").append(w).append('\n'));
         if (r.written() != null) {
-            r.written().forEach(w -> n.append("Saved ").append(w).append('\n'));
+            r.written().forEach(w -> n.append(tr("response.saved", w)).append('\n'));
         }
         if (r.truncated()) {
-            n.append("The response was cut at the size limit.\n");
+            n.append(tr("response.truncated")).append('\n');
         }
-        notes.setText(n.isEmpty() ? "Nothing to note." : n.toString());
+        notes.setText(n.isEmpty() ? tr("response.nothingToNote") : n.toString());
         notesTab.setText(
                 r.warnings().isEmpty() && !r.failed()
-                        ? "Notes"
-                        : "Notes  " + Math.max(1, r.warnings().size()));
+                        ? tr("tab.notes")
+                        : tr("tab.notes") + "  " + Math.max(1, r.warnings().size()));
 
         showOnly(resultView);
         boolean testFailed = t != null && t.hasFailures();
@@ -563,7 +569,7 @@ public final class ResponsePane extends StackPane {
             var spacer = new Region();
             HBox.setHgrow(spacer, Priority.ALWAYS);
             HttpTests t = r.tests();
-            var tl = new Label(t == null || t.isEmpty() ? "" : t.passed() + "/" + (t.passed() + t.failed()) + " tests");
+            var tl = new Label(t == null || t.isEmpty() ? "" : tr("runAll.tests", t.passed(), t.passed() + t.failed()));
             tl.getStyleClass().addAll(Styles.TEXT_MUTED, Styles.TEXT_SMALL);
             var ms = new Label(r.elapsedMs() + " ms");
             ms.getStyleClass().addAll(Styles.TEXT_MUTED, Styles.TEXT_SMALL, "mono");

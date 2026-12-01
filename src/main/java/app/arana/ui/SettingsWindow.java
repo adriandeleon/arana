@@ -46,6 +46,8 @@ import org.kordamp.ikonli.javafx.FontIcon;
 import org.kordamp.ikonli.material2.Material2AL;
 import org.kordamp.ikonli.material2.Material2MZ;
 
+import static app.arana.i18n.Catalog.tr;
+
 /**
  * Arana's settings (SET-02): a sidebar of pages with icons on the left, the open page on the right and a search field
  * above both. The search finds a row by its title, description, visible text, page and keywords, opens the page with
@@ -58,20 +60,23 @@ final class SettingsWindow {
 
     /** The pages, in sidebar order, with their icons. */
     enum Page {
-        APPEARANCE("Appearance", Material2AL.COLOR_LENS),
-        REQUESTS("Requests & scripts", Material2AL.CODE),
-        HISTORY("History", Material2AL.HISTORY),
-        TRUSTED("Trusted folders", Material2MZ.SECURITY),
-        KEYBOARD("Keyboard", Material2AL.KEYBOARD),
-        UPDATES("Updates", Material2MZ.SYSTEM_UPDATE_ALT),
-        BACKUP("Backup", Material2MZ.SETTINGS_BACKUP_RESTORE);
+        APPEARANCE(Material2AL.COLOR_LENS),
+        REQUESTS(Material2AL.CODE),
+        HISTORY(Material2AL.HISTORY),
+        TRUSTED(Material2MZ.SECURITY),
+        KEYBOARD(Material2AL.KEYBOARD),
+        UPDATES(Material2MZ.SYSTEM_UPDATE_ALT),
+        BACKUP(Material2MZ.SETTINGS_BACKUP_RESTORE);
 
-        final String title;
         final Ikon icon;
 
-        Page(String title, Ikon icon) {
-            this.title = title;
+        Page(Ikon icon) {
             this.icon = icon;
+        }
+
+        /** The page's name, from the catalog. */
+        String title() {
+            return tr("settings.page." + name().toLowerCase(java.util.Locale.ROOT));
         }
     }
 
@@ -128,7 +133,7 @@ final class SettingsWindow {
         }
 
         public String getShortcut() {
-            return mine ? shortcut + "  (yours)" : shortcut;
+            return mine ? tr("settings.keyboard.yours", shortcut) : shortcut;
         }
     }
 
@@ -154,11 +159,11 @@ final class SettingsWindow {
         this.commands = commands;
         stage.initOwner(owner);
         stage.initModality(Modality.WINDOW_MODAL);
-        stage.setTitle("Settings");
+        stage.setTitle(tr("settings.title"));
         AppIcons.apply(stage);
 
-        search.setPromptText("Search settings");
-        search.setAccessibleText("Search settings");
+        search.setPromptText(tr("settings.search"));
+        search.setAccessibleText(tr("settings.search"));
         search.getStyleClass().add("settings-search");
         search.textProperty().addListener((obs, old, text) -> searching.request());
         var lens = new FontIcon(Material2MZ.SEARCH);
@@ -172,7 +177,7 @@ final class SettingsWindow {
         sidebar.getItems().setAll(Page.values());
         sidebar.setCellFactory(v -> new PageCell());
         sidebar.getStyleClass().addAll("settings-nav", Styles.DENSE);
-        sidebar.setAccessibleText("Settings pages");
+        sidebar.setAccessibleText(tr("settings.pages"));
         Appearance.bind(sidebar.prefWidthProperty(), 200);
         sidebar.getSelectionModel().selectedItemProperty().addListener((obs, old, p) -> {
             if (p != null) {
@@ -262,7 +267,7 @@ final class SettingsWindow {
             content.getStyleClass().add("settings-page");
             content.setPadding(new Insets(18, 24, 24, 24));
             content.setFillWidth(true);
-            var title = new Label(page.title);
+            var title = new Label(page.title());
             title.getStyleClass().add(Styles.TITLE_3);
             content.getChildren().add(title);
             pages.put(page, content);
@@ -290,7 +295,8 @@ final class SettingsWindow {
         var group = new ToggleGroup();
         var themes = new HBox(16);
         for (String theme : List.of(AppState.THEME_SYSTEM, AppState.THEME_LIGHT, AppState.THEME_DARK)) {
-            var choice = new RadioButton(theme.equals(AppState.THEME_SYSTEM) ? "System" : Appearance.label(theme));
+            var choice = new RadioButton(
+                    theme.equals(AppState.THEME_SYSTEM) ? tr("theme.systemShort") : Appearance.label(theme));
             choice.setUserData(theme);
             choice.setToggleGroup(group);
             choice.setSelected(theme.equals(state.theme));
@@ -305,11 +311,42 @@ final class SettingsWindow {
         });
         row(
                 Page.APPEARANCE,
-                "Theme",
-                "Light or dark, or follow the system's setting and change with it.",
+                tr("settings.theme.title"),
+                tr("settings.theme.desc"),
                 themes,
                 "settings.theme",
                 "dark light mode colour color system automatic os");
+
+        // INTL-14: the language of the menus and messages; "" follows the system's. Read at start-up.
+        var languages = new java.util.ArrayList<String>();
+        languages.add("");
+        languages.addAll(app.arana.i18n.Catalog.available().keySet());
+        var language = new javafx.scene.control.ComboBox<String>(FXCollections.observableArrayList(languages));
+        language.setValue(state.language);
+        language.setConverter(new javafx.util.StringConverter<>() {
+            @Override
+            public String toString(@Nullable String code) {
+                return code == null ? "" : languageName(code);
+            }
+
+            @Override
+            public @Nullable String fromString(String text) {
+                return null;
+            }
+        });
+        language.valueProperty().addListener((obs, o, n) -> {
+            if (n != null && !n.equals(state.language)) {
+                state.language = n;
+                state.saveSoon();
+            }
+        });
+        row(
+                Page.APPEARANCE,
+                tr("settings.language.title"),
+                tr("settings.language.desc"),
+                language,
+                "settings.language",
+                "language locale translation spanish portuguese french italian german english");
 
         // WIN-12: the whole interface, menus included, from one setting.
         var zoom = new javafx.scene.control.ComboBox<Integer>(FXCollections.observableArrayList(Appearance.levels()));
@@ -332,10 +369,11 @@ final class SettingsWindow {
         });
         row(
                 Page.APPEARANCE,
-                "Zoom",
-                "Makes the whole interface larger or smaller, menus included. "
-                        + Icons.chord(commands, "view.uiZoomIn") + " and " + Icons.chord(commands, "view.uiZoomOut")
-                        + " step it.",
+                tr("settings.zoom.title"),
+                tr(
+                        "settings.zoom.desc",
+                        Icons.chord(commands, "view.uiZoomIn"),
+                        Icons.chord(commands, "view.uiZoomOut")),
                 zoom,
                 "settings.uiZoom",
                 "scale size larger smaller bigger interface font accessibility");
@@ -343,7 +381,7 @@ final class SettingsWindow {
         var size = new Spinner<Double>(AppState.MIN_CODE_FONT, AppState.MAX_CODE_FONT, state.codeFontSize, 0.5);
         size.setEditable(true);
         size.setPrefWidth(100);
-        validated(size, AppState.MIN_CODE_FONT, AppState.MAX_CODE_FONT, false, "a size from 9 to 24");
+        validated(size, AppState.MIN_CODE_FONT, AppState.MAX_CODE_FONT, false, tr("settings.fontSize.takes"));
         size.valueProperty().addListener((obs, o, n) -> {
             if (!isValid(size)) {
                 return;
@@ -354,16 +392,16 @@ final class SettingsWindow {
         });
         row(
                 Page.APPEARANCE,
-                "Code font size",
-                "The URL, bodies, scripts and responses, in pixels.",
+                tr("settings.fontSize.title"),
+                tr("settings.fontSize.desc"),
                 size,
                 "settings.codeFontSize",
                 "text zoom larger smaller monospace");
 
         row(
                 Page.APPEARANCE,
-                "Wrap long lines",
-                "Wrap the response body's long lines instead of scrolling sideways.",
+                tr("settings.wrap.title"),
+                tr("settings.wrap.desc"),
                 toggle(state.wrapResponse, on -> {
                     state.wrapResponse = on;
                     state.saveSoon();
@@ -373,8 +411,8 @@ final class SettingsWindow {
                 "word wrap response body horizontal scroll");
         row(
                 Page.APPEARANCE,
-                "Line numbers",
-                "Number the response body's lines.",
+                tr("settings.lineNumbers.title"),
+                tr("settings.lineNumbers.desc"),
                 toggle(state.lineNumbers, on -> {
                     state.lineNumbers = on;
                     state.saveSoon();
@@ -384,9 +422,8 @@ final class SettingsWindow {
                 "gutter response body");
         row(
                 Page.APPEARANCE,
-                "Status bar",
-                "The line at the bottom of the window with the last message. Messages still reach the Message "
-                        + "Log when it is hidden.",
+                tr("settings.statusBar.title"),
+                tr("settings.statusBar.desc"),
                 toggle(state.showStatusBar, on -> {
                     state.showStatusBar = on;
                     state.saveSoon();
@@ -403,9 +440,8 @@ final class SettingsWindow {
         titleBar.setDisable(noTitleBar != null);
         row(
                 Page.APPEARANCE,
-                "Menus in the title bar",
-                "Puts the menu bar in the window's title bar. Takes effect when Arana restarts."
-                        + (noTitleBar == null ? "" : " " + noTitleBar),
+                tr("settings.titleBar.title"),
+                tr("settings.titleBar.desc") + (noTitleBar == null ? "" : " " + noTitleBar),
                 titleBar,
                 "view.titleBarMenus",
                 "header window decoration chrome menu bar");
@@ -413,8 +449,8 @@ final class SettingsWindow {
 
     private void requests() {
         var node = new TextField(state.nodePath);
-        node.setPromptText("node (found on your PATH)");
-        node.setAccessibleText("Node.js path");
+        node.setPromptText(tr("settings.node.prompt"));
+        node.setAccessibleText(tr("settings.node.name"));
         node.getStyleClass().add("mono");
         node.setPrefWidth(380);
         // Applied on Enter or when the field loses focus, not per keystroke (SET-04).
@@ -433,7 +469,7 @@ final class SettingsWindow {
                             return; // a newer check is on its way (PERF-03)
                         }
                         node.pseudoClassStateChanged(Styles.STATE_DANGER, !ok);
-                        nodeProblem.setText(ok ? "" : "Not a program: " + typed);
+                        nodeProblem.setText(ok ? "" : tr("settings.node.notAProgram", typed));
                         if (ok && !typed.equals(state.nodePath)) {
                             state.nodePath = typed;
                             state.saveSoon();
@@ -448,7 +484,7 @@ final class SettingsWindow {
             }
         });
         // Both buttons run their commands (KBD-01), so the palette reaches the same work.
-        var browse = new Button("Browse…");
+        var browse = new Button(tr("settings.node.browse"));
         browse.setOnAction(e -> {
             commands.run("node.choose");
             node.setText(state.nodePath);
@@ -458,7 +494,7 @@ final class SettingsWindow {
         found.getStyleClass().addAll(Styles.TEXT_MUTED, Styles.TEXT_SMALL, "mono");
         found.textProperty().bind(hooks.nodeDetection());
         nodeFound = found;
-        var detect = new Button("Detect");
+        var detect = new Button(tr("settings.node.detect"));
         detect.setOnAction(e -> commands.run("node.detect"));
         Icons.command(detect, commands, "node.detect");
         HBox.setHgrow(node, Priority.ALWAYS);
@@ -471,9 +507,8 @@ final class SettingsWindow {
         line.setAlignment(Pos.CENTER_LEFT);
         block(
                 Page.REQUESTS,
-                "Node.js",
-                "Runs response handlers (> {% %}) and pre-request scripts (< {% %}), as in Editora. Empty uses the "
-                        + "node on your PATH.",
+                tr("settings.node.title"),
+                tr("settings.node.desc"),
                 new VBox(4, line, found, nodeProblem),
                 "node.choose",
                 "javascript js handler script runtime path program");
@@ -482,7 +517,7 @@ final class SettingsWindow {
                 AppState.MIN_SCRIPT_TIMEOUT, AppState.MAX_SCRIPT_TIMEOUT, state.scriptTimeoutSeconds, 1);
         timeout.setEditable(true);
         timeout.setPrefWidth(100);
-        validated(timeout, 1, 600, true, "a whole number of seconds from 1 to 600");
+        validated(timeout, 1, 600, true, tr("settings.timeout.takes"));
         timeout.valueProperty().addListener((obs, o, n) -> {
             if (!isValid(timeout)) {
                 return; // JavaFX clamps what was typed: an invalid entry changes nothing (SET-04)
@@ -492,29 +527,25 @@ final class SettingsWindow {
         });
         row(
                 Page.REQUESTS,
-                "Script timeout",
-                "Seconds each handler or pre-request script may run before it is stopped.",
+                tr("settings.timeout.title"),
+                tr("settings.timeout.desc"),
                 timeout,
                 "settings.scriptTimeout",
                 "seconds limit node javascript");
-        note(
-                Page.REQUESTS,
-                "Connect and request timeouts are set per request with # @timeout and # @connection-timeout (the "
-                        + "Options tab).",
-                "timeout connection request");
+        note(Page.REQUESTS, tr("settings.timeout.note"), "timeout connection request");
     }
 
     private void history() {
         var where = hint("");
-        Runnable describe = () -> where.setText("Kept in "
-                + (state.shareHistoryWithEditora ? HttpHistory.editoraConfigDir() : AppState.configDir())
-                        .resolve("http-history"));
+        Runnable describe = () -> where.setText(tr(
+                "settings.history.keptIn",
+                (state.shareHistoryWithEditora ? HttpHistory.editoraConfigDir() : AppState.configDir())
+                        .resolve("http-history")));
         describe.run();
         row(
                 Page.HISTORY,
-                "Share response history with Editora",
-                "The last " + HttpHistory.MAX_RESPONSES + " responses of each .http file and the environment chosen "
-                        + "for it are the same in both apps.",
+                tr("settings.history.share.title"),
+                tr("settings.history.share.desc", HttpHistory.MAX_RESPONSES),
                 toggle(state.shareHistoryWithEditora, on -> {
                     state.shareHistoryWithEditora = on;
                     state.saveSoon();
@@ -524,19 +555,15 @@ final class SettingsWindow {
                 "history.share",
                 "editora responses saved");
         note(Page.HISTORY, where, "folder path location");
-        note(
-                Page.HISTORY,
-                "Credential headers and the values of $env / $dotenv secrets are masked before anything is saved; "
-                        + "bodies over 1 MB are cut; # @no-log requests are never saved.",
-                "secrets privacy mask");
-        var clear = new Button("Clear…");
+        note(Page.HISTORY, tr("settings.history.privacy"), "secrets privacy mask");
+        var clear = new Button(tr("settings.history.clearButton"));
         clear.getStyleClass().add(Styles.DANGER);
         clear.setOnAction(e -> commands.run("history.clear"));
         Icons.command(clear, commands, "history.clear");
         action(
                 Page.HISTORY,
-                "Clear history of the current file",
-                "Asks first; this can't be undone.",
+                tr("settings.history.clear.title"),
+                tr("settings.history.clear.desc"),
                 clear,
                 "delete remove responses");
     }
@@ -545,9 +572,9 @@ final class SettingsWindow {
         var list = new ListView<String>(FXCollections.observableArrayList(state.trustedFolders));
         list.getStyleClass().add("mono");
         list.setPrefHeight(240);
-        list.setAccessibleText("Trusted folders");
-        list.setPlaceholder(new Label("No trusted folders"));
-        var remove = new Button("Remove");
+        list.setAccessibleText(tr("settings.page.trusted"));
+        list.setPlaceholder(new Label(tr("settings.trusted.none")));
+        var remove = new Button(tr("kv.remove"));
         remove.disableProperty()
                 .bind(list.getSelectionModel().selectedItemProperty().isNull());
         Runnable removeSelected = () -> {
@@ -567,9 +594,8 @@ final class SettingsWindow {
         // The list is what was answered "Trust folder"; removing one is an action, with its command.
         actionBlock(
                 Page.TRUSTED,
-                "Trusted folders",
-                "Requests in these folders may read secrets ($env, $dotenv) and run scripts without asking. Answer "
-                        + "\"Trust folder\" when Arana asks to add one.",
+                tr("settings.page.trusted"),
+                tr("settings.trusted.desc"),
                 box,
                 "trust secrets scripts security allow");
     }
@@ -597,8 +623,8 @@ final class SettingsWindow {
         });
         row(
                 Page.KEYBOARD,
-                "Keymap",
-                "CUA (Ctrl+S, Ctrl+F) or Emacs (C-x C-s, C-s). Your own shortcuts stay on top of either.",
+                tr("settings.keymap.title"),
+                tr("settings.keymap.desc"),
                 keymap,
                 "settings.keymap",
                 "emacs cua shortcuts keys bindings preset");
@@ -611,26 +637,26 @@ final class SettingsWindow {
             bindingEntries.put(
                     b,
                     new SettingsSearch.Entry(
-                            c.title(), c.category(), c.shortcutText(), Page.KEYBOARD.title, "shortcut key binding"));
+                            c.title(), c.category(), c.shortcutText(), Page.KEYBOARD.title(), "shortcut key binding"));
         }
         bindings = new FilteredList<>(all);
         var table = new TableView<>(bindings);
-        var cmd = new TableColumn<Binding, String>("Command");
+        var cmd = new TableColumn<Binding, String>(tr("settings.keyboard.command"));
         cmd.setCellValueFactory(new PropertyValueFactory<>("command"));
         cmd.setPrefWidth(300);
-        var cat = new TableColumn<Binding, String>("Category");
+        var cat = new TableColumn<Binding, String>(tr("settings.keyboard.category"));
         cat.setCellValueFactory(new PropertyValueFactory<>("category"));
         cat.setPrefWidth(110);
-        var key = new TableColumn<Binding, String>("Shortcut");
+        var key = new TableColumn<Binding, String>(tr("settings.keyboard.shortcut"));
         key.setCellValueFactory(new PropertyValueFactory<>("shortcut"));
         key.setPrefWidth(180);
         table.getColumns().setAll(List.of(cmd, cat, key));
         table.getStyleClass().add(Styles.DENSE);
         table.setPrefHeight(340);
-        table.setAccessibleText("Shortcuts");
+        table.setAccessibleText(tr("settings.keyboard.shortcuts"));
         // KBD-11: change a command's keys, or give it the keymap's back. Enter on a row changes it too.
-        var change = new Button("Change…");
-        var reset = new Button("Reset");
+        var change = new Button(tr("settings.keyboard.change"));
+        var reset = new Button(tr("settings.keyboard.reset"));
         change.disableProperty()
                 .bind(table.getSelectionModel().selectedItemProperty().isNull());
         reset.disableProperty()
@@ -662,8 +688,7 @@ final class SettingsWindow {
         });
         var buttons = new HBox(8, change, reset);
         var page = page(Page.KEYBOARD);
-        var hint = hint("Every command is also in the command palette (" + Icons.chord(commands, "palette.show")
-                + "). The search above narrows this list.");
+        var hint = hint(tr("settings.keyboard.hint", Icons.chord(commands, "palette.show")));
         hint.setWrapText(true);
         page.getChildren().addAll(hint, table, buttons);
     }
@@ -671,44 +696,47 @@ final class SettingsWindow {
     private void updates() {
         row(
                 Page.UPDATES,
-                "Check for updates automatically",
-                "Once a day, a few seconds after Arana starts, it asks GitHub for the latest release and says in the "
-                        + "status bar when there is a newer one. It never downloads or installs anything.",
+                tr("settings.updates.auto.title"),
+                tr("settings.updates.auto.desc"),
                 toggle(state.checkForUpdates, on -> {
                     state.checkForUpdates = on;
                     state.saveSoon();
                 }),
                 "settings.checkForUpdates",
                 "release version network github");
-        var now = new Button("Check now");
+        var now = new Button(tr("settings.updates.now"));
         now.setOnAction(e -> commands.run("help.checkForUpdates"));
         Icons.command(now, commands, "help.checkForUpdates");
-        action(Page.UPDATES, "Check for updates", "Asks GitHub now.", now, "release version");
+        action(
+                Page.UPDATES,
+                tr("settings.updates.check.title"),
+                tr("settings.updates.check.desc"),
+                now,
+                "release version");
     }
 
     private void backup() {
         var folder = new Label(AppState.configDir().toString().replace(System.getProperty("user.home"), "~"));
         folder.getStyleClass().addAll("mono", Styles.TEXT_SMALL);
         folder.setWrapText(true);
-        note(Page.BACKUP, "Arana keeps its settings in", "config folder directory path location");
+        note(Page.BACKUP, tr("settings.backup.keptIn"), "config folder directory path location");
         note(Page.BACKUP, folder, "config folder directory path location");
-        var export = new Button("Export…");
+        var export = new Button(tr("debugLog.export"));
         export.setOnAction(e -> commands.run("config.export"));
         Icons.command(export, commands, "config.export");
         action(
                 Page.BACKUP,
-                "Export settings",
-                "Saves your settings to a .zip, named with the date and time, to keep or to take to another computer.",
+                tr("settings.backup.export.title"),
+                tr("settings.backup.export.desc"),
                 export,
                 "backup zip save copy");
-        var importButton = new Button("Import…");
+        var importButton = new Button(tr("settings.backup.importButton"));
         importButton.setOnAction(e -> commands.run("config.import"));
         Icons.command(importButton, commands, "config.import");
         action(
                 Page.BACKUP,
-                "Import settings",
-                "Restores settings from an exported .zip. You choose which parts to take; this computer's window "
-                        + "size and open request stay as they are.",
+                tr("settings.backup.import.title"),
+                tr("settings.backup.import.desc"),
                 importButton,
                 "backup zip restore load");
     }
@@ -748,8 +776,8 @@ final class SettingsWindow {
     private void note(Page page, Label label, String keywords) {
         label.getStyleClass().add("setting-note");
         page(page).getChildren().add(label);
-        rows.add(
-                new Row(page, label, new SettingsSearch.Entry("", label.getText(), page.title, keywords), null, false));
+        rows.add(new Row(
+                page, label, new SettingsSearch.Entry("", label.getText(), page.title(), keywords), null, false));
     }
 
     private void addRow(
@@ -790,9 +818,20 @@ final class SettingsWindow {
         rows.add(new Row(
                 page,
                 node,
-                new SettingsSearch.Entry(title, description, visibleText(control), page.title, keywords),
+                new SettingsSearch.Entry(title, description, visibleText(control), page.title(), keywords),
                 command,
                 setting));
+    }
+
+    /** A language by its own name ("Deutsch"); "" is the system's, named after what it resolves to. */
+    static String languageName(String code) {
+        var all = app.arana.i18n.Catalog.available();
+        if (code.isEmpty()) {
+            String system = app.arana.i18n.Catalog.resolve(
+                    "", java.util.Locale.getDefault().getLanguage());
+            return tr("settings.language.system", all.getOrDefault(system, system));
+        }
+        return all.getOrDefault(code, code);
     }
 
     /** An on/off switch for a boolean setting. */
@@ -911,7 +950,7 @@ final class SettingsWindow {
             boolean ok = read.apply(text) != null;
             spinner.getProperties().put(VALID, ok);
             editor.pseudoClassStateChanged(Styles.STATE_DANGER, !ok);
-            Icons.name(spinner, ok ? "" : "Takes " + takes);
+            Icons.name(spinner, ok ? "" : tr("settings.takes", takes));
         });
     }
 
@@ -977,7 +1016,7 @@ final class SettingsWindow {
                 setGraphic(null);
                 return;
             }
-            setText(page.title);
+            setText(page.title());
             var icon = new FontIcon(page.icon);
             icon.getStyleClass().add("settings-page-icon");
             setGraphic(icon);

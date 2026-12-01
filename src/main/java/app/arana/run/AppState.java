@@ -65,6 +65,8 @@ public final class AppState {
     public boolean showStatusBar = true;
     /** Whether the menus sit in the title bar on Windows and Linux (WIN-03); read at start-up. */
     public boolean titleBarMenus = true;
+    /** The language the menus are in, a code such as {@code es}; "" follows the system's (INTL-14). */
+    public String language = "";
     /** The bundled keymap the chords come from: {@code cua} or {@code emacs} (KBD-09). */
     public String keymap = "cua";
     /** The user's own bindings, command id → chord, on top of the keymap; "" unbinds (KBD-11). */
@@ -246,6 +248,9 @@ public final class AppState {
         lastRequestIndex = Math.max(-1, lastRequestIndex);
         lastUpdateCheck = Math.max(0, lastUpdateCheck);
         uiZoom = clampUiZoom(uiZoom);
+        if (language == null) {
+            language = "";
+        }
         if (!"cua".equals(keymap) && !"emacs".equals(keymap)) {
             keymap = "cua";
         }

@@ -24,6 +24,8 @@ import javafx.scene.layout.VBox;
 import atlantafx.base.theme.Styles;
 import org.jspecify.annotations.Nullable;
 
+import static app.arana.i18n.Catalog.tr;
+
 /**
  * The Message Log (DIAG-01, MLOG-08): this session's echo messages, newest first, as an in-scene card just above the
  * status bar. The filter is focused on open and narrows the list as it is typed (FIND-03); Esc or a click outside
@@ -48,10 +50,10 @@ final class MessageLogView {
         this.log = log;
         this.host = host;
 
-        var title = new Label("Messages");
+        var title = new Label(tr("messageLog.title"));
         title.getStyleClass().addAll(Styles.TEXT_BOLD, "message-log-title");
-        filter.setPromptText("Filter messages…");
-        filter.setAccessibleText("Filter messages");
+        filter.setPromptText(tr("messageLog.filterPrompt"));
+        filter.setAccessibleText(tr("messageLog.filterName"));
         filter.textProperty().addListener((obs, old, text) -> refresh());
         filter.setOnKeyPressed(e -> {
             if ((e.getCode() == KeyCode.DOWN || e.getCode() == KeyCode.ENTER)
@@ -63,10 +65,10 @@ final class MessageLogView {
         });
 
         list.getStyleClass().addAll("message-log-list", Styles.DENSE);
-        list.setAccessibleText("Messages");
+        list.setAccessibleText(tr("messageLog.title"));
         Appearance.bind(list.prefHeightProperty(), LIST_HEIGHT); // follows the UI zoom (WIN-12)
         list.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
-        list.setPlaceholder(new Label("No messages yet"));
+        list.setPlaceholder(new Label(tr("messageLog.empty")));
         list.setCellFactory(v -> new EntryCell());
         list.setContextMenu(new ContextMenu(
                 AppMenus.row(commands, "messageLog.copy", null),
@@ -79,16 +81,16 @@ final class MessageLogView {
             }
         });
 
-        var copy = new Button("Copy");
+        var copy = new Button(tr("button.copy"));
         copy.getStyleClass().add(Styles.FLAT);
         copy.setOnAction(e -> commands.run("messageLog.copy"));
         Icons.command(copy, commands, "messageLog.copy");
-        var clear = new Button("Clear");
+        var clear = new Button(tr("button.clear"));
         clear.getStyleClass().add(Styles.FLAT);
         clear.setOnAction(e -> commands.run("messageLog.clear"));
         Icons.command(clear, commands, "messageLog.clear");
         cut.getStyleClass().addAll(Styles.TEXT_SMALL, Styles.TEXT_MUTED);
-        var hint = new Label("Esc to close");
+        var hint = new Label(tr("overlay.escToClose"));
         hint.getStyleClass().addAll(Styles.TEXT_SMALL, Styles.TEXT_MUTED);
         var spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -126,7 +128,7 @@ final class MessageLogView {
 
     void refresh() {
         int dropped = log.dropped();
-        cut.setText(dropped == 0 ? "" : dropped + " older " + (dropped == 1 ? "message" : "messages") + " cut");
+        cut.setText(dropped == 0 ? "" : tr("messageLog.cut", dropped));
         String query = filter.getText().toLowerCase(Locale.ROOT).strip();
         list.getItems()
                 .setAll(log.entries().stream()

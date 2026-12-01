@@ -12,7 +12,6 @@ import java.util.Properties;
 public final class AppInfo {
 
     public static final String NAME = "Arana";
-    public static final String TAGLINE = "A keyboard-first HTTP client for .http files, compatible with Editora.";
     public static final String COPYRIGHT = "© 2026 Adrián Arturo De León Saldivar";
     /** The repository on GitHub, where pending exceptions link their issue (PAUTA-07). */
     public static final String GITHUB_REPO = "adriandeleon/arana";

@@ -466,91 +466,11 @@
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
-      "rule": "INTL-01",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/i18n/#intl-01",
-      "kind": "pending",
-      "reason": "The app is English only; there are no translations yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "INTL-02",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/i18n/#intl-02",
-      "kind": "pending",
-      "reason": "There is no language picker in Settings yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "INTL-03",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/i18n/#intl-03",
-      "kind": "pending",
-      "reason": "There are no translations yet, so none can be checked for leftover English.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "INTL-04",
       "level": "SHOULD",
       "url": "https://pauta-project.dev/6.2.0/i18n/#intl-04",
       "kind": "pending",
       "reason": "The layout hasn't been checked in other languages, since only English exists.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "INTL-07",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/i18n/#intl-07",
-      "kind": "pending",
-      "reason": "Interface text is written in English directly in the code, so it can't be translated yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "INTL-08",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/i18n/#intl-08",
-      "kind": "pending",
-      "reason": "There are no translation catalogs yet to keep complete.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "INTL-09",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/i18n/#intl-09",
-      "kind": "pending",
-      "reason": "There are no translation catalogs yet, so apostrophes in translated messages aren't handled.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "INTL-10",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/i18n/#intl-10",
-      "kind": "pending",
-      "reason": "There are no message catalogs yet to show numbers like ports without digit grouping.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "INTL-11",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/i18n/#intl-11",
-      "kind": "pending",
-      "reason": "There are no translations yet, so nothing keeps technical names untranslated.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "INTL-12",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/i18n/#intl-12",
-      "kind": "pending",
-      "reason": "Messages with counts aren't worded per language for singular and plural yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "INTL-14",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/i18n/#intl-14",
-      "kind": "pending",
-      "reason": "Messages from the bundled HTTP engine stay in English even when your system uses Spanish, French or German.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
@@ -642,27 +562,11 @@
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
-      "rule": "ABOUT-05",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/templates/about/#about-05",
-      "kind": "pending",
-      "reason": "About's guidelines edition link is English only; there are no translations yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "PWIN-07",
       "level": "SHOULD",
       "url": "https://pauta-project.dev/6.2.0/templates/pauta-window/#pwin-07",
       "kind": "pending",
       "reason": "The conformance docs link opens a page in the repository, not the versioned user docs.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "CONF-14",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/templates/confirm-dialog/#conf-14",
-      "kind": "pending",
-      "reason": "Dialog buttons include stock OK and Cancel labels and fixed English words that can't be translated.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {

@@ -3,6 +3,7 @@ package app.arana.ui;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Hyperlink;
@@ -15,6 +16,8 @@ import app.arana.PautaConformance;
 import app.arana.PautaConformance.Conformance;
 import atlantafx.base.theme.Styles;
 
+import static app.arana.i18n.Catalog.tr;
+
 /**
  * About, after Pauta's About template: identity, update status, copyright, links (the Pauta edition and the
  * conformance among them), the environment block with Copy details, and one Close button that Enter and Esc both
@@ -26,13 +29,13 @@ final class AboutDialog {
 
     AboutDialog(Commands commands, String environment, Window owner, UpdateCoordinator updates) {
         Dialogs.styled(dialog, owner);
-        dialog.setTitle("About " + AppInfo.NAME);
+        dialog.setTitle(tr("about.title", AppInfo.NAME));
 
         var name = new Label(AppInfo.NAME);
         name.getStyleClass().addAll(Styles.TITLE_2, "about-name");
-        var version = new Label("Version " + AppInfo.VERSION);
+        var version = new Label(tr("about.version", AppInfo.VERSION));
         version.getStyleClass().add(Styles.TEXT_MUTED);
-        var tagline = new Label(AppInfo.TAGLINE);
+        var tagline = new Label(tr("about.tagline"));
         tagline.setWrapText(true);
         var identity = new VBox(2, name, version, tagline);
         // The about template's identity: the app icon at 72 px beside the name.
@@ -49,7 +52,7 @@ final class AboutDialog {
         // release links its page.
         var update = new Label(updates.summary());
         update.getStyleClass().add(Styles.TEXT_MUTED);
-        var getIt = link(commands, "Download page", "help.releases");
+        var getIt = link(commands, tr("about.download"), "help.releases");
         getIt.setVisible(updates.state() == UpdateCoordinator.State.AVAILABLE);
         getIt.setManaged(getIt.isVisible());
         Runnable onUpdate = () -> {
@@ -67,23 +70,23 @@ final class AboutDialog {
 
         // ABOUT-05, ABOUT-09: the edition, and the conformance as the helper computes it, never higher.
         Conformance conformance = PautaConformance.conformance();
-        String edition = (conformance == Conformance.PARTIAL ? "Working toward Pauta " : "Built to Pauta ")
-                + AppInfo.PAUTA_EDITION;
+        String edition = tr(
+                conformance == Conformance.PARTIAL ? "about.pautaWorking" : "about.pautaBuilt", AppInfo.PAUTA_EDITION);
         var links = new VBox(
                 2,
-                link(commands, "MIT License", "help.license"),
-                link(commands, "Homepage", "help.homepage"),
-                link(commands, "Source code and releases", "help.releases"),
+                link(commands, tr("about.license"), "help.license"),
+                link(commands, tr("about.homepage"), "help.homepage"),
+                link(commands, tr("about.source"), "help.releases"),
                 link(commands, edition, "help.pautaRules"),
-                link(commands, "Pauta conformance: " + conformance.english(), "help.pauta"));
+                link(commands, tr("about.conformance", tr("pauta.conformance." + conformance.key())), "help.pauta"));
 
         var env = new Label(environment);
         env.getStyleClass().addAll("mono", "about-env");
         env.setWrapText(true);
-        var copy = new Button("Copy details");
+        var copy = new Button(tr("about.copyDetails"));
         copy.setOnAction(e -> {
             commands.run("help.copyDetails");
-            copy.setText("Copied");
+            copy.setText(tr("about.copied"));
         });
 
         var content = new VBox(14, head, updateRow, copyright, links, env, copy);
@@ -91,8 +94,9 @@ final class AboutDialog {
         content.setPrefWidth(480);
         content.setAlignment(Pos.TOP_LEFT);
         dialog.getDialogPane().setContent(content);
-        dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
-        if (dialog.getDialogPane().lookupButton(ButtonType.CLOSE) instanceof Button close) {
+        var closeType = new ButtonType(tr("button.close"), ButtonBar.ButtonData.CANCEL_CLOSE);
+        dialog.getDialogPane().getButtonTypes().add(closeType);
+        if (dialog.getDialogPane().lookupButton(closeType) instanceof Button close) {
             close.setDefaultButton(true);
         }
     }

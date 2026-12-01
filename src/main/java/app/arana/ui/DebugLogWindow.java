@@ -30,6 +30,8 @@ import app.arana.DebugLog;
 import app.arana.run.Io;
 import atlantafx.base.theme.Styles;
 
+import static app.arana.i18n.Catalog.tr;
+
 /**
  * The Debug Log window (DIAG-03): modeless, so the main window keeps working, with Refresh, Copy, Clear, Export and
  * Report a Problem. It is the only way to see the log in a packaged build. Every button runs a command (KBD-01).
@@ -40,17 +42,17 @@ final class DebugLogWindow {
     private final TextArea text = new TextArea();
     private final BiConsumer<String, MessageLog.Severity> echo;
     /** The find bar over the log (FIND-01): a row above the buttons, opened by Ctrl+F or {@code debugLog.find}. */
-    private final FindBar findBar = new FindBar(FindBar.over(text), "the Debug Log");
+    private final FindBar findBar = new FindBar(FindBar.over(text), tr("debugLog.findName"));
 
     DebugLogWindow(Stage owner, Commands commands, BiConsumer<String, MessageLog.Severity> echo) {
         this.echo = echo;
         stage.initOwner(owner); // no modality: the main window keeps working while the log is open
-        stage.setTitle("Debug Log");
+        stage.setTitle(tr("debugLog.title"));
         AppIcons.apply(stage);
 
         text.setEditable(false);
         text.getStyleClass().addAll("mono", "debug-log-text");
-        text.setAccessibleText("Debug Log");
+        text.setAccessibleText(tr("debugLog.title"));
         text.setContextMenu(new ContextMenu(
                 AppMenus.row(commands, "debugLog.copy", null),
                 AppMenus.row(commands, "debugLog.export", null),
@@ -60,14 +62,16 @@ final class DebugLogWindow {
 
         var buttons = new HBox(
                 6,
-                button(commands, "Refresh", "debugLog.refresh"),
-                button(commands, "Copy", "debugLog.copy"),
-                button(commands, "Clear", "debugLog.clear"),
-                button(commands, "Export…", "debugLog.export"),
-                button(commands, "Report a Problem…", "help.reportProblem"));
+                button(commands, tr("debugLog.refresh"), "debugLog.refresh"),
+                button(commands, tr("button.copy"), "debugLog.copy"),
+                button(commands, tr("button.clear"), "debugLog.clear"),
+                button(commands, tr("debugLog.export"), "debugLog.export"),
+                button(commands, tr("debugLog.report"), "help.reportProblem"));
         Path file = DebugLog.file();
         var where = new Label(
-                file == null ? "" : "Also kept in " + file.toString().replace(System.getProperty("user.home"), "~"));
+                file == null
+                        ? ""
+                        : tr("debugLog.keptIn", file.toString().replace(System.getProperty("user.home"), "~")));
         where.getStyleClass().addAll(Styles.TEXT_SMALL, Styles.TEXT_MUTED);
         where.setMinWidth(0); // the path gives way first; the buttons never shrink
         var spacer = new Region();
@@ -142,7 +146,7 @@ final class DebugLogWindow {
         var content = new ClipboardContent();
         content.putString(text.getText());
         Clipboard.getSystemClipboard().setContent(content);
-        echo.accept("Copied the Debug Log", MessageLog.Severity.INFO);
+        echo.accept(tr("debugLog.copied"), MessageLog.Severity.INFO);
     }
 
     void clear() {
@@ -153,7 +157,7 @@ final class DebugLogWindow {
     /** Saves the log to a file the user picks; the write runs off the FX thread (PERF-01). */
     void export() {
         var chooser = new FileChooser();
-        chooser.setTitle("Export the Debug Log");
+        chooser.setTitle(tr("debugLog.exportTitle"));
         chooser.setInitialFileName("arana-debug-log.txt");
         var file = Choosers.save(chooser, stage);
         if (file == null) {
@@ -162,7 +166,7 @@ final class DebugLogWindow {
         String log = text.getText();
         Io.then(
                 () -> Files.writeString(file.toPath(), log, StandardCharsets.UTF_8),
-                done -> echo.accept("Exported the Debug Log to " + file.getName(), MessageLog.Severity.INFO),
-                e -> echo.accept("⚠ Could not export the Debug Log: " + e.getMessage(), MessageLog.Severity.ERROR));
+                done -> echo.accept(tr("debugLog.exported", file.getName()), MessageLog.Severity.INFO),
+                e -> echo.accept(tr("debugLog.exportFailed", e.getMessage()), MessageLog.Severity.ERROR));
     }
 }
