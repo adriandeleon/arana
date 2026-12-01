@@ -2,6 +2,9 @@
 # docs/pauta.md, the .http samples) read the same on Windows. The Windows scripts keep CRLF.
 * text=auto eol=lf
 *.cmd text eol=crlf
+# Dependabot commits the Maven wrapper through the GitHub API, which skips these rules and stores upstream's CRLF.
+# Keep mvnw.cmd byte for byte (CRLF in the repo and on disk) so a wrapper bump never leaves it showing as changed.
+mvnw.cmd -text
 *.bat text eol=crlf
 *.png binary
 *.ttf binary
