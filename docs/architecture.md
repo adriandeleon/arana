@@ -76,6 +76,11 @@ engine, `mvn install` a snapshot in `../editora-http` and pass `-Deditora-http.v
   shown through `OverlayHost` (an in-scene card, never a `Popup`). `DebugLogWindow` is modeless;
   `ReportProblemWindow` shows the redacted report. `UpdateCoordinator` runs the check once a session, five
   seconds after the first frame, and tells the status bar and About what it found.
+- `Appearance`: the theme (System follows `Platform.getPreferences().colorSchemeProperty()`) and the UI zoom:
+  at any zoom but 100% Primer and `arana.css` are swapped for copies with every `px` multiplied, built off the
+  FX thread (`AranaApp.init` for the saved zoom); sizes fixed in code bind to `Appearance.factor()`. On Windows
+  and Linux the main window is `StageStyle.EXTENDED` with the menus in a `HeaderBar` when the platform supports it
+  and `titleBarMenus` is on.
 - `FindBar`: the find bar over a text (Pauta's find bar template): a row above the text, never a popup. A
   `Target` adapts a `TextInputControl` or the response body's `CodeArea` (which marks every match near the
   active one with `.find-match` / `.find-current` style classes). Searches run off the FX thread through
@@ -115,7 +120,8 @@ It holds:
 
 - `state.json` (`AppState`): settings, trusted folders, the last folder, the window layout, and an
   environment choice for files with no history yet. It carries `schemaVersion`, with one step per older
-  version in `AppState.MIGRATIONS`; every value is clamped to its range as it is read. A file from a newer
+  version in `AppState.MIGRATIONS` (version 2 turned `darkMode` into `theme`, which can also be `system`);
+  every value is clamped to its range as it is read. A file from a newer
   Arana is kept as `state.json.v<n>.bak` and a damaged one as `state.json.corrupt.bak`, and defaults load.
 - `arana-session.log` (`DebugLog`), and the previous run's as `arana-session.prev.log`.
 - The engine's Node.js script cache (`arana http` points the engine's `ConfigManager` here).

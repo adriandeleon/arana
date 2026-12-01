@@ -131,7 +131,15 @@ final class AppMenus {
                                 cmd("view.focusSidebar"),
                                 new Sub("Request Tabs", requestTabs),
                                 SEP,
-                                cmd("view.theme"))),
+                                cmd("view.theme"),
+                                cmd("settings.theme"),
+                                SEP,
+                                cmd("view.uiZoomIn"),
+                                cmd("view.uiZoomOut"),
+                                cmd("view.uiZoomReset"),
+                                SEP,
+                                cmd("view.statusBar"),
+                                cmd("view.titleBarMenus"))),
                 // DOCS-07's order: Command Palette · Documentation · the keyboard reference · Check for Updates ·
                 // Message Log · Debug Log · Report a Problem · Pauta Conformance · About.
                 menus.menu(

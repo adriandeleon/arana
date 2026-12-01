@@ -93,7 +93,7 @@ public final class CommandPalette extends StackPane {
 
         var box = new VBox(search, list);
         box.getStyleClass().add("palette");
-        box.setMaxWidth(640);
+        Appearance.bind(box.maxWidthProperty(), 640); // follows the UI zoom (WIN-12)
         box.setMaxHeight(Region.USE_PREF_SIZE);
         StackPane.setAlignment(box, Pos.TOP_CENTER);
         StackPane.setMargin(box, new Insets(72, 0, 0, 0));
@@ -252,7 +252,8 @@ public final class CommandPalette extends StackPane {
             scored.sort(Comparator.comparingInt(Scored::score).reversed());
         }
         list.setItems(FXCollections.observableArrayList(scored.size() > 200 ? scored.subList(0, 200) : scored));
-        list.setPrefHeight(Math.min(10, Math.max(1, list.getItems().size())) * 36 + 4);
+        list.setPrefHeight((Math.min(10, Math.max(1, list.getItems().size())) * 36 + 4)
+                * Appearance.factor().get());
         if (!list.getItems().isEmpty()) {
             list.getSelectionModel().select(0);
             list.scrollTo(0);

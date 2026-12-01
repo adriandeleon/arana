@@ -57,7 +57,7 @@ public final class ConfigBackup {
         /** Theme, font size, line wrap and numbers, Node.js, script timeout, history sharing, update checks. */
         PREFERENCES(
                 "Preferences",
-                "Theme, code font size, the response view, Node.js, script timeout, history and updates"),
+                "Theme, zoom, code font size, the response view, Node.js, script timeout, history and updates"),
         /** The recent folders and the environment chosen for each file. */
         RECENT("Recent folders", "The folders opened lately and the environment chosen for each .http file"),
         /** The folders whose secrets and scripts are used without asking. */
@@ -221,7 +221,11 @@ public final class ConfigBackup {
     /** The part a {@code state.json} key belongs to, or null for this computer's own state. */
     static @org.jspecify.annotations.Nullable Part partOf(String key) {
         return switch (key) {
-            case "darkMode",
+            case "theme",
+                    "darkMode",
+                    "uiZoom",
+                    "showStatusBar",
+                    "titleBarMenus",
                     "codeFontSize",
                     "wrapResponse",
                     "lineNumbers",
@@ -238,7 +242,10 @@ public final class ConfigBackup {
     /** Copies the ticked {@code parts} of {@code from} into {@code into}; everything else stays as it is. */
     public static void apply(AppState from, AppState into, Set<Part> parts) {
         if (parts.contains(Part.PREFERENCES)) {
-            into.darkMode = from.darkMode;
+            into.theme = from.theme;
+            into.uiZoom = from.uiZoom;
+            into.showStatusBar = from.showStatusBar;
+            into.titleBarMenus = from.titleBarMenus;
             into.codeFontSize = from.codeFontSize;
             into.wrapResponse = from.wrapResponse;
             into.lineNumbers = from.lineNumbers;

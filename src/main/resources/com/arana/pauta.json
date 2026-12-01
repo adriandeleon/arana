@@ -370,22 +370,6 @@
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
-      "rule": "WIN-01",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/window-shell/#win-01",
-      "kind": "pending",
-      "reason": "The status bar can't be hidden yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "WIN-03",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/window-shell/#win-03",
-      "kind": "pending",
-      "reason": "On Windows and Linux the menu bar sits below the title bar, not in it.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "WIN-08",
       "level": "SHOULD",
       "url": "https://pauta-project.dev/6.2.0/window-shell/#win-08",
@@ -399,14 +383,6 @@
       "url": "https://pauta-project.dev/6.2.0/window-shell/#win-09",
       "kind": "pending",
       "reason": "The response text can't be zoomed from the keyboard yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "WIN-12",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/window-shell/#win-12",
-      "kind": "pending",
-      "reason": "The interface can't be zoomed yet.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
@@ -439,14 +415,6 @@
       "url": "https://pauta-project.dev/6.2.0/icons-and-color/#icon-13",
       "kind": "pending",
       "reason": "The purple for PATCH and JSON booleans is a fixed pair of shades, not derived from the background.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "ICON-16",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/icons-and-color/#icon-16",
-      "kind": "pending",
-      "reason": "The theme can't follow the system's light or dark mode yet; you pick Light or Dark.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
@@ -495,14 +463,6 @@
       "url": "https://pauta-project.dev/6.2.0/tabs-and-panels/#tabs-19",
       "kind": "pending",
       "reason": "Hiding the sidebar while it has focus doesn't return focus to where you were.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "MENU-16",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/menus/#menu-16",
-      "kind": "pending",
-      "reason": "Menus are drawn at fixed sizes and don't scale with a UI zoom yet.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {

@@ -33,18 +33,38 @@ import org.jspecify.annotations.Nullable;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public final class AppState {
     /** The schema this build writes; {@link #MIGRATIONS} has one step per older version. */
-    public static final int SCHEMA_VERSION = 1;
+    public static final int SCHEMA_VERSION = 2;
 
     /**
      * Step {@code i} turns a version-{@code i} file into version {@code i + 1}. Version 0 is every file written
-     * before the field existed: the same shape, so its step is the identity.
+     * before the field existed: the same shape, so its step is the identity. Version 1 kept the theme as
+     * {@code darkMode}; version 2 keeps it as {@link #theme}, which can also follow the system (ICON-16).
      */
-    static final List<UnaryOperator<ObjectNode>> MIGRATIONS = List.of(UnaryOperator.identity());
+    static final List<UnaryOperator<ObjectNode>> MIGRATIONS = List.of(UnaryOperator.identity(), node -> {
+        if (node.has("darkMode")) {
+            node.put("theme", node.path("darkMode").asBoolean(true) ? AppState.THEME_DARK : AppState.THEME_LIGHT);
+            node.remove("darkMode");
+        }
+        return node;
+    });
+
+    /** The theme follows the system's light or dark mode, and changes with it (ICON-16). */
+    public static final String THEME_SYSTEM = "system";
+
+    public static final String THEME_LIGHT = "light";
+    public static final String THEME_DARK = "dark";
 
     public int schemaVersion = SCHEMA_VERSION;
     public @Nullable String lastFolder;
     public List<String> recentFolders = new ArrayList<>();
-    public boolean darkMode = true;
+    /** {@link #THEME_SYSTEM}, {@link #THEME_LIGHT} or {@link #THEME_DARK}. */
+    public String theme = THEME_SYSTEM;
+    /** The UI zoom, in percent: the whole interface at once (WIN-12). */
+    public int uiZoom = DEFAULT_UI_ZOOM;
+    /** Whether the status bar shows (WIN-01). */
+    public boolean showStatusBar = true;
+    /** Whether the menus sit in the title bar on Windows and Linux (WIN-03); read at start-up. */
+    public boolean titleBarMenus = true;
     /** The environment chosen per .http file (absolute path → name; "" for none), as Editora keeps it per file. */
     public Map<String, String> environments = new LinkedHashMap<>();
     /** Folders whose secrets ($env, $dotenv) and scripts may be used without asking. */
@@ -221,6 +241,10 @@ public final class AppState {
         editorDivider = clamp(editorDivider, 0.1, 0.9, defaults.editorDivider);
         lastRequestIndex = Math.max(-1, lastRequestIndex);
         lastUpdateCheck = Math.max(0, lastUpdateCheck);
+        uiZoom = clampUiZoom(uiZoom);
+        if (!THEME_LIGHT.equals(theme) && !THEME_DARK.equals(theme)) {
+            theme = THEME_SYSTEM; // an unknown or missing value follows the system
+        }
         return this;
     }
 
@@ -228,6 +252,18 @@ public final class AppState {
     public static final int MIN_SCRIPT_TIMEOUT = 1;
 
     public static final int MAX_SCRIPT_TIMEOUT = 600;
+    /** The UI zoom's range and step, in percent. */
+    public static final int DEFAULT_UI_ZOOM = 100;
+
+    public static final int MIN_UI_ZOOM = 80;
+    public static final int MAX_UI_ZOOM = 200;
+    public static final int UI_ZOOM_STEP = 10;
+
+    /** {@code percent} within the UI zoom's range. */
+    public static int clampUiZoom(int percent) {
+        return clamp(percent, MIN_UI_ZOOM, MAX_UI_ZOOM);
+    }
+
     /** The code font size's range, in pixels; the Settings window offers the same. */
     public static final double MIN_CODE_FONT = 9;
 

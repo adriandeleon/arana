@@ -42,6 +42,13 @@ Arana has had no release yet; the first will be 0.1.0 (the pom says `0.1.0-SNAPS
 - **Files changed by another program are picked up as they change** (Editora, git), unless you have unsaved
   edits there; Reload (`Ctrl+R`) reads every file again.
 - **The Inter typeface,** bundled and used across the window, dialogs and tooltips.
+- **Zoom the whole interface** (View → Zoom In / Zoom Out / Reset Zoom, `Ctrl+Alt+=`, `Ctrl+Alt+-`,
+  `Ctrl+Alt+0`, or Settings → Appearance → Zoom), from 80% to 200%, menus included. It is kept between runs.
+- **A theme that follows the system.** Settings → Appearance → Theme now offers System, Light and Dark;
+  System (the new default) switches with your operating system's light or dark mode.
+- **Hide the status bar** with View → Toggle Status Bar, or in Settings → Appearance.
+- **Menus in the title bar** on Windows and Linux, where the system supports it; Settings → Appearance turns
+  it off (after a restart). macOS keeps its system menu bar.
 - **An app icon:** an eight-legged spider (araña) dropping on its thread, in the Pauta family's colors, on
   every window, in About and in the task bar.
 - **Settings search, page icons and backup.** A search field above the Settings pages finds a setting by
@@ -103,6 +110,9 @@ Arana has had no release yet; the first will be 0.1.0 (the pom says `0.1.0-SNAPS
   keymaps look for.
 
 ### Fixed
+
+- Right-click menus opened from the code font (a response, a URL) were drawn in that font's size; every menu
+  is now Inter 14 px, with 11 px shortcuts.
 
 - **Questions before something is lost default to Cancel,** with the action button in red, so Enter never
   throws anything away.

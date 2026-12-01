@@ -64,7 +64,7 @@ final class MessageLogView {
 
         list.getStyleClass().addAll("message-log-list", Styles.DENSE);
         list.setAccessibleText("Messages");
-        list.setPrefHeight(LIST_HEIGHT);
+        Appearance.bind(list.prefHeightProperty(), LIST_HEIGHT); // follows the UI zoom (WIN-12)
         list.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
         list.setPlaceholder(new Label("No messages yet"));
         list.setCellFactory(v -> new EntryCell());
@@ -97,8 +97,8 @@ final class MessageLogView {
 
         card = new VBox(8, title, filter, list, footer);
         card.getStyleClass().add("message-log");
-        card.setPrefWidth(WIDTH);
-        card.setMaxWidth(WIDTH);
+        Appearance.bind(card.prefWidthProperty(), WIDTH);
+        Appearance.bind(card.maxWidthProperty(), WIDTH);
         card.setMaxHeight(Region.USE_PREF_SIZE);
     }
 

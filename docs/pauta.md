@@ -2,9 +2,9 @@
 
 <!-- Generated from src/main/resources/com/arana/pauta.json by PautaConformanceTest (mvn test -Dpauta.write=true). Do not edit by hand. -->
 
-Arana works toward [Pauta 6.2.0](https://pauta-project.dev/6.2.0/), the adl desktop apps guidelines. Its conformance is **Partial**: Arana does not meet every MUST yet: 43 are pending.
+Arana works toward [Pauta 6.2.0](https://pauta-project.dev/6.2.0/), the adl desktop apps guidelines. Its conformance is **Partial**: Arana does not meet every MUST yet: 38 are pending.
 
-127 pending.
+122 pending.
 
 Every rule Arana does not meet yet is listed below, as the app's Pauta window lists it (Help → Pauta Conformance). The pending ones are tracked in their linked issue.
 
@@ -21,7 +21,6 @@ Every rule Arana does not meet yet is listed below, as the app's Pauta window li
 | [DOCS-01](https://pauta-project.dev/6.2.0/documentation/#docs-01) | MUST | There is no user documentation yet; the app has no website. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [DOCS-02](https://pauta-project.dev/6.2.0/documentation/#docs-02) | MUST | There is no website to hold the user documentation yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [DOCS-05](https://pauta-project.dev/6.2.0/documentation/#docs-05) | MUST | There are no releases yet, so there are no release notes for users. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [ICON-16](https://pauta-project.dev/6.2.0/icons-and-color/#icon-16) | MUST | The theme can't follow the system's light or dark mode yet; you pick Light or Dark. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [INTL-01](https://pauta-project.dev/6.2.0/i18n/#intl-01) | MUST | The app is English only; there are no translations yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [INTL-08](https://pauta-project.dev/6.2.0/i18n/#intl-08) | MUST | There are no translation catalogs yet to keep complete. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [INTL-14](https://pauta-project.dev/6.2.0/i18n/#intl-14) | MUST | Messages from the bundled HTTP engine stay in English even when your system uses Spanish, French or German. | [#1](https://github.com/adriandeleon/arana/issues/1) |
@@ -29,7 +28,6 @@ Every rule Arana does not meet yet is listed below, as the app's Pauta window li
 | [KBD-09](https://pauta-project.dev/6.2.0/keyboard/#kbd-09) | MUST | There are no Emacs or CUA keymaps to choose from yet; every shortcut is fixed in the app. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [KBD-11](https://pauta-project.dev/6.2.0/keyboard/#kbd-11) | MUST | Shortcuts can't be changed yet; every chord is fixed. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [KBD-21](https://pauta-project.dev/6.2.0/keyboard/#kbd-21) | MUST | There is no separate macOS keymap yet; macOS gets the same shortcuts with Cmd in place of Ctrl. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [MENU-16](https://pauta-project.dev/6.2.0/menus/#menu-16) | MUST | Menus are drawn at fixed sizes and don't scale with a UI zoom yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [PAL-02](https://pauta-project.dev/6.2.0/templates/command-palette/#pal-02) | MUST | The palette hides commands that can't run right now and shows no descriptions. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [PAUTA-13](https://pauta-project.dev/6.2.0/conformance/#pauta-13) | MUST | There is no website yet, so there is no conformance page in the user docs. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [PAUTA-15](https://pauta-project.dev/6.2.0/conformance/#pauta-15) | MUST | The read-me's conformance badge and line link a page in the repository, not one on the website. | [#1](https://github.com/adriandeleon/arana/issues/1) |
@@ -52,9 +50,6 @@ Every rule Arana does not meet yet is listed below, as the app's Pauta window li
 | [REL-30](https://pauta-project.dev/6.2.0/release/#rel-30) | MUST | There is no release process yet that waits for the tests to pass. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [REPO-01](https://pauta-project.dev/6.2.0/repository/#repo-01) | MUST | The read-me has no logo, screenshot, install steps or website link yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [REPO-10](https://pauta-project.dev/6.2.0/repository/#repo-10) | MUST | The icon's source is branding/arana.svg, with its PNG, ICO and ICNS in packaging/icons, but there are no jpackage installers yet to use them. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [WIN-01](https://pauta-project.dev/6.2.0/window-shell/#win-01) | MUST | The status bar can't be hidden yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [WIN-03](https://pauta-project.dev/6.2.0/window-shell/#win-03) | MUST | On Windows and Linux the menu bar sits below the title bar, not in it. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [WIN-12](https://pauta-project.dev/6.2.0/window-shell/#win-12) | MUST | The interface can't be zoomed yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [ABOUT-10](https://pauta-project.dev/6.2.0/templates/about/#about-10) | SHOULD | About says when a newer version is available and links its page, but doesn't highlight the line yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [ACC-02](https://pauta-project.dev/6.2.0/accessibility/#acc-02) | SHOULD | The request title you rename by double-click isn't exposed to screen readers as a control. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [ACC-06](https://pauta-project.dev/6.2.0/accessibility/#acc-06) | SHOULD | There are no commands yet to move focus to the next or previous area of the window. | [#1](https://github.com/adriandeleon/arana/issues/1) |

@@ -16,7 +16,7 @@ class ProblemReportTest {
     @Test
     void itCarriesASummaryOfTheSettingsAndTheEndOfTheLog() {
         var state = new AppState();
-        state.darkMode = false;
+        state.theme = AppState.THEME_LIGHT;
         String log = "x".repeat(ProblemReport.LOG_TAIL) + "THE END";
         String report = ProblemReport.build(state, log);
         assertTrue(report.contains("theme=light"), report);

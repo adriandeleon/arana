@@ -43,7 +43,7 @@ class AppStateTest {
         Path file = dir.resolve("state.json");
         Files.writeString(file, "{\"darkMode\": false, \"codeFontSize\": 15}");
         AppState state = AppState.load(file);
-        assertFalse(state.darkMode);
+        assertEquals(AppState.THEME_LIGHT, state.theme, "v1's darkMode becomes v2's theme");
         assertEquals(15, state.codeFontSize);
         assertEquals(AppState.SCHEMA_VERSION, state.schemaVersion);
         assertEquals(AppState.SCHEMA_VERSION, AppState.MIGRATIONS.size());
@@ -55,7 +55,7 @@ class AppStateTest {
         Path file = dir.resolve("state.json");
         Files.writeString(file, "{\"schemaVersion\": 99, \"darkMode\": false}");
         AppState state = AppState.load(file);
-        assertTrue(state.darkMode);
+        assertEquals(AppState.THEME_SYSTEM, state.theme);
         assertTrue(Files.exists(dir.resolve("state.json.v99.bak")));
     }
 
@@ -64,19 +64,22 @@ class AppStateTest {
     void aDamagedFileIsKeptAndValuesAreClamped(@TempDir Path dir) throws Exception {
         Path file = dir.resolve("state.json");
         Files.writeString(file, "{ not json");
-        assertTrue(AppState.load(file).darkMode);
+        assertEquals(AppState.THEME_SYSTEM, AppState.load(file).theme);
         assertTrue(Files.exists(dir.resolve("state.json.corrupt.bak")));
 
         Files.writeString(file, "[1, 2]");
-        assertTrue(AppState.load(file).darkMode);
+        assertEquals(AppState.THEME_SYSTEM, AppState.load(file).theme);
 
         Files.writeString(
                 file,
-                "{\"scriptTimeoutSeconds\": -4, \"codeFontSize\": 500, \"sidebarDivider\": 3,"
+                "{\"scriptTimeoutSeconds\": -4, \"codeFontSize\": 500, \"sidebarDivider\": 3, \"uiZoom\": 900,"
+                        + " \"theme\": \"purple\","
                         + " \"windowWidth\": 1, \"recentFolders\": null, \"nodePath\": null, \"lastRequestIndex\": -9}");
         AppState state = AppState.load(file);
         assertEquals(AppState.MIN_SCRIPT_TIMEOUT, state.scriptTimeoutSeconds);
         assertEquals(AppState.MAX_CODE_FONT, state.codeFontSize);
+        assertEquals(AppState.MAX_UI_ZOOM, state.uiZoom);
+        assertEquals(AppState.THEME_SYSTEM, state.theme);
         assertEquals(0.9, state.sidebarDivider);
         assertEquals(400, state.windowWidth);
         assertTrue(state.recentFolders.isEmpty());

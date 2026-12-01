@@ -85,6 +85,11 @@ final class SettingsWindow {
 
         void historyPlaceChanged();
 
+        /** Zooms the interface to {@code percent} (WIN-12). */
+        void zoomChanged(int percent);
+
+        void statusBarChanged();
+
         /** What the last Detect found (the {@code node.detect} command fills it). */
         javafx.beans.property.StringProperty nodeDetection();
 
@@ -159,7 +164,7 @@ final class SettingsWindow {
         sidebar.setCellFactory(v -> new PageCell());
         sidebar.getStyleClass().addAll("settings-nav", Styles.DENSE);
         sidebar.setAccessibleText("Settings pages");
-        sidebar.setPrefWidth(200);
+        Appearance.bind(sidebar.prefWidthProperty(), 200);
         sidebar.getSelectionModel().selectedItemProperty().addListener((obs, old, p) -> {
             if (p != null) {
                 scroll.setContent(pages.get(p));
@@ -272,24 +277,59 @@ final class SettingsWindow {
     // ------------------------------------------------------------------------------------------- pages
 
     private void appearance() {
-        var dark = new RadioButton("Dark");
-        var light = new RadioButton("Light");
+        // ICON-16: the theme can follow the system's light or dark mode, and change with it.
         var group = new ToggleGroup();
-        dark.setToggleGroup(group);
-        light.setToggleGroup(group);
-        (state.darkMode ? dark : light).setSelected(true);
+        var themes = new HBox(16);
+        for (String theme : List.of(AppState.THEME_SYSTEM, AppState.THEME_LIGHT, AppState.THEME_DARK)) {
+            var choice = new RadioButton(theme.equals(AppState.THEME_SYSTEM) ? "System" : Appearance.label(theme));
+            choice.setUserData(theme);
+            choice.setToggleGroup(group);
+            choice.setSelected(theme.equals(state.theme));
+            themes.getChildren().add(choice);
+        }
         group.selectedToggleProperty().addListener((obs, o, n) -> {
-            state.darkMode = n == dark;
-            state.saveSoon();
-            hooks.themeChanged();
+            if (n != null && n.getUserData() instanceof String theme && !theme.equals(state.theme)) {
+                state.theme = theme;
+                state.saveSoon();
+                hooks.themeChanged();
+            }
         });
         row(
                 Page.APPEARANCE,
                 "Theme",
-                "Dark or light, for the whole window.",
-                new HBox(16, dark, light),
-                "view.theme",
-                "dark light mode colour color");
+                "Light or dark, or follow the system's setting and change with it.",
+                themes,
+                "settings.theme",
+                "dark light mode colour color system automatic os");
+
+        // WIN-12: the whole interface, menus included, from one setting.
+        var zoom = new javafx.scene.control.ComboBox<Integer>(FXCollections.observableArrayList(Appearance.levels()));
+        zoom.setValue(state.uiZoom);
+        zoom.setConverter(new javafx.util.StringConverter<>() {
+            @Override
+            public String toString(@Nullable Integer value) {
+                return value == null ? "" : value + "%";
+            }
+
+            @Override
+            public @Nullable Integer fromString(String text) {
+                return null;
+            }
+        });
+        zoom.valueProperty().addListener((obs, o, n) -> {
+            if (n != null && n != state.uiZoom) {
+                hooks.zoomChanged(n);
+            }
+        });
+        row(
+                Page.APPEARANCE,
+                "Zoom",
+                "Makes the whole interface larger or smaller, menus included. "
+                        + Icons.chord(commands, "view.uiZoomIn") + " and " + Icons.chord(commands, "view.uiZoomOut")
+                        + " step it.",
+                zoom,
+                "settings.uiZoom",
+                "scale size larger smaller bigger interface font accessibility");
 
         var size = new Spinner<Double>(AppState.MIN_CODE_FONT, AppState.MAX_CODE_FONT, state.codeFontSize, 0.5);
         size.setEditable(true);
@@ -333,6 +373,33 @@ final class SettingsWindow {
                 }),
                 "view.lineNumbers",
                 "gutter response body");
+        row(
+                Page.APPEARANCE,
+                "Status bar",
+                "The line at the bottom of the window with the last message. Messages still reach the Message "
+                        + "Log when it is hidden.",
+                toggle(state.showStatusBar, on -> {
+                    state.showStatusBar = on;
+                    state.saveSoon();
+                    hooks.statusBarChanged();
+                }),
+                "view.statusBar",
+                "bottom echo messages hide show");
+        // WIN-03: on Windows and Linux; elsewhere the row stays, disabled, and says why (OS-01).
+        String noTitleBar = MainWindow.titleBarMenusUnavailable();
+        var titleBar = toggle(state.titleBarMenus, on -> {
+            state.titleBarMenus = on;
+            state.saveSoon();
+        });
+        titleBar.setDisable(noTitleBar != null);
+        row(
+                Page.APPEARANCE,
+                "Menus in the title bar",
+                "Puts the menu bar in the window's title bar. Takes effect when Arana restarts."
+                        + (noTitleBar == null ? "" : " " + noTitleBar),
+                titleBar,
+                "view.titleBarMenus",
+                "header window decoration chrome menu bar");
     }
 
     private void requests() {

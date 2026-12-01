@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ConfigBackupTest {
 
     private static final String STATE = """
-            {"schemaVersion": 1, "darkMode": false, "codeFontSize": 16, "wrapResponse": true,
+            {"schemaVersion": 2, "theme": "light", "uiZoom": 120, "codeFontSize": 16, "wrapResponse": true,
              "lineNumbers": false, "nodePath": "/opt/node/bin/node", "scriptTimeoutSeconds": 30,
              "shareHistoryWithEditora": false, "checkForUpdates": false,
              "recentFolders": ["/work/api"], "environments": {"/work/api/a.http": "dev"},
@@ -55,7 +55,7 @@ class ConfigBackupTest {
 
         ConfigBackup.Scan scan = ConfigBackup.read(zip);
         assertEquals(EnumSet.allOf(ConfigBackup.Part.class), scan.available());
-        assertFalse(scan.state().darkMode);
+        assertEquals(AppState.THEME_LIGHT, scan.state().theme);
         assertEquals(16, scan.state().codeFontSize);
     }
 
@@ -68,7 +68,8 @@ class ConfigBackupTest {
         here.windowWidth = 1500;
 
         ConfigBackup.apply(scan.state(), here, Set.of(ConfigBackup.Part.PREFERENCES));
-        assertFalse(here.darkMode);
+        assertEquals(AppState.THEME_LIGHT, here.theme);
+        assertEquals(120, here.uiZoom);
         assertEquals(16, here.codeFontSize);
         assertTrue(here.wrapResponse);
         assertEquals("/opt/node/bin/node", here.nodePath);
@@ -88,6 +89,7 @@ class ConfigBackupTest {
     void anOlderFileIsMigratedAndAPartialOneOffersOnlyWhatItHolds(@TempDir Path dir) throws IOException {
         Path zip = zip(dir.resolve("old.zip"), "state.json", "{\"darkMode\": false}");
         ConfigBackup.Scan scan = ConfigBackup.read(zip);
+        assertEquals(AppState.THEME_LIGHT, scan.state().theme, "v1's darkMode is migrated");
         assertEquals(Set.of(ConfigBackup.Part.PREFERENCES), scan.available());
         assertEquals(AppState.SCHEMA_VERSION, scan.state().schemaVersion);
     }

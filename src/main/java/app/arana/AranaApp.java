@@ -14,6 +14,12 @@ import org.jspecify.annotations.Nullable;
 /** The desktop app. {@code arana [folder]} opens a folder of .http files; with none, the last one. */
 public final class AranaApp extends Application {
 
+    /** Off the FX thread, before the window: the stylesheets at the saved UI zoom (WIN-12, PERF-01). */
+    @Override
+    public void init() {
+        MainWindow.prepare(Main.state);
+    }
+
     @Override
     public void start(Stage stage) {
         // Inter before any stylesheet, then on every window's scene (ICON-01, ICON-02).

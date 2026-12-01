@@ -282,8 +282,36 @@
 .response-body .text.hl-comment { -fx-fill: -color-fg-muted; }
 
 /* ---- menu bar ------------------------------------------------------------------------------------------ */
+/* MENU-16: every menu Arana draws (the menu bar's, right-click menus, menu buttons' drop-downs) in Inter 14 px with
+   11 px chords, set here on the menu itself so the node it opens from can't leak its own size in; the UI zoom
+   scales both, since it scales every px in this sheet. A menu's CSS ancestry runs back through the node it opened
+   from, so a menu opened from a .mono node matches the code font's ".mono .text" (a label's text carries the label's
+   font): the rules on a row's text below are more specific than that one, and win wherever the menu opens. */
+.context-menu,
+.context-menu .menu-item > .label,
+.context-menu .menu-title,
+.context-menu .menu-item .label > .text {
+    -fx-font-family: "Inter";
+    -fx-font-size: 14px;
+}
+.context-menu .menu-chord,
+.context-menu .menu-item > .accelerator-text,
+.context-menu .menu-item .menu-chord > .text,
+.context-menu .menu-item > .accelerator-text > .text {
+    -fx-font-size: 11px;
+}
 .app-menu-bar {
     -fx-background-color: -color-bg-subtle;
+}
+/* WIN-03: the title bar with the menus in it, on Windows and Linux. */
+.header-bar {
+    -fx-background-color: -color-bg-subtle;
+}
+.header-bar .app-menu-bar {
+    -fx-background-color: transparent;
+}
+.header-title {
+    -fx-text-fill: -color-fg-muted;
 }
 .menu-chord {
     -fx-font-size: 11px;

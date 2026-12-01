@@ -71,6 +71,7 @@ Problem turns it into a redacted GitHub issue that you read and edit before you 
 | Ctrl+, | Settings |
 | Ctrl+B / Ctrl+0 | Toggle / focus sidebar |
 | Ctrl+Alt+T | Light / dark theme |
+| Ctrl+Alt+= / Ctrl+Alt+- / Ctrl+Alt+0 | Zoom the interface in / out / back to 100% |
 | F1 | All shortcuts |
 
 In the sidebar, Enter opens a request, Space sends it, F2 renames it and Delete deletes it.
@@ -118,7 +119,7 @@ numbers are set in Settings.
 
 | Page | What it sets |
 |---|---|
-| Appearance | Theme, code font size, response wrap, line numbers |
+| Appearance | Theme (System, Light, Dark), zoom, code font size, response wrap, line numbers, status bar, menus in the title bar |
 | Requests & scripts | Node.js path (Browse / Detect), script timeout |
 | History | Share with Editora, where history is kept, clear this file's history |
 | Trusted folders | Folders whose secrets and scripts run without asking (remove with Delete) |

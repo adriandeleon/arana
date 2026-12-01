@@ -49,8 +49,6 @@ import app.arana.run.AppState;
 import app.arana.run.History;
 import app.arana.run.Io;
 import app.arana.run.Runner;
-import atlantafx.base.theme.PrimerDark;
-import atlantafx.base.theme.PrimerLight;
 import atlantafx.base.theme.Styles;
 import com.editora.http.CurlExport;
 import com.editora.http.CurlImport;
@@ -163,19 +161,28 @@ public final class MainWindow {
         var main = new BorderPane(outer);
         topArea = new javafx.scene.layout.VBox(topBar());
         main.setTop(topArea);
-        main.setBottom(statusBar());
+        statusBarNode = statusBar();
+        main.setBottom(statusBarNode);
         var root = new StackPane(main, palette);
         overlays = new OverlayHost(root);
         updates = new UpdateCoordinator(state, this::echo);
         scene = Fonts.style(new Scene(root, state.windowWidth, state.windowHeight));
-        scene.getStylesheets()
-                .add(Objects.requireNonNull(MainWindow.class.getResource("/app/arana/arana.css"))
-                        .toExternalForm());
+        Appearance.setFactor(state.uiZoom);
+        scene.getStylesheets().add(Appearance.appSheet(state.uiZoom)); // at the UI zoom (WIN-12)
 
         registerCommands();
         messageLogView = new MessageLogView(messageLog, overlays, commands);
-        // The menu bar, built from the registry once every command exists (MENU-01).
-        topArea.getChildren().addFirst(AppMenus.build(commands, java.util.Arrays.asList(RequestPane.CONTENT_TYPES)));
+        // The menu bar, built from the registry once every command exists (MENU-01). On Windows and Linux it sits in
+        // the title bar (WIN-03): the stage style is fixed before the window first shows, so this is decided once.
+        var menuBar = AppMenus.build(commands, java.util.Arrays.asList(RequestPane.CONTENT_TYPES));
+        headerBar = titleBarMenusUnavailable() == null && state.titleBarMenus ? buildHeaderBar(menuBar) : null;
+        if (headerBar != null && !stage.isShowing()) {
+            stage.initStyle(javafx.stage.StageStyle.EXTENDED);
+            topArea.getChildren().addFirst(headerBar);
+            stage.fullScreenProperty().addListener((o, was, full) -> placeHeaderBar(menuBar, full));
+        } else {
+            topArea.getChildren().addFirst(menuBar);
+        }
         if (themeButton != null) {
             Icons.name(themeButton, Icons.commandName(commands, "view.theme"));
         }
@@ -221,10 +228,162 @@ public final class MainWindow {
             e.consume();
             quit();
         });
+        // ICON-16: while the theme follows the system, a change of the system's scheme re-applies it.
+        schemeListener = (obs, old, scheme) -> {
+            if (AppState.THEME_SYSTEM.equals(state.theme)) {
+                applyTheme();
+            }
+        };
+        Platform.getPreferences()
+                .colorSchemeProperty()
+                .addListener(new javafx.beans.value.WeakChangeListener<>(schemeListener));
         applyTheme();
         applyCodeFont();
+        applyStatusBar();
         responsePane.setWrap(state.wrapResponse);
         responsePane.setLineNumbers(state.lineNumbers);
+    }
+
+    /** Re-applies a theme that follows the system; held here, listened to weakly, so a closed window goes. */
+    private final javafx.beans.value.ChangeListener<javafx.application.ColorScheme> schemeListener;
+
+    /** The title bar with the menus in it, or null when the window keeps the system's (WIN-03). */
+    private final javafx.scene.layout.@Nullable HeaderBar headerBar;
+
+    private final Node statusBarNode;
+
+    /**
+     * Why the menus can't sit in the title bar here, or null when they can: macOS keeps them in the system menu bar,
+     * and a platform without JavaFX's extended window would draw the header as a second row under its own title bar.
+     */
+    static @Nullable String titleBarMenusUnavailable() {
+        if (app.arana.Os.isMac()) {
+            return "On macOS the menus are in the system menu bar.";
+        }
+        if (!Platform.isSupported(javafx.application.ConditionalFeature.EXTENDED_WINDOW)) {
+            return "This system can't draw the menus in the title bar.";
+        }
+        return null;
+    }
+
+    /**
+     * The title bar: the menus on the left, the window title in the middle. Its background drags the window and its
+     * controls don't; the title drags too, since a title bar you can't drag by its title is a trap.
+     */
+    private javafx.scene.layout.HeaderBar buildHeaderBar(javafx.scene.control.MenuBar menuBar) {
+        var bar = new javafx.scene.layout.HeaderBar();
+        bar.getStyleClass().add("header-bar");
+        bar.setLeft(menuBar);
+        var title = new Label();
+        title.getStyleClass().add("header-title");
+        title.textProperty().bind(stage.titleProperty());
+        javafx.scene.layout.HeaderBar.setDragType(title, javafx.scene.layout.HeaderDragType.DRAGGABLE);
+        bar.setCenter(title);
+        return bar;
+    }
+
+    /** Full screen has no title bar: the menus become an ordinary row, and go back on the way out. */
+    private void placeHeaderBar(javafx.scene.control.MenuBar menuBar, boolean fullScreen) {
+        var header = headerBar;
+        if (header == null) {
+            return;
+        }
+        if (fullScreen) {
+            header.setLeft(null);
+            topArea.getChildren().set(0, menuBar);
+        } else {
+            topArea.getChildren().set(0, header);
+            header.setLeft(menuBar);
+        }
+        javafx.scene.layout.HeaderBar.setSystemButtonHeight(
+                stage, fullScreen ? 0 : javafx.scene.layout.HeaderBar.USE_DEFAULT_SIZE);
+    }
+
+    javafx.scene.layout.@Nullable HeaderBar headerBar() {
+        return headerBar;
+    }
+
+    Node statusBarNode() {
+        return statusBarNode;
+    }
+
+    /** Shows or hides the status bar (WIN-01); the messages still reach the Message Log. */
+    private void applyStatusBar() {
+        statusBarNode.setVisible(state.showStatusBar);
+        statusBarNode.setManaged(state.showStatusBar);
+    }
+
+    /**
+     * Sets the UI zoom (WIN-12): the scaled sheets are built off the FX thread, then the theme, every window's sheet
+     * and the sizes bound to the zoom switch at once. Saved with the settings.
+     */
+    void zoom(int percent) {
+        int next = AppState.clampUiZoom(percent);
+        if (next == state.uiZoom) {
+            return;
+        }
+        Io.then(
+                () -> {
+                    Appearance.prepare(next);
+                    return next;
+                },
+                this::applyZoom,
+                e -> fail("⚠ Could not zoom: " + e.getMessage()));
+    }
+
+    /** Switches to {@code percent} now; {@link #zoom} builds the sheets first. FX thread. */
+    void applyZoom(int percent) {
+        String oldApp = Appearance.appSheet(state.uiZoom);
+        state.uiZoom = AppState.clampUiZoom(percent);
+        state.saveSoon();
+        Appearance.setFactor(state.uiZoom);
+        Appearance.swap(oldApp, Appearance.appSheet(state.uiZoom));
+        applyTheme();
+        applyCodeFont();
+        if (settingsWindow != null) {
+            settingsWindow.reload();
+        }
+        status("Zoom " + state.uiZoom + "%");
+    }
+
+    /** Builds the scaled sheets for the saved zoom before the window exists: off the FX thread, at start-up. */
+    public static void prepare(AppState state) {
+        Appearance.prepare(state.uiZoom);
+    }
+
+    private List<CommandPalette.Item> themeItems() {
+        List<CommandPalette.Item> out = new ArrayList<>();
+        for (String theme : List.of(AppState.THEME_SYSTEM, AppState.THEME_LIGHT, AppState.THEME_DARK)) {
+            out.add(new CommandPalette.Item(
+                    "Theme",
+                    Appearance.label(theme),
+                    theme.equals(state.theme) ? "current" : "",
+                    "",
+                    null,
+                    () -> setTheme(theme)));
+        }
+        return out;
+    }
+
+    private List<CommandPalette.Item> zoomItems() {
+        List<CommandPalette.Item> out = new ArrayList<>();
+        for (int level : Appearance.levels()) {
+            out.add(new CommandPalette.Item(
+                    "Zoom",
+                    level + "%",
+                    level == state.uiZoom ? "current" : level == AppState.DEFAULT_UI_ZOOM ? "default" : "",
+                    "",
+                    null,
+                    () -> zoom(level)));
+        }
+        return out;
+    }
+
+    void setTheme(String theme) {
+        state.theme = theme;
+        state.saveSoon();
+        applyTheme();
+        status("Theme: " + Appearance.label(theme));
     }
 
     /** The command registry, for the FX tests. */
@@ -346,11 +505,14 @@ public final class MainWindow {
                             s.close();
                         }
                     }
-                    state.darkMode = false;
+                    state.theme = AppState.THEME_LIGHT;
                     applyTheme();
                     commands.run("request.next");
                 },
                 () -> shot(dir, "8-light"),
+                () -> zoom(130),
+                () -> shot(dir, "9-zoom-130"),
+                () -> zoom(AppState.DEFAULT_UI_ZOOM),
                 this::quit);
         var timeline = new Timeline();
         for (int i = 0; i < steps.size(); i++) {
@@ -407,7 +569,7 @@ public final class MainWindow {
         brand.setMinWidth(Region.USE_PREF_SIZE);
         workspaceLabel.getStyleClass().addAll(Styles.TEXT_MUTED);
         workspaceLabel.setMinWidth(0);
-        workspaceLabel.setMaxWidth(260);
+        Appearance.bind(workspaceLabel.maxWidthProperty(), 260);
         var search = new Button("Search or run a command…");
         search.getStyleClass().add("palette-launcher");
         search.setGraphic(new FontIcon(Material2MZ.SEARCH));
@@ -422,9 +584,10 @@ public final class MainWindow {
         var searchWrap = new StackPane(searchBox, kbd);
         StackPane.setAlignment(kbd, Pos.CENTER_RIGHT);
         StackPane.setMargin(kbd, new Insets(0, 8, 0, 0));
-        searchWrap.setMaxWidth(520);
-        searchWrap.setMinWidth(260);
-        searchWrap.setPrefWidth(520);
+        // Fixed sizes follow the UI zoom (WIN-12).
+        Appearance.bind(searchWrap.maxWidthProperty(), 520);
+        Appearance.bind(searchWrap.minWidthProperty(), 260);
+        Appearance.bind(searchWrap.prefWidthProperty(), 520);
         HBox.setHgrow(searchWrap, Priority.ALWAYS);
         envButton.getStyleClass().addAll("env-button", Styles.FLAT);
         envButton.setMinWidth(Region.USE_PREF_SIZE);
@@ -482,7 +645,7 @@ public final class MainWindow {
         // The echo area (WIN-16): one line for the last message, errors in red and warnings in amber; a click opens
         // the Message Log.
         statusLeft.getStyleClass().addAll(Styles.TEXT_SMALL, "echo-area");
-        statusLeft.setMinWidth(220);
+        Appearance.bind(statusLeft.minWidthProperty(), 220);
         statusLeft.setMaxWidth(Double.MAX_VALUE);
         statusLeft.setCursor(javafx.scene.Cursor.HAND);
         statusLeft.setTooltip(new javafx.scene.control.Tooltip("Show the message log"));
@@ -688,11 +851,53 @@ public final class MainWindow {
             }
             sidebar.focus();
         });
-        c.add("view.theme", "View", "Toggle light/dark theme", "Shortcut+Alt+T", () -> {
-            state.darkMode = !state.darkMode;
-            applyTheme();
+        c.add(
+                "view.theme",
+                "View",
+                "Toggle light/dark theme",
+                "Shortcut+Alt+T",
+                () -> setTheme(isDark() ? AppState.THEME_LIGHT : AppState.THEME_DARK));
+        c.add("settings.theme", "Settings", "Theme…", null, () -> palette.pick("Which theme?", themeItems()));
+        // WIN-12: the UI zoom. Ctrl+= and Ctrl+- stay free for a zoom of the response text (WIN-09).
+        c.add(
+                "view.uiZoomIn",
+                "View",
+                "Zoom in",
+                "Shortcut+Alt+EQUALS",
+                () -> zoom(Appearance.in(state.uiZoom)),
+                () -> state.uiZoom < AppState.MAX_UI_ZOOM);
+        c.add(
+                "view.uiZoomOut",
+                "View",
+                "Zoom out",
+                "Shortcut+Alt+MINUS",
+                () -> zoom(Appearance.out(state.uiZoom)),
+                () -> state.uiZoom > AppState.MIN_UI_ZOOM);
+        c.add(
+                "view.uiZoomReset",
+                "View",
+                "Reset zoom",
+                "Shortcut+Alt+DIGIT0",
+                () -> zoom(AppState.DEFAULT_UI_ZOOM),
+                () -> state.uiZoom != AppState.DEFAULT_UI_ZOOM);
+        c.add("settings.uiZoom", "Settings", "Zoom…", null, () -> palette.pick("Zoom the interface to", zoomItems()));
+        c.add("view.statusBar", "View", "Toggle status bar", null, () -> {
+            state.showStatusBar = !state.showStatusBar;
             state.saveSoon();
+            applyStatusBar();
+            status("Status bar " + (state.showStatusBar ? "shown" : "hidden"));
         });
+        c.add(
+                "view.titleBarMenus",
+                "View",
+                "Toggle menus in the title bar",
+                null,
+                () -> {
+                    state.titleBarMenus = !state.titleBarMenus;
+                    state.saveSoon();
+                    status("Menus " + (state.titleBarMenus ? "in" : "below") + " the title bar when Arana restarts");
+                },
+                () -> titleBarMenusUnavailable() == null);
         c.add(
                 "history.show",
                 "History",
@@ -1870,6 +2075,16 @@ public final class MainWindow {
             public void historyPlaceChanged() {
                 moveHistory();
             }
+
+            @Override
+            public void zoomChanged(int percent) {
+                zoom(percent);
+            }
+
+            @Override
+            public void statusBarChanged() {
+                applyStatusBar();
+            }
         });
         settingsWindow = window;
         window.stage().showingProperty().addListener((obs, was, showing) -> {
@@ -2021,19 +2236,27 @@ public final class MainWindow {
             scene.getStylesheets().remove(codeFontSheet);
         }
         String css = ".mono, .mono .text, .mono .table-cell, .code-area, .response-body .text, .response-body .lineno, "
-                + ".url-field { -fx-font-size: " + state.codeFontSize + "px; }";
+                + ".url-field { -fx-font-size: " + state.codeFontSize * state.uiZoom / 100.0 + "px; }";
         codeFontSheet = "data:text/css;base64,"
                 + java.util.Base64.getEncoder().encodeToString(css.getBytes(java.nio.charset.StandardCharsets.UTF_8));
         scene.getStylesheets().add(codeFontSheet);
     }
 
+    /** Whether the theme in effect is dark: the one chosen, or the system's when it follows the system. */
+    boolean isDark() {
+        return Appearance.isDark(state.theme, Platform.getPreferences().getColorScheme());
+    }
+
     private void applyTheme() {
-        Application.setUserAgentStylesheet(
-                state.darkMode
-                        ? new PrimerDark().getUserAgentStylesheet()
-                        : new PrimerLight().getUserAgentStylesheet());
+        boolean dark = isDark();
+        Application.setUserAgentStylesheet(Appearance.userAgent(dark, state.uiZoom));
         scene.getRoot().getStyleClass().removeAll("dark", "light");
-        scene.getRoot().getStyleClass().add(state.darkMode ? "dark" : "light");
+        scene.getRoot().getStyleClass().add(dark ? "dark" : "light");
+        if (stage.getStyle() == javafx.stage.StageStyle.EXTENDED) {
+            // The system's window buttons sit on our title bar: they must know whether it is light or dark.
+            javafx.scene.layout.HeaderBar.setSystemColorScheme(
+                    stage, dark ? javafx.application.ColorScheme.DARK : javafx.application.ColorScheme.LIGHT);
+        }
     }
 
     private void status(String text) {

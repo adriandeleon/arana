@@ -33,7 +33,7 @@ public final class ProblemReport {
     /** The report before redaction: a summary of the settings and the end of the Debug Log. */
     public static String build(AppState state, String debugLog) {
         String log = debugLog.length() > LOG_TAIL ? "…" + debugLog.substring(debugLog.length() - LOG_TAIL) : debugLog;
-        return "Settings: theme=" + (state.darkMode ? "dark" : "light")
+        return "Settings: theme=" + state.theme + ", zoom=" + state.uiZoom + "%"
                 + ", codeFontSize=" + state.codeFontSize
                 + ", wrapResponse=" + state.wrapResponse
                 + ", lineNumbers=" + state.lineNumbers
