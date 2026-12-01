@@ -151,11 +151,23 @@ final class FindBar extends HBox {
      */
     void textChanged() {
         target.forget();
-        text = target.text();
         textVersion++;
+        textStale = true;
         if (isOpen()) {
             textChanged.request();
         }
+    }
+
+    /** Whether {@link #text} is behind the target: read again only when a search needs it, not per keystroke. */
+    private boolean textStale;
+
+    /** The text to search, read from the target if it changed since. */
+    private String searchText() {
+        if (textStale) {
+            text = target.text();
+            textStale = false;
+        }
+        return text;
     }
 
     private static Button iconButton(Material2AL icon, String name) {
@@ -282,10 +294,10 @@ final class FindBar extends HBox {
         TextSearch narrowed = last == null ? null : last.narrow(textVersion, needle, matchCaseNow);
         if (narrowed != null || needle.isEmpty()) {
             searches.cancel();
-            found(narrowed != null ? narrowed : TextSearch.of(text, textVersion, needle, matchCaseNow), move);
+            found(narrowed != null ? narrowed : TextSearch.of(searchText(), textVersion, needle, matchCaseNow), move);
             return;
         }
-        String searched = text;
+        String searched = searchText();
         long version = textVersion;
         searches.submit(() -> TextSearch.of(searched, version, needle, matchCaseNow), s -> found(s, move));
     }

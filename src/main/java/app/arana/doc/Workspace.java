@@ -53,8 +53,19 @@ public final class Workspace {
         return new ArrayList<>(documents.values());
     }
 
+    /** The most request files a folder opens; past it the rest are left out and said so (PERF-12). */
+    public static final int MAX_FILES = 2_000;
+
+    /** What the last scan left out and why: a file too large, a folder with too many files. */
+    private List<String> problems = List.of();
+
+    public List<String> problems() {
+        return problems;
+    }
+
     /** Finds the folder's request files; files already open keep their document (and unsaved edits). */
     public void scan() throws IOException {
+        List<String> skipped = new ArrayList<>();
         List<Path> found = new ArrayList<>();
         Files.walkFileTree(root, Set.of(), MAX_DEPTH, new SimpleFileVisitor<>() {
             @Override
@@ -78,18 +89,26 @@ public final class Workspace {
         found.sort((a, b) -> root.relativize(a)
                 .toString()
                 .compareToIgnoreCase(root.relativize(b).toString()));
+        List<Path> opened = found;
+        if (found.size() > MAX_FILES) {
+            skipped.add(
+                    "Opened the first " + MAX_FILES + " of " + found.size() + " .http files in " + root.getFileName());
+            opened = found.subList(0, MAX_FILES);
+        }
         Map<Path, HttpDocument> next = new LinkedHashMap<>();
-        for (Path p : found) {
+        for (Path p : opened) {
             HttpDocument doc = documents.get(p);
             if (doc == null) {
                 try {
-                    doc = HttpDocument.load(p);
+                    doc = HttpDocument.load(p); // a file over the limit is refused before it is read (PERF-12)
                 } catch (IOException e) {
+                    skipped.add("Skipped " + root.relativize(p) + ": " + e.getMessage());
                     continue;
                 }
             }
             next.put(p, doc);
         }
+        problems = List.copyOf(skipped);
         documents.values().stream().filter(HttpDocument::isDirty).forEach(d -> next.putIfAbsent(d.path(), d));
         documents.clear();
         documents.putAll(next);

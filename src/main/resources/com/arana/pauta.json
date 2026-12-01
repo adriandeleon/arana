@@ -170,43 +170,11 @@
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
-      "rule": "PERF-01",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/performance/#perf-01",
-      "kind": "pending",
-      "reason": "Sending a request or editing a large .http file can briefly freeze the window while it is parsed.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "PERF-08",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/performance/#perf-08",
-      "kind": "pending",
-      "reason": "Editing a param or header redoes work for every row on each keystroke, which slows big requests.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "PERF-09",
       "level": "SHOULD",
       "url": "https://pauta-project.dev/6.2.0/performance/#perf-09",
       "kind": "pending",
       "reason": "Typing in a query param rebuilds the whole URL on each keystroke, which does more work than needed.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "PERF-12",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/performance/#perf-12",
-      "kind": "pending",
-      "reason": "Files are read in whole with no size limit, so a very large file can stall or crash the app.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "PERF-14",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/performance/#perf-14",
-      "kind": "pending",
-      "reason": "Start-up builds hidden views, like the Command Palette and every request tab, before the window shows.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
@@ -319,14 +287,6 @@
       "url": "https://pauta-project.dev/6.2.0/keyboard/#kbd-18",
       "kind": "pending",
       "reason": "On/off settings use check boxes, not switches that screen readers announce as toggles.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "ACC-01",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/accessibility/#acc-01",
-      "kind": "pending",
-      "reason": "There is no automated check yet that every control has a name a screen reader can read.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {

@@ -32,13 +32,16 @@ import org.jspecify.annotations.Nullable;
  */
 public final class CommandPalette extends StackPane {
 
-    /** One row: what it says, where it belongs, its shortcut, and what Enter does. */
+    /**
+     * One row: what it says, where it belongs, its shortcut, the HTTP method its badge shows (or null), and what Enter
+     * does. The badge is drawn by the row itself: a node can sit in one row only, and items outlive their rows.
+     */
     public record Item(
             String kind,
             String title,
             String detail,
             String shortcut,
-            @Nullable Node badge,
+            @Nullable String method,
             Runnable action) {}
 
     public enum Mode {
@@ -82,6 +85,7 @@ public final class CommandPalette extends StackPane {
 
         search.getStyleClass().addAll("palette-search");
         list.getStyleClass().addAll("palette-list", Styles.DENSE);
+        list.setAccessibleText("Results");
         list.setCellFactory(lv -> new Row());
         list.setFixedCellSize(36);
         list.setFocusTraversable(false);
@@ -159,17 +163,29 @@ public final class CommandPalette extends StackPane {
 
     /** Opens the palette on {@code items} alone, with {@code prompt}: a choice a command asks for. */
     public void pick(String prompt, List<Item> items) {
+        pools.clear();
         picking = List.copyOf(items);
         returnFocus = getScene() == null ? null : getScene().getFocusOwner();
         setManaged(true);
         setVisible(true);
         search.setPromptText(prompt);
+        search.setAccessibleText(prompt); // the prompt goes once typing starts (ACC-01)
         search.setText("");
         requestFilter();
         search.requestFocus();
     }
 
     private boolean filterPending;
+
+    /**
+     * What each mode lists, read from its supplier once per opening (PERF-08): typing only filters these, it never
+     * walks the requests or the commands again. Emptied when the palette opens and closes.
+     */
+    private final java.util.EnumMap<Mode, List<Item>> pools = new java.util.EnumMap<>(Mode.class);
+
+    private List<Item> pool(Mode mode, Supplier<List<Item>> source) {
+        return pools.computeIfAbsent(mode, m -> List.copyOf(source.get()));
+    }
 
     /**
      * Rebuilds the list on the next pass of the FX thread, once however many changes ask for it in one action
@@ -189,11 +205,13 @@ public final class CommandPalette extends StackPane {
     }
 
     public void show(Mode mode) {
+        pools.clear(); // read afresh: commands enable, requests and environments change while it's closed
         picking = null;
         returnFocus = getScene() == null ? null : getScene().getFocusOwner();
         setManaged(true);
         setVisible(true);
         search.setPromptText(mode.prompt);
+        search.setAccessibleText(mode.prompt);
         search.setText(mode.prefix);
         requestFilter();
         search.requestFocus();
@@ -202,6 +220,7 @@ public final class CommandPalette extends StackPane {
 
     public void hide() {
         picking = null;
+        pools.clear();
         setVisible(false);
         setManaged(false);
         if (returnFocus != null && returnFocus.getScene() != null) {
@@ -226,14 +245,14 @@ public final class CommandPalette extends StackPane {
         }
         if (mode != null)
             switch (mode) {
-                case COMMANDS -> items.addAll(commands.get());
-                case REQUESTS -> items.addAll(requests.get());
-                case ENVIRONMENTS -> items.addAll(environments.get());
-                case HISTORY -> items.addAll(history.get());
+                case COMMANDS -> items.addAll(pool(Mode.COMMANDS, commands));
+                case REQUESTS -> items.addAll(pool(Mode.REQUESTS, requests));
+                case ENVIRONMENTS -> items.addAll(pool(Mode.ENVIRONMENTS, environments));
+                case HISTORY -> items.addAll(pool(Mode.HISTORY, history));
                 case ALL -> {
-                    items.addAll(requests.get());
-                    items.addAll(commands.get());
-                    items.addAll(environments.get());
+                    items.addAll(pool(Mode.REQUESTS, requests));
+                    items.addAll(pool(Mode.COMMANDS, commands));
+                    items.addAll(pool(Mode.ENVIRONMENTS, environments));
                 }
             }
         pool = items;
@@ -337,10 +356,19 @@ public final class CommandPalette extends StackPane {
             var row = new HBox(8);
             row.setAlignment(Pos.CENTER_LEFT);
             row.getChildren().add(kind);
-            if (it.badge() != null) {
-                row.getChildren().add(it.badge());
+            if (it.method() != null) {
+                row.getChildren().add(Methods.badge(it.method()));
             }
             row.getChildren().addAll(title, detail, spacer, shortcut);
+            // ACC-01: the row reads as its title, its kind, its detail and its chord.
+            var said = new StringBuilder(it.title()).append(", ").append(it.kind());
+            if (!it.detail().isBlank()) {
+                said.append(", ").append(it.detail());
+            }
+            if (!it.shortcut().isBlank()) {
+                said.append(", ").append(it.shortcut());
+            }
+            row.setAccessibleText(said.toString());
             setText(null);
             setGraphic(row);
         }

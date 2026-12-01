@@ -171,12 +171,14 @@ public class KeyValueEditor extends ScrollPane {
 
         var key = new TextField(h.name);
         key.setPromptText(keyPrompt);
+        key.setAccessibleText(toggles ? "Header name" : "Parameter name"); // the prompt goes once typed in (ACC-01)
         key.getStyleClass().add("mono");
         HBox.setHgrow(key, Priority.ALWAYS);
         key.setPrefWidth(180);
 
         var value = new TextField(h.value);
         value.setPromptText(valuePrompt);
+        value.setAccessibleText(toggles ? "Header value" : "Parameter value");
         value.getStyleClass().add("mono");
         HBox.setHgrow(value, Priority.ALWAYS);
         value.setPrefWidth(320);

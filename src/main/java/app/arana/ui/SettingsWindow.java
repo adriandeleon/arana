@@ -405,6 +405,7 @@ final class SettingsWindow {
     private void requests() {
         var node = new TextField(state.nodePath);
         node.setPromptText("node (found on your PATH)");
+        node.setAccessibleText("Node.js path");
         node.getStyleClass().add("mono");
         node.setPrefWidth(380);
         // Applied on Enter or when the field loses focus, not per keystroke (SET-04).

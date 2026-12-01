@@ -226,8 +226,11 @@ final class Dialogs {
      */
     /** The two env files of a folder, as text. */
     record EnvTexts(Path dir, String publicJson, String privateJson) {
-        /** Reads them (an absent public file gets an example). Blocking: off the FX thread. */
-        static EnvTexts read(Path dir) {
+        /**
+         * Reads them (an absent public file gets an example). Blocking: off the FX thread. A file over {@link
+         * #MAX_ENV_BYTES} is refused, never read or replaced (PERF-12).
+         */
+        static EnvTexts read(Path dir) throws IOException {
             return new EnvTexts(
                     dir,
                     Dialogs.read(dir.resolve(HttpEnv.PUBLIC_FILE), EXAMPLE),
@@ -342,12 +345,19 @@ final class Dialogs {
         return a;
     }
 
-    private static String read(Path p, String fallback) {
-        try {
-            return Files.isRegularFile(p) ? Files.readString(p, StandardCharsets.UTF_8) : fallback;
-        } catch (IOException e) {
+    /** The largest environment file the editor opens. */
+    static final long MAX_ENV_BYTES = 1024 * 1024;
+
+    private static String read(Path p, String fallback) throws IOException {
+        if (!Files.isRegularFile(p)) {
             return fallback;
         }
+        long size = Files.size(p);
+        if (size > MAX_ENV_BYTES) {
+            throw new IOException(
+                    p.getFileName() + " is larger than " + MAX_ENV_BYTES / 1024 + " KB; edit it in a text editor");
+        }
+        return Files.readString(p, StandardCharsets.UTF_8);
     }
 
     private static void write(Path p, String text) throws IOException {

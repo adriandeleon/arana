@@ -2,9 +2,9 @@
 
 <!-- Generated from src/main/resources/com/arana/pauta.json by PautaConformanceTest (mvn test -Dpauta.write=true). Do not edit by hand. -->
 
-Arana works toward [Pauta 6.2.0](https://pauta-project.dev/6.2.0/), the adl desktop apps guidelines. Its conformance is **Partial**: Arana does not meet every MUST yet: 38 are pending.
+Arana works toward [Pauta 6.2.0](https://pauta-project.dev/6.2.0/), the adl desktop apps guidelines. Its conformance is **Partial**: Arana does not meet every MUST yet: 33 are pending.
 
-122 pending.
+117 pending.
 
 Every rule Arana does not meet yet is listed below, as the app's Pauta window lists it (Help → Pauta Conformance). The pending ones are tracked in their linked issue.
 
@@ -14,7 +14,6 @@ Every rule Arana does not meet yet is listed below, as the app's Pauta window li
 |---|---|---|---|
 | [ABOUT-01](https://pauta-project.dev/6.2.0/templates/about/#about-01) | MUST | On macOS, About isn't in the application menu yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [ABOUT-05](https://pauta-project.dev/6.2.0/templates/about/#about-05) | MUST | About's guidelines edition link is English only; there are no translations yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [ACC-01](https://pauta-project.dev/6.2.0/accessibility/#acc-01) | MUST | There is no automated check yet that every control has a name a screen reader can read. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [CLI-07](https://pauta-project.dev/6.2.0/command-line/#cli-07) | MUST | Launching again starts a second copy instead of handing off to the one already running. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [CLI-11](https://pauta-project.dev/6.2.0/command-line/#cli-11) | MUST | On Windows there is no console launcher, so --help output may not appear in the terminal. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [CONF-14](https://pauta-project.dev/6.2.0/templates/confirm-dialog/#conf-14) | MUST | Dialog buttons include stock OK and Cancel labels and fixed English words that can't be translated. | [#1](https://github.com/adriandeleon/arana/issues/1) |
@@ -31,10 +30,6 @@ Every rule Arana does not meet yet is listed below, as the app's Pauta window li
 | [PAL-02](https://pauta-project.dev/6.2.0/templates/command-palette/#pal-02) | MUST | The palette hides commands that can't run right now and shows no descriptions. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [PAUTA-13](https://pauta-project.dev/6.2.0/conformance/#pauta-13) | MUST | There is no website yet, so there is no conformance page in the user docs. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [PAUTA-15](https://pauta-project.dev/6.2.0/conformance/#pauta-15) | MUST | The read-me's conformance badge and line link a page in the repository, not one on the website. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [PERF-01](https://pauta-project.dev/6.2.0/performance/#perf-01) | MUST | Sending a request or editing a large .http file can briefly freeze the window while it is parsed. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [PERF-08](https://pauta-project.dev/6.2.0/performance/#perf-08) | MUST | Editing a param or header redoes work for every row on each keystroke, which slows big requests. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [PERF-12](https://pauta-project.dev/6.2.0/performance/#perf-12) | MUST | Files are read in whole with no size limit, so a very large file can stall or crash the app. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [PERF-14](https://pauta-project.dev/6.2.0/performance/#perf-14) | MUST | Start-up builds hidden views, like the Command Palette and every request tab, before the window shows. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [PLAT-12](https://pauta-project.dev/6.2.0/platform/#plat-12) | MUST | Test coverage is measured and the build fails if it drops, but it is not yet at the 90% the guidelines ask for. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [REL-01](https://pauta-project.dev/6.2.0/release/#rel-01) | MUST | There are no installers for Linux, macOS or Windows yet; the app is built from source. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [REL-03](https://pauta-project.dev/6.2.0/release/#rel-03) | MUST | There are no GitHub releases with attached downloads and checksums yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |

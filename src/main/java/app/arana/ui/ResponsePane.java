@@ -53,6 +53,9 @@ public final class ResponsePane extends StackPane {
     }
 
     private static final int MAX_BODY_CHARS = 2_000_000;
+    /** How much of a sent body the Request tab shows. */
+    static final int MAX_REQUEST_CHARS = 200_000;
+
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm:ss");
 
     private final Label status = new Label();
@@ -117,6 +120,10 @@ public final class ResponsePane extends StackPane {
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.setPadding(new Insets(12, 12, 4, 12));
 
+        request.setAccessibleText("Request sent");
+        notes.setAccessibleText("Notes");
+        headers.setAccessibleText("Response headers");
+        tests.setAccessibleText("Test results");
         for (TextArea a : List.of(request, notes)) {
             a.setEditable(false);
             a.getStyleClass().addAll("mono", "code-area");
@@ -165,7 +172,12 @@ public final class ResponsePane extends StackPane {
         runAllView.setPadding(new Insets(12));
 
         emptyView.getStyleClass().add("empty-state");
-        getChildren().addAll(emptyView, resultView, runningView, runAllView);
+        // PERF-14: the result, the running and the Run All views join the scene when they first show.
+        for (Node view : List.of(resultView, runningView, runAllView)) {
+            view.setVisible(false);
+            view.setManaged(false);
+        }
+        getChildren().add(emptyView);
         showOnly(emptyView);
     }
 
@@ -419,8 +431,20 @@ public final class ResponsePane extends StackPane {
 
         var sent = new StringBuilder(ex.method()).append(' ').append(ex.url()).append('\n');
         ex.headers().forEach(h -> sent.append(h[0]).append(": ").append(h[1]).append('\n'));
-        if (ex.requestBody() != null && !ex.requestBody().isEmpty()) {
-            sent.append('\n').append(ex.requestBody());
+        String body = ex.requestBody();
+        if (body != null && !body.isEmpty()) {
+            // A body sent from a file can be any size: the view shows its first part (PERF-12).
+            if (body.length() > MAX_REQUEST_CHARS) {
+                sent.append('\n')
+                        .append(body, 0, MAX_REQUEST_CHARS)
+                        .append("\n\n… cut at ")
+                        .append(MAX_REQUEST_CHARS)
+                        .append(" of ")
+                        .append(body.length())
+                        .append(" characters");
+            } else {
+                sent.append('\n').append(body);
+            }
         }
         request.setText(sent.toString());
 
@@ -454,6 +478,9 @@ public final class ResponsePane extends StackPane {
     }
 
     private void showOnly(Node view) {
+        if (!getChildren().contains(view)) {
+            getChildren().add(view); // first shown: built into the scene now (PERF-14)
+        }
         for (Node n : getChildren()) {
             n.setVisible(n == view);
             n.setManaged(n == view);

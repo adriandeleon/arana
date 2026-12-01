@@ -6,8 +6,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.BiConsumer;
 import java.util.function.BooleanSupplier;
-import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 import java.util.function.Supplier;
 
@@ -140,28 +140,79 @@ public final class Runner {
         return s;
     }
 
-    public HttpClientService.Handle run(HttpDocument doc, int index, Consumer<HttpExchange> done) {
+    /** A send or a Run All under way: cancel stops it, whether it is still being parsed or already on the wire. */
+    public static final class Running {
+        private volatile boolean cancelled;
+        private volatile HttpClientService.@Nullable Handle handle;
+
+        public void cancel() {
+            cancelled = true;
+            HttpClientService.Handle h = handle;
+            if (h != null) {
+                h.cancel();
+            }
+        }
+
+        /** Takes the engine's handle on the FX thread; a cancel that came first reaches it at once. */
+        void started(HttpClientService.Handle h) {
+            handle = h;
+            if (cancelled) {
+                h.cancel();
+            }
+        }
+    }
+
+    /** Where requests are parsed: off the FX thread (PERF-01), one virtual thread per send. */
+    private static void parseOff(Runnable work) {
+        Thread.ofVirtual().name("arana-parse").start(work);
+    }
+
+    /**
+     * Sends request {@code index}: it is parsed off the FX thread, then handed to the engine on it; {@code done} gets
+     * the parsed request (for the history) and the exchange, on the FX thread. A cancel before the parse ends cancels
+     * the run as soon as it starts, so {@code done} always comes.
+     */
+    public Running run(HttpDocument doc, int index, BiConsumer<HttpFile.Parsed, HttpExchange> done) {
         HttpLayout.Layout l = doc.request(index);
         if (l == null) {
             throw new IllegalArgumentException("No request " + index + " in " + doc.fileName());
         }
-        HttpFile.Parsed parsed = HttpFile.parseRequest(l.request());
-        return service.run(parsed, environmentOf(doc), doc.folder(), session(doc), secretGate(doc), scripts(doc), done);
+        HttpFile.Request request = l.request();
+        var running = new Running();
+        parseOff(() -> {
+            HttpFile.Parsed parsed = HttpFile.parseRequest(request);
+            Platform.runLater(() -> running.started(service.run(
+                    parsed,
+                    environmentOf(doc),
+                    doc.folder(),
+                    session(doc),
+                    secretGate(doc),
+                    scripts(doc),
+                    ex -> done.accept(parsed, ex))));
+        });
+        return running;
     }
 
-    public HttpClientService.Handle runAll(HttpDocument doc, IntConsumer onStart, Consumer<List<HttpExchange>> done) {
-        List<HttpFile.Parsed> parsed = doc.requests().stream()
-                .map(l -> HttpFile.parseRequest(l.request()))
-                .toList();
-        return batchService.runAll(
-                parsed,
-                environmentOf(doc),
-                doc.folder(),
-                session(doc),
-                secretGate(doc),
-                scripts(doc),
-                onStart,
-                results -> Platform.runLater(() -> done.accept(results)));
+    /** Runs every request of {@code doc} in order, parsed off the FX thread first; {@code done} on the FX thread. */
+    public Running runAll(
+            HttpDocument doc, IntConsumer onStart, BiConsumer<List<HttpFile.Parsed>, List<HttpExchange>> done) {
+        List<HttpFile.Request> requests =
+                doc.requests().stream().map(HttpLayout.Layout::request).toList();
+        var running = new Running();
+        parseOff(() -> {
+            List<HttpFile.Parsed> parsed =
+                    requests.stream().map(HttpFile::parseRequest).toList();
+            Platform.runLater(() -> running.started(batchService.runAll(
+                    parsed,
+                    environmentOf(doc),
+                    doc.folder(),
+                    session(doc),
+                    secretGate(doc),
+                    scripts(doc),
+                    onStart,
+                    results -> Platform.runLater(() -> done.accept(parsed, results)))));
+        });
+        return running;
     }
 
     /** Read on the worker for each run, as Editora does, so an env file edited in another app is seen at once. */

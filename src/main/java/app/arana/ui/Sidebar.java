@@ -53,6 +53,7 @@ public final class Sidebar extends VBox {
         tree.setShowRoot(false);
         tree.getStyleClass().addAll(Styles.DENSE, Tweaks.EDGE_TO_EDGE, "request-tree");
         tree.setCellFactory(tv -> new Cell());
+        tree.setAccessibleText("Files and requests");
         VBox.setVgrow(tree, Priority.ALWAYS);
         getChildren().addAll(header, tree);
 
@@ -155,6 +156,14 @@ public final class Sidebar extends VBox {
         });
     }
 
+    /**
+     * Redraws the visible rows only, for a change that leaves the tree's shape as it is (a file saved: its unsaved
+     * mark goes). No row is rebuilt (PERF-08).
+     */
+    public void refreshMarks() {
+        tree.refresh();
+    }
+
     /** Rebuilds the rows, keeping expanded files and the selection. */
     public void refresh() {
         Set<String> collapsed = new HashSet<>();
@@ -241,6 +250,7 @@ public final class Sidebar extends VBox {
                 dirty.getStyleClass().add("dirty-mark");
                 var row = new HBox(6, icon, label, dirty);
                 row.setAlignment(Pos.CENTER_LEFT);
+                row.setAccessibleText(entry.doc().isDirty() ? name + ", unsaved" : name); // ACC-01
                 setGraphic(row);
             } else {
                 HttpLayout.Layout l = entry.doc().request(entry.index());
@@ -255,6 +265,7 @@ public final class Sidebar extends VBox {
                 HBox.setHgrow(spacer, Priority.ALWAYS);
                 var row = new HBox(8, badge, title, spacer);
                 row.setAlignment(Pos.CENTER_LEFT);
+                row.setAccessibleText(l.request().method() + " " + title.getText()); // ACC-01
                 setGraphic(row);
             }
         }

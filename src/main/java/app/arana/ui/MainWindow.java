@@ -52,10 +52,8 @@ import app.arana.run.Runner;
 import atlantafx.base.theme.Styles;
 import com.editora.http.CurlExport;
 import com.editora.http.CurlImport;
-import com.editora.http.HttpClientService;
 import com.editora.http.HttpEnvironments;
 import com.editora.http.HttpExchange;
-import com.editora.http.HttpFile;
 import com.editora.http.HttpLayout;
 import com.editora.http.history.HistoryEntries;
 import com.editora.http.history.HttpHistory;
@@ -72,7 +70,9 @@ public final class MainWindow {
     private final Sidebar sidebar = new Sidebar();
     private final RequestPane requestPane = new RequestPane();
     private final ResponsePane responsePane = new ResponsePane();
-    private final CommandPalette palette;
+    /** The command palette, built the first time it opens (PERF-14). */
+    private @Nullable CommandPalette palette;
+
     private final Runner runner;
     private final History history;
     private final MenuButton envButton = new MenuButton();
@@ -87,7 +87,9 @@ public final class MainWindow {
     private final MessageLog messageLog = new MessageLog();
 
     private final OverlayHost overlays;
-    private MessageLogView messageLogView;
+    /** The Message Log's card, built the first time it opens (PERF-14). */
+    private @Nullable MessageLogView messageLogView;
+
     private @Nullable DebugLogWindow debugLogWindow;
     private final UpdateCoordinator updates;
     /** The status bar's notice of a newer release, which opens its page (DIAG-09). */
@@ -121,7 +123,7 @@ public final class MainWindow {
     private final Map<HttpDocument, String> sidebarShape = new HashMap<>();
 
     private @Nullable Workspace workspace;
-    private HttpClientService.@Nullable Handle running;
+    private Runner.@Nullable Running running;
     private boolean sidebarVisible = true;
     private final Scene scene;
 
@@ -147,8 +149,6 @@ public final class MainWindow {
                 },
                 () -> projectRoot,
                 history);
-        this.palette = new CommandPalette(this::commandItems, this::requestItems, this::environmentItems);
-        palette.setHistory(this::historyItems);
 
         inner = new SplitPane(requestPane, responsePane);
         inner.setOrientation(Orientation.HORIZONTAL);
@@ -162,7 +162,7 @@ public final class MainWindow {
         main.setTop(topArea);
         statusBarNode = statusBar();
         main.setBottom(statusBarNode);
-        var root = new StackPane(main, palette);
+        root = new StackPane(main);
         overlays = new OverlayHost(root);
         updates = new UpdateCoordinator(state, this::echo);
         scene = Fonts.style(new Scene(root, state.windowWidth, state.windowHeight));
@@ -170,7 +170,6 @@ public final class MainWindow {
         scene.getStylesheets().add(Appearance.appSheet(state.uiZoom)); // at the UI zoom (WIN-12)
 
         registerCommands();
-        messageLogView = new MessageLogView(messageLog, overlays, commands);
         // The menu bar, built from the registry once every command exists (MENU-01). On Windows and Linux it sits in
         // the title bar (WIN-03): the stage style is fixed before the window first shows, so this is decided once.
         var menuBar = AppMenus.build(commands, java.util.Arrays.asList(RequestPane.CONTENT_TYPES));
@@ -185,7 +184,7 @@ public final class MainWindow {
         if (settingsButton != null) {
             Icons.name(settingsButton, Icons.commandName(commands, "settings.open"));
         }
-        commands.setSuspended(() -> palette.isOpen() || overlays.isShowing());
+        commands.setSuspended(() -> paletteOpen() || overlays.isShowing());
         commands.setYield(FindBar::ownsKey); // Enter and Esc in a find field step and close the bar
         commands.install(scene);
 
@@ -398,9 +397,42 @@ public final class MainWindow {
         return responsePane;
     }
 
+    /** The Message Log's card, built on first use. */
     MessageLogView messageLogView() {
-        return messageLogView;
+        MessageLogView view = messageLogView;
+        if (view == null) {
+            view = new MessageLogView(messageLog, overlays, commands);
+            messageLogView = view;
+        }
+        return view;
     }
+
+    /** The command palette, built on first use and put above the window's content (PERF-14). */
+    private CommandPalette palette() {
+        CommandPalette p = palette;
+        if (p == null) {
+            p = new CommandPalette(this::commandItems, this::requestItems, this::environmentItems);
+            p.setHistory(this::historyItems);
+            root.getChildren().add(1, p); // above the window, below any overlay card
+            palette = p;
+        }
+        return p;
+    }
+
+    private boolean paletteOpen() {
+        return palette != null && palette.isOpen();
+    }
+
+    /** What the start-up test reads: whether the palette has been built. */
+    boolean paletteBuilt() {
+        return palette != null;
+    }
+
+    boolean messageLogBuilt() {
+        return messageLogView != null;
+    }
+
+    private final StackPane root;
 
     UpdateCoordinator updates() {
         return updates;
@@ -433,7 +465,7 @@ public final class MainWindow {
                 () -> shot(dir, "3-headers"),
                 () -> commands.run("palette.show"),
                 () -> shot(dir, "4-palette"),
-                () -> palette.hide(),
+                () -> palette().hide(),
                 () -> commands.run("request.tab.body"),
                 () -> {
                     responsePane.select(ResponsePane.Section.BODY);
@@ -459,7 +491,7 @@ public final class MainWindow {
                 () -> shot(dir, "5-run-all"),
                 () -> commands.run("history.show"),
                 () -> shot(dir, "6-history"),
-                () -> palette.hide(),
+                () -> palette().hide(),
                 () -> commands.run("settings.open"),
                 () -> shot(dir, "7-settings"),
                 () -> {
@@ -578,7 +610,7 @@ public final class MainWindow {
         var searchBox = new HBox(search);
         HBox.setHgrow(search, Priority.ALWAYS);
         search.setMaxWidth(Double.MAX_VALUE);
-        search.setOnAction(e -> palette.show(CommandPalette.Mode.ALL));
+        search.setOnAction(e -> palette().show(CommandPalette.Mode.ALL));
         search.setFocusTraversable(false);
         var searchWrap = new StackPane(searchBox, kbd);
         StackPane.setAlignment(kbd, Pos.CENTER_RIGHT);
@@ -749,25 +781,30 @@ public final class MainWindow {
                 "Shortcut+Shift+Enter",
                 this::runAll,
                 () -> currentDoc() != null && running == null);
-        c.add("palette.show", "General", "Command palette", "Shortcut+K", () -> palette.show(CommandPalette.Mode.ALL));
+        c.add(
+                "palette.show",
+                "General",
+                "Command palette",
+                "Shortcut+K",
+                () -> palette().show(CommandPalette.Mode.ALL));
         c.add(
                 "palette.commands",
                 "General",
                 "Run a command",
                 "Shortcut+Shift+P",
-                () -> palette.show(CommandPalette.Mode.COMMANDS));
+                () -> palette().show(CommandPalette.Mode.COMMANDS));
         c.add(
                 "palette.requests",
                 "General",
                 "Go to request",
                 "Shortcut+P",
-                () -> palette.show(CommandPalette.Mode.REQUESTS));
+                () -> palette().show(CommandPalette.Mode.REQUESTS));
         c.add(
                 "env.choose",
                 "Environment",
                 "Choose environment",
                 "Shortcut+E",
-                () -> palette.show(CommandPalette.Mode.ENVIRONMENTS),
+                () -> palette().show(CommandPalette.Mode.ENVIRONMENTS),
                 () -> currentDoc() != null);
         c.add(
                 "env.edit",
@@ -864,7 +901,7 @@ public final class MainWindow {
                 "Toggle light/dark theme",
                 "Shortcut+Alt+T",
                 () -> setTheme(isDark() ? AppState.THEME_LIGHT : AppState.THEME_DARK));
-        c.add("settings.theme", "Settings", "Theme…", null, () -> palette.pick("Which theme?", themeItems()));
+        c.add("settings.theme", "Settings", "Theme…", null, () -> palette().pick("Which theme?", themeItems()));
         // WIN-12: the UI zoom. Ctrl+= and Ctrl+- stay free for a zoom of the response text (WIN-09).
         c.add(
                 "view.uiZoomIn",
@@ -887,7 +924,7 @@ public final class MainWindow {
                 "Shortcut+Alt+DIGIT0",
                 () -> zoom(AppState.DEFAULT_UI_ZOOM),
                 () -> state.uiZoom != AppState.DEFAULT_UI_ZOOM);
-        c.add("settings.uiZoom", "Settings", "Zoom…", null, () -> palette.pick("Zoom the interface to", zoomItems()));
+        c.add("settings.uiZoom", "Settings", "Zoom…", null, () -> palette().pick("Zoom the interface to", zoomItems()));
         c.add("view.statusBar", "View", "Toggle status bar", null, () -> {
             state.showStatusBar = !state.showStatusBar;
             state.saveSoon();
@@ -910,7 +947,7 @@ public final class MainWindow {
                 "History",
                 "Response history of this file",
                 "Shortcut+H",
-                () -> palette.show(CommandPalette.Mode.HISTORY),
+                () -> palette().show(CommandPalette.Mode.HISTORY),
                 () -> currentDoc() != null);
         c.add(
                 "history.clear",
@@ -920,7 +957,12 @@ public final class MainWindow {
                 this::clearHistory,
                 () -> currentDoc() != null);
         c.add("settings.open", "General", "Settings", "Shortcut+COMMA", this::openSettings);
-        c.add("help.shortcuts", "Help", "Keyboard shortcuts", "F1", () -> palette.show(CommandPalette.Mode.COMMANDS));
+        c.add(
+                "help.shortcuts",
+                "Help",
+                "Keyboard shortcuts",
+                "F1",
+                () -> palette().show(CommandPalette.Mode.COMMANDS));
         // About and the Pauta window (ABOUT-01, PWIN-01), and the pages their links open: each a command, so the
         // palette reaches them (KBD-01, PWIN-04).
         c.add(
@@ -964,16 +1006,23 @@ public final class MainWindow {
                 () -> openUrl.accept(app.arana.AppInfo.DOCUMENTATION)); // DOCS-06
         // Diagnostics (DIAG-01, DIAG-03, DIAG-06, DIAG-10): each a command, in the palette and the Help menu.
         c.add("help.checkForUpdates", "Help", "Check for updates", null, () -> updates.checkNow(true));
-        c.add("view.messageLog", "Help", "Message log", null, () -> messageLogView.show());
+        c.add(
+                "view.messageLog",
+                "Help",
+                "Message log",
+                null,
+                () -> messageLogView().show());
         c.add("messageLog.copy", "Message Log", "Copy messages", null, () -> {
-            var listed = messageLogView.listed();
+            var listed = messageLogView().listed();
             copyText(
                     MessageLogView.asText(listed),
                     "Copied " + listed.size() + (listed.size() == 1 ? " message" : " messages"));
         });
         c.add("messageLog.clear", "Message Log", "Clear messages", null, () -> {
             messageLog.clear();
-            messageLogView.refresh();
+            if (messageLogView != null) {
+                messageLogView.refresh();
+            }
         });
         c.add("help.debugLog", "Help", "Debug log", null, () -> debugLog().show());
         // FIND-04: Find opens the bar over the text in hand, or steps to the next match when it is open.
@@ -1108,7 +1157,7 @@ public final class MainWindow {
                 "Settings",
                 "Stop trusting a folder…",
                 null,
-                () -> palette.pick("Stop trusting which folder?", trustedFolderItems()),
+                () -> palette().pick("Stop trusting which folder?", trustedFolderItems()),
                 () -> !state.trustedFolders.isEmpty());
         c.add("app.quit", "General", "Quit", "Shortcut+Q", this::quit);
     }
@@ -1140,7 +1189,7 @@ public final class MainWindow {
                         Sections.title(l),
                         workspace.relative(doc) + "  " + l.request().url(),
                         "",
-                        Methods.badge(l.request().method()),
+                        l.request().method(),
                         () -> {
                             open(doc, index);
                             sidebar.select(doc, index);
@@ -1204,6 +1253,7 @@ public final class MainWindow {
                     }
                     projectRoot = opened.getValue();
                     showWorkspace(opened.getKey());
+                    opened.getKey().problems().forEach(problem -> warn("⚠ " + problem)); // PERF-12
                 },
                 e -> Dialogs.error(stage, "Open folder", "Could not read " + folder + ": " + e.getMessage()));
     }
@@ -1356,11 +1406,9 @@ public final class MainWindow {
                 continue;
             }
             Io.then(
-                    () -> java.nio.file.Files.isRegularFile(path)
-                            ? java.util.Map.entry(HttpDocument.DiskText.read(path), HttpDocument.load(path))
-                            : null,
-                    read -> {
-                        var disk = read == null ? null : read.getKey();
+                    // One read, laid out there too: the FX thread only swaps it in (PERF-01).
+                    () -> java.nio.file.Files.isRegularFile(path) ? HttpDocument.DiskText.read(path) : null,
+                    disk -> {
                         if (workspace != ws) {
                             return;
                         }
@@ -1375,7 +1423,7 @@ public final class MainWindow {
                                 sidebar.requestRefresh();
                             }
                         } else if (known == null) {
-                            HttpDocument added = read.getValue(); // read and laid out off the FX thread
+                            HttpDocument added = HttpDocument.of(path, disk); // read and laid out off the FX thread
                             ws.add(added);
                             watch(added);
                             sidebar.requestRefresh();
@@ -1417,7 +1465,7 @@ public final class MainWindow {
                                 job::write,
                                 stamp -> {
                                     d.saved(job, stamp);
-                                    sidebar.requestRefresh();
+                                    sidebar.refreshMarks(); // the unsaved mark goes; the tree's shape is the same
                                 },
                                 e -> fail("⚠ Could not save " + d.fileName() + ": " + e.getMessage()));
                     },
@@ -1459,7 +1507,7 @@ public final class MainWindow {
                                 job::write,
                                 stamp -> {
                                     d.saved(job, stamp);
-                                    sidebar.requestRefresh();
+                                    sidebar.refreshMarks();
                                     status("Saved " + d.fileName());
                                 },
                                 e -> fail("⚠ Could not save " + d.fileName() + ": " + e.getMessage()));
@@ -1578,12 +1626,24 @@ public final class MainWindow {
         return true;
     }
 
+    /** Which stored response is being restored; a send, or a later restore, makes an earlier one stale. */
+    private long storedGeneration;
+
+    /** Shows a stored response: rebuilt from the history off the FX thread (its body can be 1 MB, PERF-01). */
     private void showStored(HttpHistory.Response r) {
-        HistoryEntries.Restored back = HistoryEntries.fromStored(r);
-        LocalTime at = java.time.Instant.ofEpochMilli(r.at())
-                .atZone(java.time.ZoneId.systemDefault())
-                .toLocalTime();
-        responsePane.showExchange(back.exchange(), at, "from history ·");
+        long mine = ++storedGeneration;
+        Io.then(
+                () -> HistoryEntries.fromStored(r),
+                back -> {
+                    if (mine != storedGeneration || running != null) {
+                        return; // a newer response is on its way
+                    }
+                    LocalTime at = java.time.Instant.ofEpochMilli(r.at())
+                            .atZone(java.time.ZoneId.systemDefault())
+                            .toLocalTime();
+                    responsePane.showExchange(back.exchange(), at, "from history ·");
+                },
+                e -> warn("⚠ Could not show the saved response: " + e.getMessage()));
     }
 
     private List<CommandPalette.Item> historyItems() {
@@ -1602,7 +1662,7 @@ public final class MainWindow {
             String title = state + "  " + (r.name() != null ? r.name() : r.method() + " " + r.url());
             String env = r.environment() == null || r.environment().isEmpty() ? "" : "  · " + r.environment();
             out.add(new CommandPalette.Item(
-                    "History", title, when + env + "  " + r.elapsedMs() + " ms", "", Methods.badge(r.method()), () -> {
+                    "History", title, when + env + "  " + r.elapsedMs() + " ms", "", r.method(), () -> {
                         if (r.requestIndex() >= 0 && doc.request(r.requestIndex()) != null) {
                             requestPane.show(doc, r.requestIndex());
                             sidebar.select(doc, r.requestIndex());
@@ -1683,14 +1743,15 @@ public final class MainWindow {
         HttpLayout.Layout layout = java.util.Objects.requireNonNull(doc.request(index));
         String title = Sections.title(layout);
         String k = key(doc, index);
-        HttpFile.Parsed parsed = HttpFile.parseRequest(layout.request());
         long at = System.currentTimeMillis();
+        storedGeneration++; // a saved response still being restored must not cover this one
         String env = runner.environment(doc);
         responsePane.showRunning("Sending " + title + "…");
         requestPane.setRunning(true);
         lastRunAll = false;
         try {
-            running = runner.run(doc, index, ex -> {
+            // The request is parsed off the FX thread (PERF-01); the history gets what was sent.
+            running = runner.run(doc, index, (parsed, ex) -> {
                 running = null;
                 requestPane.setRunning(false);
                 Shown s = new Shown(ex, LocalTime.now());
@@ -1720,9 +1781,7 @@ public final class MainWindow {
         saveAll();
         int n = doc.requests().size();
         long start = System.currentTimeMillis();
-        List<HttpFile.Parsed> parsed = doc.requests().stream()
-                .map(l -> HttpFile.parseRequest(l.request()))
-                .toList();
+        storedGeneration++;
         String env = runner.environment(doc);
         requestPane.setRunning(true);
         responsePane.showRunning("Running 1 of " + n + " in " + doc.fileName() + "…");
@@ -1732,7 +1791,7 @@ public final class MainWindow {
                 responsePane.showRunning("Running " + (i + 1) + " of " + n + " in " + doc.fileName() + "…");
             }
         });
-        running = runner.runAll(doc, progress::offer, exchanges -> {
+        running = runner.runAll(doc, progress::offer, (parsed, exchanges) -> {
             running = null;
             requestPane.setRunning(false);
             lastRunAll = true;
@@ -1745,7 +1804,7 @@ public final class MainWindow {
             }
             List<String> titles = doc.requests().stream().map(Sections::title).toList();
             // Results that arrive while the palette or a dialog is up do not take the keyboard from it.
-            boolean takeFocus = !palette.isOpen() && stage.isFocused();
+            boolean takeFocus = !paletteOpen() && stage.isFocused();
             responsePane.showRunAll(
                     doc.fileName(), exchanges, titles, System.currentTimeMillis() - start, takeFocus, ex -> {
                         int i = exchanges.indexOf(ex);
@@ -1887,11 +1946,19 @@ public final class MainWindow {
                 e -> Dialogs.error(stage, "New file", "Could not create " + p + ": " + e.getMessage()));
     }
 
+    /** The longest curl command Import takes from the clipboard. */
+    static final int MAX_CURL_CHARS = 1024 * 1024;
+
     private void importCurl() {
         String text = Clipboard.getSystemClipboard().getString();
         if (text == null || !text.strip().startsWith("curl")) {
             warn("⚠ The clipboard holds no curl command");
             return;
+        }
+        if (text.length() > MAX_CURL_CHARS) {
+            warn("⚠ That curl command is over " + MAX_CURL_CHARS / 1024
+                    + " KB; save its body to a file and use -d @file");
+            return; // PERF-12: what won't fit in a .http request isn't read in
         }
         Io.then(
                 () -> CurlImport.toHttpRequest(text),
@@ -1921,10 +1988,16 @@ public final class MainWindow {
         if (ex == null) {
             return;
         }
-        var content = new ClipboardContent();
-        content.putString(CurlExport.toCurl(ex));
-        Clipboard.getSystemClipboard().setContent(content);
-        status("Copied as cURL");
+        // The command quotes the whole request body: built off the FX thread (PERF-01), copied on it.
+        Io.then(
+                () -> CurlExport.toCurl(ex),
+                curl -> {
+                    var content = new ClipboardContent();
+                    content.putString(curl);
+                    Clipboard.getSystemClipboard().setContent(content);
+                    status("Copied as cURL");
+                },
+                e -> fail("⚠ Could not copy as cURL: " + e.getMessage()));
     }
 
     private void saveBody() {
@@ -1944,9 +2017,11 @@ public final class MainWindow {
             return;
         }
         byte[] raw = ex.result().rawBody();
-        byte[] bytes = raw != null ? raw : ex.result().body().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        String text = ex.result().body();
         Io.then(
-                () -> Files.write(file.toPath(), bytes),
+                // Encoding a body of up to 50 MB is work for the background thread too (PERF-01).
+                () -> Files.write(
+                        file.toPath(), raw != null ? raw : text.getBytes(java.nio.charset.StandardCharsets.UTF_8)),
                 done -> status("Saved " + file.getName()),
                 e -> Dialogs.error(stage, "Save response", String.valueOf(e.getMessage())));
     }
@@ -2221,7 +2296,12 @@ public final class MainWindow {
             return;
         }
         boolean shared = state.shareHistoryWithEditora;
+        int zoomHere = state.uiZoom;
         app.arana.run.ConfigBackup.apply(scan.state(), state, parts);
+        // A new zoom goes through zoom(), which scales the sheets off the FX thread first (PERF-01).
+        int zoomThere = state.uiZoom;
+        state.uiZoom = zoomHere;
+        zoom(zoomThere);
         state.saveSoon();
         applyTheme();
         applyCodeFont();
@@ -2291,8 +2371,9 @@ public final class MainWindow {
             case INFO -> {}
         }
         messageLog.add(text, severity, LocalTime.now());
-        if (messageLogView.isShowing()) {
-            messageLogView.refresh();
+        MessageLogView view = messageLogView;
+        if (view != null && view.isShowing()) {
+            view.refresh();
         }
         statusFade.playFromStart();
     }

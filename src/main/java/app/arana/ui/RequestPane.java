@@ -149,6 +149,7 @@ public final class RequestPane extends VBox {
         method.getStyleClass().add("method-combo");
         url.setPromptText("https://api.example.com/items   ·   {{variable}} for environment values");
         url.getStyleClass().addAll("mono", "url-field");
+        url.setAccessibleText("URL"); // ACC-01: the prompt goes once there is a URL
         HBox.setHgrow(url, Priority.ALWAYS);
         send.getStyleClass().add(Styles.ACCENT);
         send.setGraphic(new FontIcon(Material2MZ.SEND));
@@ -159,13 +160,16 @@ public final class RequestPane extends VBox {
         urlBar.setPadding(new Insets(10, 12, 6, 12));
 
         // --- tabs ---------------------------------------------------------------------------------------------
-        addTab(Section.PARAMS, "Params", params);
-        addTab(Section.HEADERS, "Headers", headers);
-        addTab(Section.BODY, "Body", buildBody());
-        addTab(Section.AUTH, "Auth", buildAuth());
-        addTab(Section.OPTIONS, "Options", buildOptions());
-        addTab(Section.SCRIPTS, "Scripts", buildScripts());
-        addTab(Section.SOURCE, "Source", buildSource());
+        // PERF-14: a tab's content is built when the tab is first selected, not with the window.
+        addTab(Section.PARAMS, "Params", () -> params);
+        addTab(Section.HEADERS, "Headers", () -> headers);
+        addTab(Section.BODY, "Body", this::buildBody);
+        addTab(Section.AUTH, "Auth", this::buildAuth);
+        addTab(Section.OPTIONS, "Options", this::buildOptions);
+        addTab(Section.SCRIPTS, "Scripts", this::buildScripts);
+        addTab(Section.SOURCE, "Source", this::buildSource);
+        tabs.getSelectionModel().selectedItemProperty().addListener((obs, o, n) -> buildContent(n));
+        buildContent(tabs.getSelectionModel().getSelectedItem());
         bodyFind.revealWith(() -> showTab(Section.BODY));
         preludeFind.revealWith(() -> showTab(Section.SCRIPTS));
         trailerFind.revealWith(() -> showTab(Section.SCRIPTS));
@@ -613,6 +617,7 @@ public final class RequestPane extends VBox {
 
     private Node buildBody() {
         body.getStyleClass().addAll("mono", "code-area");
+        body.setAccessibleText("Request body");
         body.setPromptText("""
                 Request body, sent as written. {{variables}} work here.
 
@@ -769,6 +774,7 @@ public final class RequestPane extends VBox {
 
     private Node buildAuth() {
         authKind.getItems().setAll(AuthKind.values());
+        authKind.setAccessibleText("Authentication");
         authUser.setPromptText("username or {{variable}}");
         authSecret.setPromptText("password or {{variable}}");
         authToken.setPromptText("token or {{variable}}");
@@ -789,10 +795,18 @@ public final class RequestPane extends VBox {
         return box;
     }
 
+    /** The kind the auth fields are laid out for: typing in a header row doesn't build them again (PERF-08). */
+    private @Nullable AuthKind authLaidOut;
+
     private void layoutAuthFields() {
+        AuthKind k = authKind.getValue();
+        if (k == authLaidOut
+                && (k == null || k == AuthKind.NONE || !authFields.getChildren().isEmpty())) {
+            return;
+        }
+        authLaidOut = k;
         var grid = new GridPane(10, 8);
         grid.setMaxWidth(560);
-        AuthKind k = authKind.getValue();
         if (k == null || k == AuthKind.NONE) {
             authFields.getChildren().clear();
             return;
@@ -876,9 +890,9 @@ public final class RequestPane extends VBox {
         timeout.setPromptText("e.g. 30 s, 500 ms, 2 m");
         connectTimeout.setPromptText("e.g. 5 s");
         referenceName.setPromptText("name other requests use: {{name.response.body.$.id}}");
-        grid.addRow(0, new Label("Request timeout"), timeout, hint("# @timeout"));
-        grid.addRow(1, new Label("Connection timeout"), connectTimeout, hint("# @connection-timeout"));
-        grid.addRow(2, new Label("Reference name"), referenceName, hint("# @name"));
+        grid.addRow(0, labelFor("Request timeout", timeout), timeout, hint("# @timeout"));
+        grid.addRow(1, labelFor("Connection timeout", connectTimeout), connectTimeout, hint("# @connection-timeout"));
+        grid.addRow(2, labelFor("Reference name", referenceName), referenceName, hint("# @name"));
         for (var f : List.of(timeout, connectTimeout, referenceName)) {
             f.getStyleClass().add("mono");
             GridPane.setHgrow(f, Priority.ALWAYS);
@@ -923,6 +937,8 @@ public final class RequestPane extends VBox {
 
     private Node buildScripts() {
         prelude.getStyleClass().addAll("mono", "code-area");
+        prelude.setAccessibleText("Before the request");
+        trailer.setAccessibleText("After the response");
         trailer.getStyleClass().addAll("mono", "code-area");
         prelude.setPromptText("""
                 # @assert status == 200
@@ -969,6 +985,13 @@ public final class RequestPane extends VBox {
         return box;
     }
 
+    /** A label that names {@code control} for a screen reader (ACC-01). */
+    private static Label labelFor(String text, javafx.scene.control.Control control) {
+        var label = new Label(text);
+        label.setLabelFor(control);
+        return label;
+    }
+
     private static VBox labelled(String text, FindBar find, TextArea area) {
         var l = new Label(text);
         l.getStyleClass().addAll(Styles.TEXT_MUTED, Styles.TEXT_SMALL);
@@ -980,6 +1003,7 @@ public final class RequestPane extends VBox {
 
     private Node buildSource() {
         source.getStyleClass().addAll("mono", "code-area");
+        source.setAccessibleText("Request source");
         source.textProperty().addListener((obs, o, n) -> {
             if (!loading && current() != null) {
                 schedule("source", () -> {
@@ -998,10 +1022,30 @@ public final class RequestPane extends VBox {
         return box;
     }
 
-    private void addTab(Section s, String name, Node content) {
-        var t = new Tab(name, content);
+    /** Each tab's content, until it is first selected and built. */
+    private final Map<Tab, java.util.function.Supplier<Node>> unbuilt = new java.util.HashMap<>();
+
+    private void addTab(Section s, String name, java.util.function.Supplier<Node> content) {
+        var t = new Tab(name);
+        unbuilt.put(t, content);
         tabBySection.put(s, t);
         tabs.getTabs().add(t);
+    }
+
+    /** Builds {@code tab}'s content the first time it is shown (PERF-14). */
+    private void buildContent(@Nullable Tab tab) {
+        if (tab == null) {
+            return;
+        }
+        var content = unbuilt.remove(tab);
+        if (content != null) {
+            tab.setContent(content.get());
+        }
+    }
+
+    /** Whether {@code section}'s content has been built: the start-up test asks. */
+    boolean built(Section section) {
+        return !unbuilt.containsKey(tabBySection.get(section));
     }
 
     private static final class MethodCell extends ListCell<String> {

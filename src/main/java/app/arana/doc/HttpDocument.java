@@ -27,8 +27,15 @@ import org.jspecify.annotations.Nullable;
  */
 public final class HttpDocument {
 
+    /** The largest .http file Arana opens: a larger one is refused before it is read (PERF-12). */
+    public static final long MAX_FILE_BYTES = 10L * 1024 * 1024;
+
     private final Path path;
-    private String text;
+    /** The text as lines, the source of truth; {@link #text} is joined from them when asked for. */
+    private final ArrayList<String> lines = new ArrayList<>();
+    /** The joined text, or null until it is asked for after a change. */
+    private @Nullable String text;
+
     private String lineSeparator;
     private boolean trailingNewline;
     private List<HttpLayout.Layout> requests;
@@ -53,20 +60,44 @@ public final class HttpDocument {
         }
     }
 
-    /** A file's text as read from disk, with its stamp. */
-    public record DiskText(String raw, Stamp stamp) {
-        /** Reads {@code path}. Blocking: off the FX thread. */
+    /**
+     * A file's text as read from disk, with its stamp and its requests laid out: the read and the parse both happen
+     * off the FX thread, so applying it there only swaps them in (PERF-01).
+     */
+    public record DiskText(String raw, Stamp stamp, List<HttpLayout.Layout> layouts) {
+        /** Reads {@code path} and lays it out. Blocking: off the FX thread. A file over the limit is refused. */
         public static DiskText read(Path path) throws IOException {
-            return new DiskText(Files.readString(path, StandardCharsets.UTF_8), Stamp.of(path));
+            String raw = readCapped(path);
+            return new DiskText(raw, Stamp.of(path), HttpLayout.of(raw.replace("\r\n", "\n")));
         }
     }
 
-    /** What a save writes, taken on the FX thread; {@link #write} runs off it. */
-    public record SaveJob(Path path, byte[] bytes, String text) {
-        /** Writes the bytes, staged and moved into place. Blocking: off the FX thread. */
+    /** Reads {@code path} as UTF-8, refusing a file over {@link #MAX_FILE_BYTES} before reading it (PERF-12). */
+    static String readCapped(Path path) throws IOException {
+        long size = Files.size(path);
+        if (size > MAX_FILE_BYTES) {
+            throw new IOException(path.getFileName() + " is " + (size / (1024 * 1024)) + " MB; Arana opens .http files"
+                    + " up to " + (MAX_FILE_BYTES / (1024 * 1024)) + " MB");
+        }
+        return Files.readString(path, StandardCharsets.UTF_8);
+    }
+
+    /**
+     * What a save writes, taken on the FX thread; {@link #write} turns it into bytes, with the file's own line ends,
+     * and writes them off it.
+     */
+    public record SaveJob(Path path, String text, String lineSeparator, boolean trailingNewline) {
+        /** Encodes and writes, staged and moved into place. Blocking: off the FX thread. */
         public Stamp write() throws IOException {
+            String out = text;
+            if (trailingNewline && !out.endsWith("\n")) {
+                out = out + "\n";
+            }
+            if (!lineSeparator.equals("\n")) {
+                out = out.replace("\n", lineSeparator);
+            }
             Files.createDirectories(path.getParent());
-            AtomicFileWrite.writeIf(path, bytes, () -> true);
+            AtomicFileWrite.writeIf(path, out.getBytes(StandardCharsets.UTF_8), () -> true);
             return Stamp.of(path);
         }
     }
@@ -74,24 +105,34 @@ public final class HttpDocument {
     /** One step the user can take back: the text before and after it. */
     private record Undo(String label, String before, String after) {}
 
-    private HttpDocument(Path path, String raw) {
+    private HttpDocument(Path path, String raw, @Nullable List<HttpLayout.Layout> layouts) {
         this.path = path.toAbsolutePath().normalize();
         this.lineSeparator = raw.contains("\r\n") ? "\r\n" : "\n";
         String normalized = raw.replace("\r\n", "\n");
         this.trailingNewline = normalized.endsWith("\n") || normalized.isEmpty();
+        this.lines.addAll(Arrays.asList(normalized.split("\n", -1)));
         this.text = normalized;
-        this.requests = HttpLayout.of(text);
+        this.requests = layouts != null ? layouts : HttpLayout.of(normalized);
     }
 
+    /** Reads and lays out {@code path}. Blocking: off the FX thread. A file over the limit is refused (PERF-12). */
     public static HttpDocument load(Path path) throws IOException {
-        var doc = new HttpDocument(path, Files.readString(path, StandardCharsets.UTF_8));
+        var doc = new HttpDocument(path, readCapped(path), null);
         doc.stampDisk();
+        return doc;
+    }
+
+    /** The document {@code disk} holds: read and laid out off the FX thread, so this only wraps them. */
+    public static HttpDocument of(Path path, DiskText disk) {
+        var doc = new HttpDocument(path, disk.raw(), disk.layouts());
+        doc.diskTime = disk.stamp().time();
+        doc.diskSize = disk.stamp().size();
         return doc;
     }
 
     /** A new, unsaved document at {@code path}. */
     public static HttpDocument create(Path path, String text) {
-        var doc = new HttpDocument(path, text);
+        var doc = new HttpDocument(path, text, null);
         doc.dirty = true;
         return doc;
     }
@@ -108,12 +149,23 @@ public final class HttpDocument {
         return String.valueOf(path.getFileName());
     }
 
+    /** The text, joined from the lines once per change. */
     public String text() {
-        return text;
+        String t = text;
+        if (t == null) {
+            t = String.join("\n", lines);
+            text = t;
+        }
+        return t;
     }
 
+    /** The lines as they are now: a copy, so a later edit doesn't change it under its holder. */
     public List<String> lines() {
-        return Arrays.asList(text.split("\n", -1));
+        return List.copyOf(lines);
+    }
+
+    public int lineCount() {
+        return lines.size();
     }
 
     public List<HttpLayout.Layout> requests() {
@@ -138,32 +190,44 @@ public final class HttpDocument {
 
     /** Replaces the whole text (the Source view, an import). */
     public void setText(String newText) {
-        String normalized = newText.replace("\r\n", "\n");
-        if (normalized.equals(text)) {
-            return;
-        }
-        text = normalized;
-        changed();
+        become(Arrays.asList(newText.replace("\r\n", "\n").split("\n", -1)));
     }
 
     /** Replaces lines {@code [from, to)} with {@code replacement}; a no-op when nothing would change. */
     public void replaceLines(int from, int to, List<String> replacement) {
-        List<String> lines = new ArrayList<>(lines());
         from = Math.max(0, Math.min(from, lines.size()));
         to = Math.max(from, Math.min(to, lines.size()));
         if (lines.subList(from, to).equals(replacement)) {
             return;
         }
+        Relayout.Plan plan = Relayout.plan(requests, from, to, lines.size());
+        List<String> oldRegion = plan == null ? List.of() : List.copyOf(lines.subList(plan.start(), plan.end()));
         lines.subList(from, to).clear();
         lines.addAll(from, replacement);
-        text = String.join("\n", lines);
-        changed();
-    }
-
-    private void changed() {
-        requests = HttpLayout.of(text);
+        int delta = replacement.size() - (to - from);
+        text = null;
+        List<HttpLayout.Layout> spliced =
+                plan == null ? null : Relayout.splice(requests, plan, oldRegion, lines, delta);
+        requests = spliced != null ? spliced : HttpLayout.of(text());
         dirty = true;
         listeners.forEach(Runnable::run);
+    }
+
+    /**
+     * Turns the text into {@code target}: the lines both share at the start and at the end stay, the rest is one
+     * replacement, so the layout is redone for the changed sections only.
+     */
+    private void become(List<String> target) {
+        int same = 0;
+        int max = Math.min(lines.size(), target.size());
+        while (same < max && lines.get(same).equals(target.get(same))) {
+            same++;
+        }
+        int tail = 0;
+        while (tail < max - same && lines.get(lines.size() - 1 - tail).equals(target.get(target.size() - 1 - tail))) {
+            tail++;
+        }
+        replaceLines(same, lines.size() - tail, List.copyOf(target.subList(same, target.size() - tail)));
     }
 
     /** Writes the text with the file's own line ends, staged and moved into place so a crash never truncates it. */
@@ -174,21 +238,14 @@ public final class HttpDocument {
 
     /** The bytes a save writes now, with the file's own line ends. FX thread; write them off it. */
     public SaveJob saveJob() {
-        String out = text;
-        if (trailingNewline && !out.endsWith("\n")) {
-            out = out + "\n";
-        }
-        if (!lineSeparator.equals("\n")) {
-            out = out.replace("\n", lineSeparator);
-        }
-        return new SaveJob(path, out.getBytes(StandardCharsets.UTF_8), text);
+        return new SaveJob(path, text(), lineSeparator, trailingNewline);
     }
 
     /** {@code job} is on disk with {@code stamp}: clean, unless the text changed while it was written. */
     public void saved(SaveJob job, Stamp stamp) {
         diskTime = stamp.time();
         diskSize = stamp.size();
-        if (text.equals(job.text())) {
+        if (text().equals(job.text())) {
             dirty = false;
         }
     }
@@ -198,31 +255,16 @@ public final class HttpDocument {
         return now.size() >= 0 && (!java.util.Objects.equals(now.time(), diskTime) || now.size() != diskSize);
     }
 
-    /** Whether the file was changed by someone else (Editora, git, an editor) since it was read or saved. */
-    public boolean changedOnDisk() {
-        try {
-            if (!Files.exists(path)) {
-                return false;
-            }
-            return !Files.getLastModifiedTime(path).equals(diskTime) || Files.size(path) != diskSize;
-        } catch (IOException e) {
-            return false;
-        }
-    }
-
-    /** Reads the file again, dropping unsaved edits. */
-    public void reload() throws IOException {
-        applyDisk(DiskText.read(path));
-    }
-
     /** Takes the text read from disk (off the FX thread), dropping unsaved edits and the undo steps. */
     public void applyDisk(DiskText disk) {
         String raw = disk.raw();
         lineSeparator = raw.contains("\r\n") ? "\r\n" : "\n";
         String normalized = raw.replace("\r\n", "\n");
         trailingNewline = normalized.endsWith("\n") || normalized.isEmpty();
+        lines.clear();
+        lines.addAll(Arrays.asList(normalized.split("\n", -1)));
         text = normalized;
-        requests = HttpLayout.of(text);
+        requests = disk.layouts(); // laid out where it was read, off the FX thread
         dirty = false;
         diskTime = disk.stamp().time();
         diskSize = disk.stamp().size();
@@ -237,10 +279,10 @@ public final class HttpDocument {
      * Accept"), can be taken back (CONF-01: a removal with an undo needs no question).
      */
     public void recordUndo(String label, String before) {
-        if (before.equals(text)) {
+        if (before.equals(text())) {
             return;
         }
-        undo.push(new Undo(label, before, text));
+        undo.push(new Undo(label, before, text()));
         while (undo.size() > MAX_UNDO) {
             undo.removeLast();
         }
@@ -249,18 +291,17 @@ public final class HttpDocument {
     /** What {@link #undo} would take back, while nothing has changed since: else empty. */
     public Optional<String> undoLabel() {
         Undo u = undo.peek();
-        return u != null && u.after().equals(text) ? Optional.of(u.label()) : Optional.empty();
+        return u != null && u.after().equals(text()) ? Optional.of(u.label()) : Optional.empty();
     }
 
     /** Takes back the last recorded step, if nothing changed since; returns what it was. */
     public Optional<String> undo() {
         Undo u = undo.peek();
-        if (u == null || !u.after().equals(text)) {
+        if (u == null || !u.after().equals(text())) {
             return Optional.empty();
         }
         undo.pop();
-        text = u.before();
-        changed();
+        setText(u.before());
         return Optional.of(u.label());
     }
 
@@ -283,16 +324,15 @@ public final class HttpDocument {
 
     /** Appends a request section and returns its index. */
     public int appendRequest(List<String> sectionLines) {
-        List<String> lines = new ArrayList<>(lines());
-        while (!lines.isEmpty() && lines.getLast().isBlank()) {
-            lines.removeLast();
+        List<String> target = new ArrayList<>(lines);
+        while (!target.isEmpty() && target.getLast().isBlank()) {
+            target.removeLast();
         }
-        if (!lines.isEmpty()) {
-            lines.add("");
+        if (!target.isEmpty()) {
+            target.add("");
         }
-        lines.addAll(sectionLines);
-        text = String.join("\n", lines);
-        changed();
+        target.addAll(sectionLines);
+        become(target);
         return requests.size() - 1;
     }
 
@@ -318,8 +358,7 @@ public final class HttpDocument {
             copy.addFirst("");
         }
         all.addAll(Math.min(insertAt, all.size()), copy);
-        text = String.join("\n", all);
-        changed();
+        become(all);
         return index + 1;
     }
 

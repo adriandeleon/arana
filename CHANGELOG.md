@@ -114,6 +114,19 @@ Arana has had no release yet; the first will be 0.1.0 (the pom says `0.1.0-SNAPS
 
 ### Fixed
 
+- **Large `.http` files no longer make typing or sending stutter.** An edit lays out only the requests it
+  touched instead of re-reading the whole file. Sending, Run All, a file changed on disk, a saved response
+  shown again, Copy as cURL and Save Response Body now do their parsing and encoding in the background.
+- **Oversized input is refused instead of read in:** `.http` files over 10 MB (a folder opens at most 2,000;
+  the status bar says what it skipped), environment files over 1 MB in the editor, and curl commands over
+  1 MB from the clipboard. The Request tab shows the first 200,000 characters of a body sent from a file.
+- **The window opens faster:** the command palette, the Message Log, the request tabs you haven't opened and
+  the response views are built when first used.
+- Typing in the palette, in a header row or in the find bar no longer re-reads every request, rebuilds the
+  auth fields or copies the whole text on each key; saving no longer rebuilds the sidebar.
+- Screen readers now name the URL field, the header and param fields, the body and script editors, the
+  sidebar's files and requests, the palette's rows and the response's headers and test results, which they
+  read as nothing before. A test sweeps every window, dialog and menu for an unnamed control.
 - Right-click menus opened from the code font (a response, a URL) were drawn in that font's size; every menu
   is now Inter 14 px, with 11 px shortcuts.
 
