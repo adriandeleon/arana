@@ -910,7 +910,7 @@ public final class MainWindow {
         c.add("request.next", "Request", () -> step(1), when(() -> workspace != null, "noFolder"));
         c.add("request.focusUrl", "Request", requestPane::focusUrl, when(this::hasRequest, "noRequest"));
         c.add("request.cycleMethod", "Request", requestPane::cycleMethod, when(this::hasRequest, "noRequest"));
-        for (String m : Methods.COMMON) {
+        for (String m : Methods.ALL) {
             c.add("method." + m, "Method", () -> requestPane.setMethod(m), when(this::hasRequest, "noRequest"));
         }
         RequestPane.Section[] rs = RequestPane.Section.values();
@@ -1053,7 +1053,13 @@ public final class MainWindow {
         // The Body tab's buttons and rows, the rows of the header and param tables, and the Settings buttons:
         // each is a command, so the keys and the palette reach what the mouse does (KBD-01).
         c.add("request.formatJson", "Request", requestPane::formatJson, when(this::hasRequest, "noRequest"));
-        c.add("request.bodyFromFile", "Request", requestPane::chooseBodyFile, when(this::hasRequest, "noRequest"));
+        c.add(
+                "request.bodyFromFile",
+                "Request",
+                requestPane::chooseBodyFile,
+                when(
+                        () -> hasRequest() && !requestPane.isGraphQl(),
+                        () -> hasRequest() ? "graphQlBodyFile" : "noRequest"));
         for (String[] t : RequestPane.CONTENT_TYPES) {
             c.add(
                     "request.contentType." + t[0],

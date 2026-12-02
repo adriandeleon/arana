@@ -15,6 +15,10 @@ Arana has had no release yet; the first will be 0.1.0 (the pom says `0.1.0-SNAPS
 - **Edit `.http` files through a form.** Method, URL, params, headers, body, auth, options, scripts and the
   request's source, each in its own tab (`Ctrl+1` … `Ctrl+7`). Only the lines an edit touches are rewritten,
   so comments, scripts and spacing stay as they were, and the file stays what Editora reads.
+- **GraphQL requests.** Choose GRAPHQL in the method list and the Body tab, now called Query, shows the query
+  above its variables (JSON), with a divider between them; Format JSON lays out the variables. The file keeps
+  the JetBrains form Editora reads, the query then a blank line and the variables, and the request goes out as
+  a JSON `POST`. Queries and mutations only: a subscription needs a WebSocket and is not sent.
 - **A sidebar of your files and their requests.** Enter opens a request, Space sends it, F2 renames it and
   Delete deletes it; new, duplicate, move up and move down are commands with keys too.
 - **A command palette over everything.** `Ctrl+K` searches commands, requests and environments at once;
@@ -121,7 +125,7 @@ Arana has had no release yet; the first will be 0.1.0 (the pom says `0.1.0-SNAPS
 - **Settings files carry a version and are upgraded as they are read.** A `state.json` written by a newer Arana
   is kept as `state.json.v<n>.bak`, and a damaged one as `state.json.corrupt.bak`, instead of being
   overwritten; out-of-range values are corrected as the file is read.
-- **The `.http` engine is a pinned release,** `editora-http` 0.1.1, vendored in `m2-repo/` with the RichTextFX
+- **The `.http` engine is a pinned release,** `editora-http` 0.2.0, vendored in `m2-repo/` with the RichTextFX
   and Flowless forks, so a checkout builds on its own.
 - **CI checks formatting and runs the tests on Linux, macOS and Windows,** keeps the test and coverage
   reports, and runs the demo requests through `arana http`. Dependabot proposes Maven and GitHub Actions

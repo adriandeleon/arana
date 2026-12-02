@@ -95,6 +95,14 @@ public final class RequestPane extends VBox {
     private java.util.function.Consumer<String> onUndoable = s -> {};
     private String beforeRemove = "";
     private final TextArea body = new TextArea();
+    // A GRAPHQL request's body, shown as two texts: the query, then its variables (RequestForm#graphQl).
+    private final TextArea query = new TextArea();
+    private final TextArea variables = new TextArea();
+    /** The Body tab: the plain body, or the query over the variables for a GraphQL request. */
+    private final StackPane bodySlot = new StackPane();
+
+    private @Nullable Node plainBody;
+    private @Nullable Node graphQlBody;
     private final ComboBox<AuthKind> authKind = new ComboBox<>();
     private final TextField authUser = new TextField();
     private final PasswordField authSecret = new PasswordField();
@@ -110,6 +118,8 @@ public final class RequestPane extends VBox {
     private final TextArea source = new TextArea();
     // FIND-01: a find bar over each text the request has, a row above it.
     private final FindBar bodyFind = new FindBar(FindBar.over(body), tr("find.target.body"));
+    private final FindBar queryFind = new FindBar(FindBar.over(query), tr("find.target.query"));
+    private final FindBar variablesFind = new FindBar(FindBar.over(variables), tr("find.target.variables"));
     private final FindBar preludeFind = new FindBar(FindBar.over(prelude), tr("find.target.prelude"));
     private final FindBar trailerFind = new FindBar(FindBar.over(trailer), tr("find.target.trailer"));
     private final FindBar sourceFind = new FindBar(FindBar.over(source), tr("find.target.source"));
@@ -145,7 +155,7 @@ public final class RequestPane extends VBox {
         header.setPadding(new Insets(12, 12, 0, 12));
 
         // --- URL bar ----------------------------------------------------------------------------------------
-        method.getItems().setAll(Methods.COMMON);
+        method.getItems().setAll(Methods.ALL);
         method.setButtonCell(new MethodCell());
         method.setCellFactory(lv -> new MethodCell());
         method.getStyleClass().add("method-combo");
@@ -173,6 +183,8 @@ public final class RequestPane extends VBox {
         tabs.getSelectionModel().selectedItemProperty().addListener((obs, o, n) -> buildContent(n));
         buildContent(tabs.getSelectionModel().getSelectedItem());
         bodyFind.revealWith(() -> showTab(Section.BODY));
+        queryFind.revealWith(() -> showTab(Section.BODY));
+        variablesFind.revealWith(() -> showTab(Section.BODY));
         preludeFind.revealWith(() -> showTab(Section.SCRIPTS));
         trailerFind.revealWith(() -> showTab(Section.SCRIPTS));
         sourceFind.revealWith(() -> showTab(Section.SOURCE));
@@ -247,6 +259,22 @@ public final class RequestPane extends VBox {
         }
     }
 
+    /** Types {@code q} into a GraphQL request's query and {@code v} into its variables, as a user would. */
+    void setGraphQlForTest(String q, String v) {
+        query.setText(q);
+        variables.setText(v);
+    }
+
+    /** What the GraphQL texts hold: the query, then the variables. */
+    List<String> graphQlTextsForTest() {
+        return List.of(query.getText(), variables.getText());
+    }
+
+    /** Whether the Body tab shows the query over the variables (else the plain body). */
+    boolean showsGraphQlBodyForTest() {
+        return graphQlBody != null && bodySlot.getChildren().contains(graphQlBody);
+    }
+
     /** Fills the Options tab's three fields as a user would. */
     void setOptionsForTest(String requestTimeout, String connectionTimeout, String name) {
         timeout.setText(requestTimeout);
@@ -305,7 +333,7 @@ public final class RequestPane extends VBox {
 
     /** Every find bar the request has. */
     List<FindBar> findBars() {
-        return List.of(bodyFind, preludeFind, trailerFind, sourceFind);
+        return List.of(bodyFind, queryFind, variablesFind, preludeFind, trailerFind, sourceFind);
     }
 
     FindBar sourceFind() {
@@ -322,7 +350,7 @@ public final class RequestPane extends VBox {
         switch (s) {
             case PARAMS -> params.focusFirst();
             case HEADERS -> headers.focusFirst();
-            case BODY -> body.requestFocus();
+            case BODY -> (form.isGraphQl() ? query : body).requestFocus();
             case AUTH -> authKind.requestFocus();
             case OPTIONS -> flags.values().iterator().next().requestFocus();
             case SCRIPTS -> trailer.requestFocus();
@@ -407,9 +435,7 @@ public final class RequestPane extends VBox {
             }
             params.setItems(paramRows());
             headers.setItems(form.headers);
-            if (!body.getText().equals(form.body)) {
-                body.setText(form.body);
-            }
+            loadBody();
             loadAuth();
             for (var e : flags.entrySet()) {
                 e.getValue().setSelected(Sections.directive(doc, l, e.getKey()).isPresent());
@@ -425,6 +451,34 @@ public final class RequestPane extends VBox {
             loading = false;
         }
         refreshChrome();
+    }
+
+    /**
+     * Fills the body texts from the form and shows the plain body or, for a GraphQL request, the query over the
+     * variables. Call with {@code loading} set.
+     */
+    private void loadBody() {
+        setIfChanged(body, form.body);
+        if (form.isGraphQl()) {
+            RequestForm.GraphQlBody g = form.graphQl();
+            setIfChanged(query, g.query());
+            setIfChanged(variables, g.variables());
+        }
+        showBodyKind();
+    }
+
+    /** Puts the plain body or the GraphQL texts in the Body tab, for the request's method. */
+    private void showBodyKind() {
+        Node want = form.isGraphQl() ? graphQlBody : plainBody;
+        if (want != null
+                && (bodySlot.getChildren().size() != 1 || bodySlot.getChildren().getFirst() != want)) {
+            bodySlot.getChildren().setAll(want);
+        }
+    }
+
+    /** Whether the open request is a GraphQL request. */
+    public boolean isGraphQl() {
+        return form.isGraphQl();
     }
 
     private static void setIfChanged(TextArea area, String text) {
@@ -456,7 +510,8 @@ public final class RequestPane extends VBox {
         tab(Section.PARAMS).setText(counted(tr("tab.params"), form.params().size()));
         tab(Section.HEADERS).setText(counted(tr("tab.headers"), (int)
                 form.headers.stream().filter(h -> h.enabled && !h.isBlank()).count()));
-        tab(Section.BODY).setText(form.body.isBlank() ? tr("tab.body") : tr("tab.body") + " •");
+        String bodyTab = form.isGraphQl() ? tr("tab.query") : tr("tab.body");
+        tab(Section.BODY).setText(form.body.isBlank() ? bodyTab : bodyTab + " •");
         AuthKind kind = form.auth().kind();
         tab(Section.AUTH).setText(kind == AuthKind.NONE ? tr("tab.auth") : tr("tab.auth") + " •");
         long options = flags.keySet().stream()
@@ -571,6 +626,12 @@ public final class RequestPane extends VBox {
             if (!loading && n != null && !n.equals(form.method)) {
                 form.method = n;
                 commitForm();
+                loading = true;
+                try {
+                    loadBody(); // to or from GraphQL: the body is shown the other way
+                } finally {
+                    loading = false;
+                }
             }
         });
         url.textProperty().addListener((obs, o, n) -> {
@@ -620,6 +681,14 @@ public final class RequestPane extends VBox {
                 commitForm();
             }
         });
+        for (TextArea part : List.of(query, variables)) {
+            part.textProperty().addListener((obs, o, n) -> {
+                if (!loading) {
+                    form.setGraphQl(query.getText(), variables.getText());
+                    commitForm();
+                }
+            });
+        }
 
         titleEditor.setOnAction(e -> finishRename(true));
         titleEditor.setOnKeyPressed(e -> {
@@ -686,13 +755,54 @@ public final class RequestPane extends VBox {
         VBox.setVgrow(body, Priority.ALWAYS);
         var box = new VBox(6, bar, bodyFind, body);
         box.setPadding(new Insets(0, 8, 8, 8));
-        return box;
+        plainBody = box;
+        graphQlBody = buildGraphQlBody();
+        showBodyKind();
+        return bodySlot;
+    }
+
+    /** A GraphQL request's Body tab: the query over its variables (JSON), a divider between them. */
+    private Node buildGraphQlBody() {
+        query.getStyleClass().addAll("mono", "code-area");
+        query.setAccessibleText(tr("request.query"));
+        query.setPromptText(tr("request.queryPrompt"));
+        variables.getStyleClass().addAll("mono", "code-area");
+        variables.setAccessibleText(tr("request.variables"));
+        variables.setPromptText(tr("request.variablesPrompt"));
+
+        var queryLabel = new Label(tr("request.queryLabel"));
+        queryLabel.setLabelFor(query);
+        queryLabel.getStyleClass().addAll(Styles.TEXT_MUTED, Styles.TEXT_SMALL);
+        VBox.setVgrow(query, Priority.ALWAYS);
+        var top = new VBox(6, queryLabel, queryFind, query);
+        top.setPadding(new Insets(6, 8, 6, 8));
+
+        var variablesLabel = new Label(tr("request.variablesLabel"));
+        variablesLabel.setLabelFor(variables);
+        variablesLabel.getStyleClass().addAll(Styles.TEXT_MUTED, Styles.TEXT_SMALL);
+        var format = formatVariables;
+        format.getStyleClass().addAll(Styles.FLAT, Styles.SMALL);
+        format.setMinWidth(Region.USE_PREF_SIZE);
+        format.setOnAction(e -> run("request.formatJson"));
+        var spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        var bar = new HBox(4, variablesLabel, spacer, format);
+        bar.setAlignment(Pos.CENTER_LEFT);
+        VBox.setVgrow(variables, Priority.ALWAYS);
+        var bottom = new VBox(6, bar, variablesFind, variables);
+        bottom.setPadding(new Insets(6, 8, 8, 8));
+
+        var split = new javafx.scene.control.SplitPane(top, bottom);
+        split.setOrientation(javafx.geometry.Orientation.VERTICAL);
+        split.setDividerPositions(0.65);
+        return split;
     }
 
     /** The registry the toolbar buttons run their commands through (set by the window). */
     private final MenuButton contentType = new MenuButton(tr("menu.contentType"));
 
     private final Button formatJson = new Button(tr("request.formatJson"));
+    private final Button formatVariables = new Button(tr("request.formatJson"));
     private final Button bodyFromFile = new Button(tr("request.bodyFromFile"));
 
     public void setCommands(Commands commands) {
@@ -705,6 +815,7 @@ public final class RequestPane extends VBox {
                             commands, "request.contentType." + t[0], tr("contentType." + t[0]) + "   " + t[2]));
         }
         Icons.command(formatJson, commands, "request.formatJson");
+        Icons.command(formatVariables, commands, "request.formatJson");
         Icons.command(bodyFromFile, commands, "request.bodyFromFile");
         // Tooltips name the command and its chord from the registry, never typed in (TBAR-03).
         Icons.command(method, commands, "request.cycleMethod");
@@ -736,14 +847,18 @@ public final class RequestPane extends VBox {
         }
     }
 
-    /** Pretty-prints the body when it is JSON; the parsing runs off the FX thread (PERF-01). */
+    /**
+     * Pretty-prints the body when it is JSON, or a GraphQL request's variables; the parsing runs off the FX thread
+     * (PERF-01).
+     */
     public void formatJson() {
-        String text = body.getText();
+        TextArea area = form.isGraphQl() ? variables : body;
+        String text = area.getText();
         app.arana.run.Io.then(
                 () -> Json.pretty(text),
                 pretty -> {
-                    if (body.getText().equals(text) && !pretty.equals(text)) {
-                        body.setText(pretty);
+                    if (area.getText().equals(text) && !pretty.equals(text)) {
+                        area.setText(pretty);
                     }
                 },
                 e -> {});

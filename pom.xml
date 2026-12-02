@@ -17,8 +17,8 @@
         <atlantafx.version>3.0.0</atlantafx.version>
         <ikonli.version>12.4.0</ikonli.version>
         <jackson.version>2.23.0</jackson.version>
-        <!-- Pinned release of github.com/adriandeleon/editora-http (tag v0.1.1), vendored in m2-repo. -->
-        <editora-http.version>0.1.1</editora-http.version>
+        <!-- Pinned release of github.com/adriandeleon/editora-http (tag v0.2.0), vendored in m2-repo. -->
+        <editora-http.version>0.2.0</editora-http.version>
         <junit.version>6.1.3</junit.version>
         <!-- Editora's fork of RichTextFX and Flowless (github.com/adriandeleon/RichTextFX), same versions. -->
         <richtextfx.version>0.11.7-inlay.4</richtextfx.version>
