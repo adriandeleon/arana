@@ -108,10 +108,11 @@ class CommandPaletteFxTest {
     void theHelpKeyIsTheFirstFreeOne() {
         assertEquals(
                 KeyStroke.parse("Shift+F1"),
-                CommandPalette.helpKey(new Keybindings(Keymap.load("cua"), Map.of(), false)),
+                CommandPalette.helpKey(new Keybindings(Keymap.load("cua", false), Map.of(), false)),
                 "CUA binds Ctrl+H (history) and F1 (shortcuts)");
         assertEquals(
-                KeyStroke.parse("F1"), CommandPalette.helpKey(new Keybindings(Keymap.load("emacs"), Map.of(), false)));
+                KeyStroke.parse("F1"),
+                CommandPalette.helpKey(new Keybindings(Keymap.load("emacs", false), Map.of(), false)));
         assertEquals(
                 KeyStroke.parse("Ctrl+H"),
                 CommandPalette.helpKey(new Keybindings(Keymap.load("cua", true), Map.of(), true)),
@@ -137,6 +138,15 @@ class CommandPaletteFxTest {
             throws Exception {
         FxTestSupport.run(
                 () -> field(p).fireEvent(new KeyEvent(KeyEvent.KEY_PRESSED, "", "", code, shift, ctrl, alt, false)));
+    }
+
+    /**
+     * The shortcut key with {@code code}. JavaFX reads it as Cmd on a Mac and Ctrl elsewhere, from the platform the
+     * test runs on; holding both is the shortcut on either.
+     */
+    private static void shortcut(CommandPalette p, KeyCode code) throws Exception {
+        FxTestSupport.run(
+                () -> field(p).fireEvent(new KeyEvent(KeyEvent.KEY_PRESSED, "", "", code, false, true, false, true)));
     }
 
     /** QOPEN-02, QOPEN-04, QOPEN-10: a picker names what it chooses, opens on the value in force, never blank. */
@@ -182,7 +192,7 @@ class CommandPaletteFxTest {
         var opened = new ArrayList<String>();
         FxTestSupport.run(() -> {
             p.setHelp(opened::add);
-            p.rebind(new Keybindings(Keymap.load("emacs"), Map.of(), false));
+            p.rebind(new Keybindings(Keymap.load("emacs", false), Map.of(), false));
             p.show(CommandPalette.Mode.COMMANDS);
         });
         FxTestSupport.run(() -> {});
@@ -195,15 +205,15 @@ class CommandPaletteFxTest {
         assertEquals(1, FxTestSupport.call(p::selectedIndex));
         press(p, KeyCode.P, true, false, false); // C-p
         assertEquals(0, FxTestSupport.call(p::selectedIndex));
-        press(p, KeyCode.END, true, false, false);
+        shortcut(p, KeyCode.END);
         assertEquals(19, FxTestSupport.call(p::selectedIndex));
-        press(p, KeyCode.HOME, true, false, false);
+        shortcut(p, KeyCode.HOME);
         assertEquals(0, FxTestSupport.call(p::selectedIndex));
         press(p, KeyCode.F1, false, false, false); // the help key in Emacs, which keeps C-h for its own
         assertEquals(List.of("test.c0"), opened);
 
         // CUA binds no line keys: Ctrl+N stays a key of the field, and the arrows still move.
-        FxTestSupport.run(() -> p.rebind(new Keybindings(Keymap.load("cua"), Map.of(), false)));
+        FxTestSupport.run(() -> p.rebind(new Keybindings(Keymap.load("cua", false), Map.of(), false)));
         press(p, KeyCode.N, true, false, false);
         assertEquals(0, FxTestSupport.call(p::selectedIndex));
         press(p, KeyCode.DOWN, false, false, false);
@@ -219,7 +229,7 @@ class CommandPaletteFxTest {
         var c = new Commands();
         c.add("file.save", "File", () -> {});
         c.add("folder.open", "File", () -> {});
-        c.setBindings(new Keybindings(Keymap.load("emacs"), Map.of(), false));
+        c.setBindings(new Keybindings(Keymap.load("emacs", false), Map.of(), false));
         String hint = c.prefixHint(KeyStroke.parseSequence("C-x"));
         assertTrue(hint.startsWith("C-x …"), hint);
         assertTrue(hint.contains("C-s " + app.arana.i18n.Catalog.tr("command.file.save")), hint);
