@@ -29,8 +29,10 @@ public final class Fonts {
     };
 
     /** The UI font sheet: Inter on {@code .root}. */
-    static final String SHEET = Objects.requireNonNull(Fonts.class.getResource("/app/arana/ui-font.css"))
-            .toExternalForm();
+    static final String SHEET = Appearance.precompiled(
+            "/app/arana/ui-font.css",
+            Objects.requireNonNull(Fonts.class.getResource("/app/arana/ui-font.css"))
+                    .toExternalForm());
 
     private static final String HOOKED = Fonts.class.getName() + ".hooked";
     private static boolean installed;

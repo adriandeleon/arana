@@ -528,6 +528,26 @@ public final class RequestPane extends VBox {
         return n == 0 ? name : name + "  " + n;
     }
 
+    /** Writes the param rows into the URL: the query string they make, the caret kept where it was. */
+    private void urlFromParams() {
+        List<RequestForm.Param> ps = new ArrayList<>();
+        for (Header h : currentParamRows) {
+            if (!h.isBlank()) {
+                ps.add(new RequestForm.Param(h.name, h.value.isEmpty() ? null : h.value));
+            }
+        }
+        form.setParams(ps);
+        boolean was = loading;
+        loading = true;
+        try {
+            int caret = url.getCaretPosition();
+            url.setText(form.url);
+            url.positionCaret(Math.min(caret, url.getLength()));
+        } finally {
+            loading = was;
+        }
+    }
+
     /** Writes the form over the request's lines when typing pauses. */
     private void commitForm() {
         if (loading || doc == null) {
@@ -647,21 +667,9 @@ public final class RequestPane extends VBox {
             if (loading) {
                 return;
             }
-            List<RequestForm.Param> ps = new ArrayList<>();
-            for (Header h : currentParamRows) {
-                if (!h.isBlank()) {
-                    ps.add(new RequestForm.Param(h.name, h.value.isEmpty() ? null : h.value));
-                }
-            }
-            form.setParams(ps);
-            loading = true;
-            try {
-                int caret = url.getCaretPosition();
-                url.setText(form.url);
-                url.positionCaret(Math.min(caret, url.getLength()));
-            } finally {
-                loading = false;
-            }
+            // PERF-09: the URL is rebuilt from the rows when typing pauses, not on every keystroke in a param; a
+            // send or a save flushes it first (flushEdits).
+            scheduleView("url", this::urlFromParams);
             commitForm();
         });
         headers.setOnChange(() -> {

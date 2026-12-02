@@ -104,7 +104,24 @@ final class Dialogs {
      * has (CONF-03, CONF-13). Escape and the close button answer Cancel. True only for the action button.
      */
     static boolean confirm(Window owner, String title, String text, String actionLabel) {
-        var action = new ButtonType(actionLabel, ButtonBar.ButtonData.OK_DONE);
+        return confirm(owner, new Questions.Question(title, text, actionLabel));
+    }
+
+    /**
+     * Answers every confirmation without showing it, when set (CONF-12): a test sees the words it was asked and says
+     * yes or no, and no native button is ever pressed. Null in the app.
+     */
+    static volatile java.util.function.@org.jspecify.annotations.Nullable Predicate<Questions.Question> answer;
+
+    /** Asks {@code question}: its action, or Cancel, the default. True when the action was chosen. */
+    static boolean confirm(Window owner, Questions.Question question) {
+        var hook = answer;
+        if (hook != null) {
+            return hook.test(question);
+        }
+        String title = question.title();
+        String text = question.text();
+        var action = new ButtonType(question.action(), ButtonBar.ButtonData.OK_DONE);
         var cancel = new ButtonType(tr("button.cancel"), ButtonBar.ButtonData.CANCEL_CLOSE);
         var alert = new Alert(Alert.AlertType.CONFIRMATION, text, action, cancel);
         styled(alert, owner);

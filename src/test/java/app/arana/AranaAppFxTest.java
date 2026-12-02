@@ -38,6 +38,7 @@ class AranaAppFxTest {
         try {
             Main.state = new AppState();
             Main.state.shareHistoryWithEditora = false;
+            Main.state.language = "en"; // init starts the catalog: the tests read English
             Main.newInstance = false;
             app.init(); // off the FX thread, as the launcher calls it
             Stage stage = call(() -> {

@@ -277,6 +277,93 @@ class SettingsWindowFxTest {
         }
     }
 
+    /**
+     * QUAL-13: every switch, choice and number survives a restart. Each is moved off its value, the settings are
+     * saved and read back from disk into a second window, and its Settings shows every control as the first left it.
+     */
+    @Test
+    void everySettingSurvivesARestart(@org.junit.jupiter.api.io.TempDir Path dir) throws Exception {
+        for (SettingsWindow.Page page : SettingsWindow.Page.values()) {
+            FxTestSupport.run(() -> settings.sidebar().getSelectionModel().select(page));
+            for (javafx.scene.Node n : controls(settings, page)) {
+                FxTestSupport.run(() -> change(n));
+            }
+        }
+        List<String> before = values(settings);
+        FxTestSupport.run(() -> state.saveTo(dir));
+        AppState reread = AppState.loadDir(dir, true);
+        var second = FxTestSupport.call(() -> {
+            var s2 = new Stage();
+            var w2 = new MainWindow(s2, reread);
+            w2.show();
+            w2.commands().run("settings.open");
+            return w2;
+        });
+        SettingsWindow again = FxTestSupport.call(second::settingsWindow);
+        assertNotNull(again);
+        assertEquals(before, values(again), "every control reads back as it was set");
+        FxTestSupport.run(() -> {
+            again.stage().close();
+            ((Stage) again.stage().getOwner()).close();
+        });
+        FxTestSupport.run(() -> {
+            state.codeFontSize = AppState.DEFAULT_CODE_FONT;
+            state.scriptTimeoutSeconds = 10;
+            window.setKeymap("cua");
+        });
+    }
+
+    /** The switches, radios, choices and numbers on {@code page}. */
+    private static List<javafx.scene.Node> controls(SettingsWindow window, SettingsWindow.Page page) throws Exception {
+        return FxTestSupport.call(() -> window.rows().stream()
+                .filter(r -> r.page() == page)
+                .flatMap(r -> r.node().lookupAll("*").stream())
+                .filter(n -> n instanceof atlantafx.base.controls.ToggleSwitch
+                        || n instanceof javafx.scene.control.RadioButton
+                        || n instanceof javafx.scene.control.ComboBox
+                        || n instanceof javafx.scene.control.Spinner)
+                .distinct()
+                .toList());
+    }
+
+    /** Moves one control off its value, as a person would. */
+    private static void change(javafx.scene.Node n) {
+        if (n instanceof atlantafx.base.controls.ToggleSwitch t) {
+            t.setSelected(!t.isSelected());
+        } else if (n instanceof javafx.scene.control.RadioButton r && !r.isSelected()) {
+            r.fire();
+        } else if (n instanceof javafx.scene.control.ComboBox<?> c) {
+            @SuppressWarnings("unchecked")
+            var combo = (javafx.scene.control.ComboBox<Object>) c;
+            Object was = combo.getValue();
+            combo.getItems().stream()
+                    .filter(v -> !v.equals(was))
+                    .reduce((a, b) -> b)
+                    .ifPresent(combo::setValue);
+        } else if (n instanceof javafx.scene.control.Spinner<?> sp) {
+            sp.increment(2);
+        }
+    }
+
+    /** Every control's value, page by page, in order. */
+    private static List<String> values(SettingsWindow window) throws Exception {
+        List<String> out = new java.util.ArrayList<>();
+        for (SettingsWindow.Page page : SettingsWindow.Page.values()) {
+            FxTestSupport.run(() -> window.sidebar().getSelectionModel().select(page));
+            for (javafx.scene.Node n : controls(window, page)) {
+                out.add(page + " "
+                        + FxTestSupport.call(() -> switch (n) {
+                            case atlantafx.base.controls.ToggleSwitch t -> String.valueOf(t.isSelected());
+                            case javafx.scene.control.RadioButton r -> r.getText() + "=" + r.isSelected();
+                            case javafx.scene.control.ComboBox<?> c -> String.valueOf(c.getValue());
+                            case javafx.scene.control.Spinner<?> sp -> String.valueOf(sp.getValue());
+                            default -> "";
+                        }));
+            }
+        }
+        return out;
+    }
+
     /** Uses one control as a person would; a control that asks first is answered with Cancel. */
     private void use(javafx.scene.Node n) throws Exception {
         if (n instanceof atlantafx.base.controls.ToggleSwitch t) {

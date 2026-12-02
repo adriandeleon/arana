@@ -30,6 +30,7 @@ public final class AranaApp extends Application {
      */
     @Override
     public void init() {
+        Main.settingsRead(); // PERF-16: the read main started, overlapped with the toolkit's start
         MainWindow.prepare(Main.state);
         if (!Main.newInstance) {
             instance = app.arana.instance.SingleInstance.listen(
@@ -55,10 +56,17 @@ public final class AranaApp extends Application {
         if (instance != null) {
             instance.close();
         }
+        if (sampler != null) {
+            sampler.stop();
+        }
     }
+
+    /** The FX thread's stall sampler, when asked for (PERF-20). */
+    private app.arana.ui.@Nullable StallSampler sampler;
 
     @Override
     public void start(Stage stage) {
+        sampler = app.arana.ui.StallSampler.startIfAsked(); // PERF-20: off unless -Darana.sampleFx asks
         // Inter before any stylesheet, then on every window's scene (ICON-01, ICON-02).
         app.arana.ui.Fonts.load();
         app.arana.ui.Fonts.install();
@@ -66,6 +74,13 @@ public final class AranaApp extends Application {
         var window = new MainWindow(stage, state);
         window.setUrlOpener(getHostServices()::showDocument);
         window.show();
+        StartupMarks.mark("window"); // PERF-19
+        window.afterFirstFrame(() -> {
+            StartupMarks.mark("first-paint");
+            java.util.logging.Logger.getLogger(AranaApp.class.getName())
+                    .info("Start-up: " + StartupMarks.line(StartupMarks.marks()));
+            startupMarks(System.getProperty(StartupMarks.PROPERTY), Platform::exit);
+        });
         this.window = window;
         List<List<String>> waiting = List.copyOf(pending);
         pending.clear();
@@ -114,6 +129,15 @@ public final class AranaApp extends Application {
         // On a later pulse, so the window has shown; the write is I/O, off the FX thread (PERF-01).
         Platform.runLater(() -> app.arana.run.Io.then(
                 () -> Files.writeString(Path.of(file), "window-shown\n"), written -> exit.run(), e -> exit.run()));
+    }
+
+    /** A measuring run (PERF-19): the marks to {@code file}, off the FX thread, then the app exits. */
+    static void startupMarks(@Nullable String file, Runnable exit) {
+        if (file == null || file.isBlank()) {
+            return;
+        }
+        String marks = StartupMarks.file(StartupMarks.marks());
+        app.arana.run.Io.then(() -> Files.writeString(Path.of(file), marks), written -> exit.run(), e -> exit.run());
     }
 
     static void aotTrain(@Nullable String flag, Runnable exit) {

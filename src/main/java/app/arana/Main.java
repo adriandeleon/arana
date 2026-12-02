@@ -40,6 +40,25 @@ public final class Main {
     /** The config folder's advisory lock (CLI-08), kept referenced so it lives as long as the process. */
     static app.arana.instance.@org.jspecify.annotations.Nullable ConfigLock configLock;
 
+    /** The settings being read while the toolkit starts (PERF-16), or null when nothing started a read. */
+    static volatile java.util.concurrent.@org.jspecify.annotations.Nullable CompletableFuture<AppState> reading;
+
+    /**
+     * Takes the settings the read started in {@link #main} gave, then starts the language they choose (INTL-14): the
+     * menus' language, the locale that formats dates and numbers as the JVM's default, and the engine's messages.
+     * Called once, from {@code AranaApp.init}, before any window.
+     */
+    static void settingsRead() {
+        var read = reading;
+        if (read != null) {
+            state = read.join();
+            reading = null;
+        }
+        Catalog.start(state.language);
+        Messages.init(Catalog.current());
+        StartupMarks.mark("prepared"); // PERF-19
+    }
+
     /** Whether {@code --no-session} asked to start without the last folder and request (CLI-04). */
     static volatile boolean noSession;
 
@@ -60,6 +79,7 @@ public final class Main {
         // CLI-09: before any AWT class loads. Arana has no tray, dock badge or AWT file handler; the tour's PNGs
         // (ImageIO) work headless too.
         System.setProperty("java.awt.headless", "true");
+        StartupMarks.mark("main"); // PERF-19
         // First: every log record and uncaught exception from here on reaches the Debug Log (DIAG-02, DIAG-04).
         DebugLog.install();
         // Before any java.net.http use: a .http request may set its own Host header, as in Editora.
@@ -73,13 +93,20 @@ public final class Main {
         DebugLog.attachFile(dir);
         // CLI-08: held for the process's life; a second Arana on this folder (--new-instance) is told it isn't alone.
         configLock = app.arana.instance.ConfigLock.take(dir);
-        state = AppState.load();
-        // INTL-14: the language chosen in Settings, else the system's when Arana has it, else English; and the
-        // locale that formats dates and numbers, as the JVM's default. The engine's messages follow the same choice.
-        Catalog.start(state.language);
-        Messages.init(Catalog.current());
-        PautaConformance
-                .exceptions(); // read and parsed here, off the FX thread: About and the Pauta window parse nothing
+        // PERF-16: the settings are read on a thread of their own, while the toolkit starts; AranaApp.init takes the
+        // result. The Pauta exceptions are read there too, so About and the Pauta window parse nothing on the FX
+        // thread.
+        reading = java.util.concurrent.CompletableFuture.supplyAsync(
+                () -> {
+                    AppState read = AppState.load();
+                    PautaConformance.exceptions();
+                    return read;
+                },
+                r -> {
+                    Thread t = new Thread(r, "arana-config-read");
+                    t.setDaemon(true);
+                    t.start();
+                });
         Application.launch(AranaApp.class);
     }
 

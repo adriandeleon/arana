@@ -116,6 +116,8 @@ Arana has had no release yet; the first will be 0.1.0 (the pom says `0.1.0-SNAPS
 
 ### Changed
 
+- **Arana starts sooner:** it reads its settings while the window toolkit starts, and its stylesheets come
+  precompiled. Typing in a query param no longer rebuilds the URL on every key.
 - **Your settings and your session are two files** in the config folder: `settings.json` holds what you choose
   in Settings, `session.json` where the window was and what was open. The first start after the change divides
   the old `state.json` and keeps it as `state.json.split.bak`.

@@ -85,7 +85,20 @@ final class Appearance {
     static String appSheet(int percent) {
         String base =
                 Objects.requireNonNull(Appearance.class.getResource(APP_CSS)).toExternalForm();
+        if (AppState.clampUiZoom(percent) == AppState.DEFAULT_UI_ZOOM) {
+            return precompiled(APP_CSS, base);
+        }
         return zoomed(base, percent, () -> Appearance.class.getResourceAsStream(APP_CSS));
+    }
+
+    /**
+     * PERF-17: the release build precompiles each stylesheet to a {@code .bss} beside it ({@link StyleCompiler}),
+     * which loads without being parsed; at 100% the window takes that one when it is there. A zoomed sheet is the
+     * {@code .css} text scaled, and a development build has no {@code .bss}: both take the {@code .css}.
+     */
+    static String precompiled(String cssResource, String cssUrl) {
+        var bss = Appearance.class.getResource(cssResource.substring(0, cssResource.length() - 4) + ".bss");
+        return bss == null ? cssUrl : bss.toExternalForm();
     }
 
     // ------------------------------------------------------------------------------------------------- zoom

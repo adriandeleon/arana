@@ -87,15 +87,18 @@ The `dist` profile, in order, all at `package`:
    Settings in the application menu). On Windows a second launcher, `arana-cli`, runs the same main class with a
    console, so `arana-cli --help`, `--version` and `arana-cli http …` print where they were typed (CLI-11).
 3. **`scripts/add-notices.sh`** copies `LICENSE` and `NOTICE` beside the app's jars (REPO-04).
-4. **`scripts/aot-train.sh`** starts the packaged app once (`-Darana.aotTrain=1`), lets the window settle
+4. **The stylesheets precompiled:** `StyleCompiler` writes a `.bss` beside `arana.css` and `ui-font.css`
+   (at `process-classes`, before the jar), which loads without being parsed; the app takes it at 100% zoom and
+   scales the `.css` at any other (PERF-17).
+5. **`scripts/aot-train.sh`** starts the packaged app once (`-Darana.aotTrain=1`), lets the window settle
    and records a JDK 25 AOT cache, `arana.aot`, into the image (REL-10). It trains with the launcher's own
    module options, which the JVM checks; a missing or stale cache is a warning and a normal, slower start.
    It needs a display (Linux: `xvfb-run`).
-5. **macOS:** `scripts/fix-mac-bundle-version.sh` writes the real version into `Info.plist` (jpackage
+6. **macOS:** `scripts/fix-mac-bundle-version.sh` writes the real version into `Info.plist` (jpackage
    refuses a 0.x version there, so it builds 0.1.0 as 1.1.0), declares `.http` as a document type so
    Finder can open one with Arana (CLI-07), and re-seals the bundle; `scripts/sign-mac-app.sh` signs it with
    a Developer ID when `ARANA_MAC_SIGN_IDENTITY` is set.
-6. **`scripts/build-installers.sh`** (with `-Dskip.installers=false`) wraps the image: a `.dmg` on macOS,
+7. **`scripts/build-installers.sh`** (with `-Dskip.installers=false`) wraps the image: a `.dmg` on macOS,
    an `.msi` on Windows (per-user, with a Start-menu entry), and on Linux a `.deb` and an `.rpm` (with the
    desktop entry, whose `StartupWMClass` groups the window under its launcher, REL-08; the deb also owns
    the AppStream metainfo and the theme icon, REL-09), a `.tar.gz` of the image, and an `.AppImage`.
@@ -105,6 +108,13 @@ The installers carry the icon from `packaging/icons/` (REPO-10) and the files in
 desktop entry, metainfo, `AppRun` and the family's public signing key, the macOS entitlements, and the
 Windows console launcher's properties.
 
-The packaged app's two hooks, both system properties: `-Darana.smokeTest=<file>` writes `window-shown` to
+**Start-up time** (PERF-19): `scripts/measure-startup.sh target/dist/Arana/bin/Arana 7` launches the packaged app
+seven times, each cold in a fresh config folder, and prints the median of each phase mark (`main`, `prepared`,
+`window`, `first-paint`, in milliseconds from the process's start; `StartupMarks`). Every start logs its marks in
+the Debug Log too. **A stall** (PERF-20): `-Darana.sampleFx` (or `ARANA_SAMPLE_FX`), empty for 500 ms or set to a
+threshold in milliseconds, logs the FX thread's stack whenever it stops answering for that long.
+
+The packaged app's hooks, all system properties: `-Darana.startupMarks=<file>` writes the phase marks there after
+the first paint, then exits; `-Darana.smokeTest=<file>` writes `window-shown` to
 the file once the window is up, then exits (`scripts/smoke-test.sh`, REL-29); `-Darana.aotTrain=1` exits
 once the window has settled. See [release.md](release.md) for the release workflow, signing and secrets.

@@ -12,7 +12,9 @@
 
 - **Pure** (most of them): JUnit Jupiter, no toolkit. Decisions are pulled into classes that need no
   JavaFX (`CommandLine`, `ConfigDir`, `Os`, `RequestForm`, `Sections`, `HttpDocument`, `Highlight`,
-  `AppState`, `PautaConformance`) so they are tested directly.
+  `AppState`, `PautaConformance`, `CommandRules`, `Questions`) so they are tested directly. When a command can run
+  is decided in `CommandRules` from a `Context` the window answers (QUAL-05), and the words of every confirmation
+  are built in `Questions`; `Dialogs.answer` answers a confirmation in a test without showing it (CONF-12).
 - **Headless FX**, tagged `@Tag("fx")`: they boot JavaFX on its built-in Headless glass platform (set in the
   pom's surefire configuration), so they need no display, no xvfb and no Monocle. Write one when toolkit
   behavior is the point; otherwise pull the decision out and test it pure.
@@ -28,6 +30,15 @@ The surefire configuration runs the tests on the class path (`useModulePath=fals
 - **No network beyond loopback.** A test that sends runs its own local server. The suite sets
   `arana.updateCheck=off` and points `arana.updateUrl` at a closed local port, so no test reaches GitHub.
 - **Run as another OS** with `Os.override(kind)` (reset it with `null`) or `-Darana.os=windows|mac|linux`.
+
+## Sweeps
+
+- `CommandSweepFxTest` runs every registered command in a real headless window, a folder open and a request
+  shown, cancelling any question it asks, and fails on one that throws (QUAL-11).
+- `SettingsWindowFxTest.everySettingSurvivesARestart` moves every switch, choice and number in Settings, saves,
+  reads the settings back from disk into a second window, and compares every control (QUAL-13).
+- `SameOnEveryOsFxTest` builds the window as Windows, macOS and Linux in turn and compares the command ids, the
+  menu bar's rows and the Settings rows (OS-03).
 
 ## Guard tests
 

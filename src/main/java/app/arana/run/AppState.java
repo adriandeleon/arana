@@ -168,7 +168,7 @@ public final class AppState {
      * {@code sideEffects}, a damaged or newer file is set aside as a backup, and a {@code state.json} from before the
      * split is divided into the two and set aside; without, as {@code --report} reads, nothing in {@code dir} moves.
      */
-    static AppState loadDir(Path dir, boolean sideEffects) {
+    public static AppState loadDir(Path dir, boolean sideEffects) {
         Path settings = dir.resolve(SETTINGS_FILE);
         Path session = dir.resolve(SESSION_FILE);
         Path legacy = dir.resolve(LEGACY_FILE);
@@ -435,7 +435,7 @@ public final class AppState {
     }
 
     /** Writes the settings and the session into {@code dir}, each its own file (SET-08), each replaced whole. */
-    synchronized void saveTo(Path dir) {
+    public synchronized void saveTo(Path dir) {
         ObjectNode all = MAPPER.valueToTree(this);
         ObjectNode settings = MAPPER.createObjectNode().put("schemaVersion", SCHEMA_VERSION);
         ObjectNode session = MAPPER.createObjectNode().put("schemaVersion", SCHEMA_VERSION);

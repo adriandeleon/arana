@@ -49,6 +49,7 @@ import app.arana.run.AppState;
 import app.arana.run.History;
 import app.arana.run.Io;
 import app.arana.run.Runner;
+import app.arana.ui.CommandRules.Rule;
 import atlantafx.base.theme.Styles;
 import com.editora.http.CurlExport;
 import com.editora.http.CurlImport;
@@ -906,54 +907,32 @@ public final class MainWindow {
 
     private void registerCommands() {
         var c = commands;
-        c.add("request.send", "Request", this::send, when(this::hasRequest, "noRequest"));
-        c.add("request.cancel", "Request", this::cancel, when(() -> running != null, "notRunning"));
-        c.add(
-                "response.backToRunAll",
-                "Response",
-                responsePane::backToRunAll,
-                when(
-                        () -> running == null && !responsePane.isShowingRunAll() && lastRunAll,
-                        () -> running != null ? "running" : "noRunAll"));
-        c.add(
-                "request.runAll",
-                "Request",
-                this::runAll,
-                when(() -> currentDoc() != null && running == null, () -> currentDoc() == null ? "noFile" : "running"));
+        c.add("request.send", "Request", this::send, rule(Rule.REQUEST));
+        c.add("request.cancel", "Request", this::cancel, rule(Rule.SENDING));
+        c.add("response.backToRunAll", "Response", responsePane::backToRunAll, rule(Rule.BACK_TO_RUN_ALL));
+        c.add("request.runAll", "Request", this::runAll, rule(Rule.FILE_IDLE));
         c.add("palette.show", "General", () -> palette().show(CommandPalette.Mode.ALL));
         c.add("palette.commands", "General", () -> palette().show(CommandPalette.Mode.COMMANDS));
         c.add("palette.requests", "General", () -> palette().show(CommandPalette.Mode.REQUESTS));
-        c.add(
-                "env.choose",
-                "Environment",
-                () -> palette().show(CommandPalette.Mode.ENVIRONMENTS),
-                when(() -> currentDoc() != null, "noFile"));
-        c.add(
-                "env.edit",
-                "Environment",
-                this::editEnvironments,
-                when(() -> currentDoc() != null || workspace != null, "noFolder"));
-        c.add("request.new", "Request", this::newRequest, when(() -> workspace != null, "noFolder"));
-        c.add("request.duplicate", "Request", this::duplicate, when(this::hasRequest, "noRequest"));
-        c.add("request.rename", "Request", requestPane::startRename, when(this::hasRequest, "noRequest"));
-        c.add("request.delete", "Request", this::deleteRequest, when(this::hasRequest, "noRequest"));
-        c.add("request.moveUp", "Request", () -> move(-1), when(this::hasRequest, "noRequest"));
-        c.add("request.moveDown", "Request", () -> move(1), when(this::hasRequest, "noRequest"));
-        c.add("request.prev", "Request", () -> step(-1), when(() -> workspace != null, "noFolder"));
-        c.add("request.next", "Request", () -> step(1), when(() -> workspace != null, "noFolder"));
-        c.add("request.focusUrl", "Request", requestPane::focusUrl, when(this::hasRequest, "noRequest"));
-        c.add("request.cycleMethod", "Request", requestPane::cycleMethod, when(this::hasRequest, "noRequest"));
+        c.add("env.choose", "Environment", () -> palette().show(CommandPalette.Mode.ENVIRONMENTS), rule(Rule.FILE));
+        c.add("env.edit", "Environment", this::editEnvironments, rule(Rule.FILE_OR_FOLDER));
+        c.add("request.new", "Request", this::newRequest, rule(Rule.FOLDER));
+        c.add("request.duplicate", "Request", this::duplicate, rule(Rule.REQUEST));
+        c.add("request.rename", "Request", requestPane::startRename, rule(Rule.REQUEST));
+        c.add("request.delete", "Request", this::deleteRequest, rule(Rule.REQUEST));
+        c.add("request.moveUp", "Request", () -> move(-1), rule(Rule.REQUEST));
+        c.add("request.moveDown", "Request", () -> move(1), rule(Rule.REQUEST));
+        c.add("request.prev", "Request", () -> step(-1), rule(Rule.FOLDER));
+        c.add("request.next", "Request", () -> step(1), rule(Rule.FOLDER));
+        c.add("request.focusUrl", "Request", requestPane::focusUrl, rule(Rule.REQUEST));
+        c.add("request.cycleMethod", "Request", requestPane::cycleMethod, rule(Rule.REQUEST));
         for (String m : Methods.ALL) {
-            c.add("method." + m, "Method", () -> requestPane.setMethod(m), when(this::hasRequest, "noRequest"));
+            c.add("method." + m, "Method", () -> requestPane.setMethod(m), rule(Rule.REQUEST));
         }
         RequestPane.Section[] rs = RequestPane.Section.values();
         for (int i = 0; i < rs.length; i++) {
             RequestPane.Section s = rs[i];
-            c.add(
-                    "request.tab." + s.name().toLowerCase(),
-                    "Request",
-                    () -> requestPane.select(s),
-                    when(this::hasRequest, "noRequest"));
+            c.add("request.tab." + s.name().toLowerCase(), "Request", () -> requestPane.select(s), rule(Rule.REQUEST));
         }
         ResponsePane.Section[] ps = ResponsePane.Section.values();
         for (int i = 0; i < ps.length; i++) {
@@ -962,21 +941,14 @@ public final class MainWindow {
                     "response.tab." + s.name().toLowerCase(),
                     "Response",
                     () -> responsePane.select(s),
-                    when(() -> responsePane.shown() != null, "noResponse"));
+                    rule(Rule.RESPONSE));
         }
-        c.add("response.copyCurl", "Response", this::copyCurl, when(() -> responsePane.shown() != null, "noResponse"));
-        c.add(
-                "response.saveBody",
-                "Response",
-                this::saveBody,
-                when(
-                        () -> responsePane.shown() != null
-                                && !responsePane.shown().result().failed(),
-                        () -> responsePane.shown() == null ? "noResponse" : "failedResponse"));
-        c.add("request.importCurl", "Request", this::importCurl, when(() -> workspace != null, "noFolder"));
-        c.add("file.new", "File", this::newFile, when(() -> workspace != null, "noFolder"));
+        c.add("response.copyCurl", "Response", this::copyCurl, rule(Rule.RESPONSE));
+        c.add("response.saveBody", "Response", this::saveBody, rule(Rule.BODY_TO_SAVE));
+        c.add("request.importCurl", "Request", this::importCurl, rule(Rule.FOLDER));
+        c.add("file.new", "File", this::newFile, rule(Rule.FOLDER));
         c.add("file.save", "File", this::saveAllForced);
-        c.add("file.reload", "File", this::reloadAll, when(() -> workspace != null, "noFolder"));
+        c.add("file.reload", "File", this::reloadAll, rule(Rule.FOLDER));
         c.add("folder.open", "File", this::chooseFolder);
         c.add("tool.sidebar", "View", this::toggleSidebar);
         c.add("view.focusSidebar", "View", () -> {
@@ -994,41 +966,21 @@ public final class MainWindow {
                 "keyboard.reset",
                 "Settings",
                 () -> palette().pick(tr("keyboard.resetPick"), bindingItems(true)),
-                when(() -> !state.keybindings.isEmpty(), "noOwnShortcuts"));
+                rule(Rule.OWN_SHORTCUTS));
         c.add("settings.theme", "Settings", () -> palette().pick(tr("theme.pick"), themeItems()));
         // WIN-12: the UI zoom. Ctrl+= and Ctrl+- stay free for a zoom of the response text (WIN-09).
-        c.add(
-                "view.uiZoomIn",
-                "View",
-                () -> zoom(Appearance.in(state.uiZoom)),
-                when(() -> state.uiZoom < AppState.MAX_UI_ZOOM, "zoomLargest"));
-        c.add(
-                "view.uiZoomOut",
-                "View",
-                () -> zoom(Appearance.out(state.uiZoom)),
-                when(() -> state.uiZoom > AppState.MIN_UI_ZOOM, "zoomSmallest"));
-        c.add(
-                "view.uiZoomReset",
-                "View",
-                () -> zoom(AppState.DEFAULT_UI_ZOOM),
-                when(() -> state.uiZoom != AppState.DEFAULT_UI_ZOOM, "zoomDefault"));
+        c.add("view.uiZoomIn", "View", () -> zoom(Appearance.in(state.uiZoom)), rule(Rule.UI_ZOOM_IN));
+        c.add("view.uiZoomOut", "View", () -> zoom(Appearance.out(state.uiZoom)), rule(Rule.UI_ZOOM_OUT));
+        c.add("view.uiZoomReset", "View", () -> zoom(AppState.DEFAULT_UI_ZOOM), rule(Rule.UI_ZOOM_RESET));
         c.add("settings.uiZoom", "Settings", () -> palette().pick(tr("zoom.pick"), zoomItems()));
         // WIN-09: the text's own zoom, the code font size every editor and the response body use, from the keyboard.
-        c.add(
-                "view.textZoomIn",
-                "View",
-                () -> setCodeFontSize(state.codeFontSize + 1),
-                when(() -> state.codeFontSize < AppState.MAX_CODE_FONT, "textLargest"));
-        c.add(
-                "view.textZoomOut",
-                "View",
-                () -> setCodeFontSize(state.codeFontSize - 1),
-                when(() -> state.codeFontSize > AppState.MIN_CODE_FONT, "textSmallest"));
+        c.add("view.textZoomIn", "View", () -> setCodeFontSize(state.codeFontSize + 1), rule(Rule.TEXT_ZOOM_IN));
+        c.add("view.textZoomOut", "View", () -> setCodeFontSize(state.codeFontSize - 1), rule(Rule.TEXT_ZOOM_OUT));
         c.add(
                 "view.textZoomReset",
                 "View",
                 () -> setCodeFontSize(AppState.DEFAULT_CODE_FONT),
-                when(() -> state.codeFontSize != AppState.DEFAULT_CODE_FONT, "textDefault"));
+                rule(Rule.TEXT_ZOOM_RESET));
         c.add("view.statusBar", "View", () -> {
             state.showStatusBar = !state.showStatusBar;
             state.saveSoon();
@@ -1044,17 +996,13 @@ public final class MainWindow {
                     status(tr(state.titleBarMenus ? "status.menusIn" : "status.menusBelow"));
                 },
                 when(() -> titleBarMenusUnavailable() == null, MainWindow::titleBarMenusReason));
-        c.add(
-                "history.show",
-                "History",
-                () -> palette().show(CommandPalette.Mode.HISTORY),
-                when(() -> currentDoc() != null, "noFile"));
-        c.add("history.clear", "History", this::clearHistory, when(() -> currentDoc() != null, "noFile"));
+        c.add("history.show", "History", () -> palette().show(CommandPalette.Mode.HISTORY), rule(Rule.FILE));
+        c.add("history.clear", "History", this::clearHistory, rule(Rule.FILE));
         c.add("settings.open", "General", this::openSettings);
         // PAL-06, QOPEN-06: the keymap's line and page moves in the palette and pickers' lists, which read them from
         // the keymap; as commands they can be rebound, and run nowhere else, so they are always greyed here.
         for (String move : List.of("nav.lineDown", "nav.lineUp", "nav.pageDown", "nav.pageUp")) {
-            c.add(move, "General", () -> {}, when(() -> false, "listsOnly"));
+            c.add(move, "General", () -> {}, rule(Rule.LISTS_ONLY));
         }
         // DOCS-08: the keyboard reference is the keybinding editor, searchable, every command with its category and
         // key.
@@ -1088,18 +1036,18 @@ public final class MainWindow {
         });
         c.add("help.debugLog", "Help", () -> debugLog().show());
         // FIND-04: Find opens the bar over the text in hand, or steps to the next match when it is open.
-        c.add("find.show", "Edit", this::find, when(() -> findTarget() != null, "noText"));
-        c.add("find.next", "Edit", () -> step(true), when(() -> openFindBar() != null, "findClosed"));
-        c.add("find.previous", "Edit", () -> step(false), when(() -> openFindBar() != null, "findClosed"));
-        c.add("debugLog.refresh", "Debug Log", () -> debugLog().refresh(), when(this::debugLogOpen, "debugLogClosed"));
-        c.add("debugLog.copy", "Debug Log", () -> debugLog().copy(), when(this::debugLogOpen, "debugLogClosed"));
-        c.add("debugLog.clear", "Debug Log", () -> debugLog().clear(), when(this::debugLogOpen, "debugLogClosed"));
-        c.add("debugLog.export", "Debug Log", () -> debugLog().export(), when(this::debugLogOpen, "debugLogClosed"));
+        c.add("find.show", "Edit", this::find, rule(Rule.TEXT));
+        c.add("find.next", "Edit", () -> step(true), rule(Rule.FIND_OPEN));
+        c.add("find.previous", "Edit", () -> step(false), rule(Rule.FIND_OPEN));
+        c.add("debugLog.refresh", "Debug Log", () -> debugLog().refresh(), rule(Rule.DEBUG_LOG));
+        c.add("debugLog.copy", "Debug Log", () -> debugLog().copy(), rule(Rule.DEBUG_LOG));
+        c.add("debugLog.clear", "Debug Log", () -> debugLog().clear(), rule(Rule.DEBUG_LOG));
+        c.add("debugLog.export", "Debug Log", () -> debugLog().export(), rule(Rule.DEBUG_LOG));
         c.add(
                 "debugLog.find",
                 "Debug Log", // the window binds Ctrl+F itself: these chords do not reach its scene
                 () -> debugLog().find(),
-                when(this::debugLogOpen, "debugLogClosed"));
+                rule(Rule.DEBUG_LOG));
         c.add(
                 "help.reportProblem",
                 "Help",
@@ -1108,28 +1056,14 @@ public final class MainWindow {
         c.add("help.releases", "Help", () -> openUrl.accept(app.arana.AppInfo.RELEASES));
         // The Body tab's buttons and rows, the rows of the header and param tables, and the Settings buttons:
         // each is a command, so the keys and the palette reach what the mouse does (KBD-01).
-        c.add("request.formatJson", "Request", requestPane::formatJson, when(this::hasRequest, "noRequest"));
-        c.add(
-                "request.bodyFromFile",
-                "Request",
-                requestPane::chooseBodyFile,
-                when(
-                        () -> hasRequest() && !requestPane.isGraphQl(),
-                        () -> hasRequest() ? "graphQlBodyFile" : "noRequest"));
+        c.add("request.formatJson", "Request", requestPane::formatJson, rule(Rule.REQUEST));
+        c.add("request.bodyFromFile", "Request", requestPane::chooseBodyFile, rule(Rule.BODY_FROM_FILE));
         for (String[] t : RequestPane.CONTENT_TYPES) {
-            c.add(
-                    "request.contentType." + t[0],
-                    "Request",
-                    () -> requestPane.setContentType(t[2]),
-                    when(this::hasRequest, "noRequest"));
+            c.add("request.contentType." + t[0], "Request", () -> requestPane.setContentType(t[2]), rule(Rule.REQUEST));
         }
-        c.add("request.removeRow", "Request", requestPane::removeFocusedRow, when(requestPane::hasFocusedRow, "noRow"));
-        c.add("request.toggleRow", "Request", requestPane::toggleFocusedRow, when(requestPane::hasFocusedRow, "noRow"));
-        c.add(
-                "edit.undo",
-                "Edit",
-                this::undo,
-                when(() -> currentDoc() != null && currentDoc().undoLabel().isPresent(), "nothingToUndo"));
+        c.add("request.removeRow", "Request", requestPane::removeFocusedRow, rule(Rule.ROW));
+        c.add("request.toggleRow", "Request", requestPane::toggleFocusedRow, rule(Rule.ROW));
+        c.add("edit.undo", "Edit", this::undo, rule(Rule.UNDO));
         // SET-06: every setting the Settings window shows has a command that flips it or asks for its value.
         c.add("settings.codeFontSize", "Settings", this::askCodeFontSize);
         c.add("view.wrapResponse", "View", () -> {
@@ -1163,7 +1097,7 @@ public final class MainWindow {
                 "trust.remove",
                 "Settings",
                 () -> palette().pick(tr("trust.pick"), trustedFolderItems()),
-                when(() -> !state.trustedFolders.isEmpty(), "noTrusted"));
+                rule(Rule.TRUSTED));
         c.add("app.quit", "General", this::quit);
     }
 
@@ -1356,6 +1290,112 @@ public final class MainWindow {
         }
     }
 
+    /**
+     * A command's gate from its rule (QUAL-05): {@link CommandRules} decides from what this window answers, and gives
+     * the reason when the command can't run.
+     */
+    private Commands.Gate rule(Rule rule) {
+        return when(() -> CommandRules.why(rule, rules) == null, () -> {
+            String why = CommandRules.why(rule, rules);
+            return why == null ? "" : why;
+        });
+    }
+
+    /** What {@link CommandRules} asks about this window, each answer read when a rule needs it. */
+    private final CommandRules.Context rules = new CommandRules.Context() {
+        @Override
+        public boolean folderOpen() {
+            return workspace != null;
+        }
+
+        @Override
+        public boolean fileOpen() {
+            return currentDoc() != null;
+        }
+
+        @Override
+        public boolean requestOpen() {
+            return hasRequest();
+        }
+
+        @Override
+        public boolean sending() {
+            return running != null;
+        }
+
+        @Override
+        public boolean responseShown() {
+            return responsePane.shown() != null;
+        }
+
+        @Override
+        public boolean responseFailed() {
+            var shown = responsePane.shown();
+            return shown != null && shown.result().failed();
+        }
+
+        @Override
+        public boolean showingRunAll() {
+            return responsePane.isShowingRunAll();
+        }
+
+        @Override
+        public boolean runAllDone() {
+            return lastRunAll;
+        }
+
+        @Override
+        public boolean graphQlRequest() {
+            return requestPane.isGraphQl();
+        }
+
+        @Override
+        public boolean rowFocused() {
+            return requestPane.hasFocusedRow();
+        }
+
+        @Override
+        public boolean findBarOpen() {
+            return openFindBar() != null;
+        }
+
+        @Override
+        public boolean textToFind() {
+            return findTarget() != null;
+        }
+
+        @Override
+        public boolean debugLogOpen() {
+            return MainWindow.this.debugLogOpen();
+        }
+
+        @Override
+        public boolean undoable() {
+            HttpDocument doc = currentDoc();
+            return doc != null && doc.undoLabel().isPresent();
+        }
+
+        @Override
+        public int uiZoom() {
+            return state.uiZoom;
+        }
+
+        @Override
+        public double codeFontSize() {
+            return state.codeFontSize;
+        }
+
+        @Override
+        public boolean ownShortcuts() {
+            return !state.keybindings.isEmpty();
+        }
+
+        @Override
+        public boolean trustedFolders() {
+            return !state.trustedFolders.isEmpty();
+        }
+    };
+
     /** TABS-10: the window's title names the open file, its folder and the app, with ● while the file is unsaved. */
     void updateTitle() {
         Workspace ws = workspace;
@@ -1535,12 +1575,7 @@ public final class MainWindow {
                     () -> HttpDocument.Stamp.of(d.path()),
                     now -> {
                         // Writing over a file another program changed throws its changes away: ask first (CONF-01).
-                        if (d.differsFrom(now)
-                                && !Dialogs.confirm(
-                                        stage,
-                                        tr("save.title"),
-                                        tr("save.replaceText", d.fileName()),
-                                        tr("save.replaceAction"))) {
+                        if (d.differsFrom(now) && !Dialogs.confirm(stage, Questions.replaceOnDisk(d.fileName()))) {
                             return;
                         }
                         var job = d.saveJob();
@@ -1570,15 +1605,8 @@ public final class MainWindow {
         if (!dirty.isEmpty()
                 && !Dialogs.confirm(
                         stage,
-                        tr("reload.title"),
-                        tr(
-                                "reload.text",
-                                String.join(
-                                        ", ",
-                                        dirty.stream()
-                                                .map(HttpDocument::fileName)
-                                                .toList())),
-                        tr("reload.action"))) {
+                        Questions.reload(
+                                dirty.stream().map(HttpDocument::fileName).toList()))) {
             return;
         }
         long generation = ++reloadGeneration;
@@ -1724,12 +1752,7 @@ public final class MainWindow {
 
     private void clearHistory() {
         HttpDocument doc = currentDoc();
-        if (doc == null
-                || !Dialogs.confirm(
-                        stage,
-                        tr("history.clearTitle"),
-                        tr("history.clearText", doc.fileName()),
-                        tr("history.clearAction"))) {
+        if (doc == null || !Dialogs.confirm(stage, Questions.clearHistory(doc.fileName()))) {
             return;
         }
         history.clear(doc);
@@ -1904,11 +1927,7 @@ public final class MainWindow {
         if (doc == null || l == null) {
             return;
         }
-        if (!Dialogs.confirm(
-                stage,
-                tr("request.deleteTitle"),
-                tr("request.deleteText", Sections.title(l), doc.fileName()),
-                tr("request.deleteAction"))) {
+        if (!Dialogs.confirm(stage, Questions.deleteRequest(Sections.title(l), doc.fileName()))) {
             return;
         }
         doc.deleteRequest(index);
@@ -2632,7 +2651,7 @@ public final class MainWindow {
     }
 
     /** Runs {@code work} once, after the window's first frame has been laid out (PERF-15). */
-    private void afterFirstFrame(Runnable work) {
+    public void afterFirstFrame(Runnable work) {
         var once = new Runnable() {
             boolean done;
 
@@ -2771,11 +2790,7 @@ public final class MainWindow {
             try {
                 d.save(); // the last save may run on the FX thread: no frame is left to draw (PERF-01)
             } catch (IOException e) {
-                if (!Dialogs.confirm(
-                        stage,
-                        tr("quit.title"),
-                        tr("quit.saveFailed", d.fileName(), e.getMessage()),
-                        tr("quit.anyway"))) {
+                if (!Dialogs.confirm(stage, Questions.quitAnyway(d.fileName(), String.valueOf(e.getMessage())))) {
                     quitAsked = false;
                     return;
                 }
@@ -2909,7 +2924,7 @@ public final class MainWindow {
                 .filter(javafx.stage.Window::isFocused)
                 .findFirst()
                 .orElse(stage);
-        if (!Dialogs.confirm(owner, tr("trust.stopTitle"), tr("trust.stopText", folder), tr("trust.stopAction"))) {
+        if (!Dialogs.confirm(owner, Questions.stopTrusting(folder))) {
             return false;
         }
         state.trustedFolders.remove(folder);

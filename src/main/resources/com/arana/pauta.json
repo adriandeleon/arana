@@ -2,14 +2,6 @@
   "template": false,
   "exceptions": [
     {
-      "rule": "OS-03",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/same-on-every-os/#os-03",
-      "kind": "pending",
-      "reason": "Nothing yet checks that commands and settings are the same on Windows, macOS and Linux.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "DOCS-03",
       "level": "SHOULD",
       "url": "https://pauta-project.dev/6.2.0/documentation/#docs-03",
@@ -31,70 +23,6 @@
       "url": "https://pauta-project.dev/6.2.0/documentation/#docs-18",
       "kind": "pending",
       "reason": "The README's and the website's screenshots come from the real window, in light and dark, but at normal rather than double resolution.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "QUAL-05",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/quality/#qual-05",
-      "kind": "pending",
-      "reason": "The rules for when a command is enabled live inside the window code and aren't tested yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "QUAL-11",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/quality/#qual-11",
-      "kind": "pending",
-      "reason": "No test yet runs every command in a real window, so a broken command can ship unnoticed.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "QUAL-13",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/quality/#qual-13",
-      "kind": "pending",
-      "reason": "No test yet checks that every setting survives a restart.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "PERF-09",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/performance/#perf-09",
-      "kind": "pending",
-      "reason": "Typing in a query param rebuilds the whole URL on each keystroke, which does more work than needed.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "PERF-16",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/performance/#perf-16",
-      "kind": "pending",
-      "reason": "Settings are read only after the window toolkit starts, so start-up waits for them.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "PERF-17",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/performance/#perf-17",
-      "kind": "pending",
-      "reason": "Stylesheets aren't precompiled yet, so start-up spends time parsing them.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "PERF-19",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/performance/#perf-19",
-      "kind": "pending",
-      "reason": "Start-up time isn't measured yet, so slowdowns can go unnoticed.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "PERF-20",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/performance/#perf-20",
-      "kind": "pending",
-      "reason": "There is no way yet to sample what the interface is doing when the app stalls.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
@@ -223,14 +151,6 @@
       "url": "https://pauta-project.dev/6.2.0/templates/command-palette/#pal-08",
       "kind": "pending",
       "reason": "The palette's help key opens the command on the website's keybindings page, which doesn't serve a page per version yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "CONF-12",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/templates/confirm-dialog/#conf-12",
-      "kind": "pending",
-      "reason": "Confirmation questions can't be tested without a screen yet.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
