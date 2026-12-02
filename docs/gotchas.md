@@ -74,6 +74,13 @@ Things that cost real time and do not announce themselves.
 - **A confirmation's default is Cancel.** `Dialogs#confirm` makes the red action never the default
   button; Enter keeps what is there.
 
+## Lists and trees
+
+- **A cell that builds its graphic in `updateItem` shows it through `Cells.show`** (or calls
+  `Cells.styleNow` at the end). Selecting a cell makes JavaFX call `updateItem` again from the layout pass,
+  after that pulse's CSS (JDK-8145588); labels made there have no skin, so the selected row is drawn
+  empty until another pulse comes, and a snapshot taken first shows it empty. `SelectedRowFxTest` checks it.
+
 ## The tour
 
 - **`-Darana.tour=<dir>` quits when it is done.** It drives the app through its commands on the real

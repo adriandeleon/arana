@@ -1097,11 +1097,14 @@ public final class RequestPane extends VBox {
         @Override
         protected void updateItem(String item, boolean empty) {
             super.updateItem(item, empty);
-            setText(null);
-            setGraphic(empty || item == null ? null : Methods.badge(item));
-            if (!empty && item != null) {
-                ((Label) getGraphic()).setText(item);
+            if (empty || item == null) {
+                setText(null);
+                setGraphic(null);
+                return;
             }
+            var badge = Methods.badge(item);
+            badge.setText(item);
+            Cells.show(this, badge);
         }
     }
 }

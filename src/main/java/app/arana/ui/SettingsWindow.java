@@ -1023,6 +1023,7 @@ final class SettingsWindow {
             if (!search.getText().isBlank() && !pageHits.getOrDefault(page, true)) {
                 getStyleClass().add("no-match");
             }
+            Cells.styleNow(this);
         }
     }
 }

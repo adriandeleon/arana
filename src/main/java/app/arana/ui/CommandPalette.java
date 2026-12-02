@@ -438,8 +438,7 @@ public final class CommandPalette extends StackPane {
                 said.append(", ").append(it.shortcut());
             }
             row.setAccessibleText(said.toString());
-            setText(null);
-            setGraphic(row);
+            Cells.show(this, row);
         }
     }
 }

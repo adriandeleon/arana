@@ -168,8 +168,7 @@ final class MessageLogView {
             var row = new HBox(10, time, text);
             row.setAccessibleText(time.getText() + " " + entry.text()); // the row reads as its message (ACC-01)
             row.setAlignment(Pos.TOP_LEFT);
-            setText(null);
-            setGraphic(row);
+            Cells.show(this, row);
         }
     }
 }

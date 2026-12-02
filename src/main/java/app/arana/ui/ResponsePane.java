@@ -575,8 +575,7 @@ public final class ResponsePane extends StackPane {
             ms.getStyleClass().addAll(Styles.TEXT_MUTED, Styles.TEXT_SMALL, "mono");
             var row = new HBox(10, mark, code, name, path, spacer, tl, ms);
             row.setAlignment(Pos.CENTER_LEFT);
-            setText(null);
-            setGraphic(row);
+            Cells.show(this, row);
         }
     }
 }

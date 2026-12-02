@@ -134,6 +134,9 @@ Arana has had no release yet; the first will be 0.1.0 (the pom says `0.1.0-SNAPS
 
 ### Fixed
 
+- **A row you select shows its text at once.** In the sidebar, the command palette, history, Run All, the
+  message log and Settings, a newly selected row could show its highlight with no text for about half a
+  second, and screenshots taken at that moment showed it empty.
 - Opening a file or folder from a chooser, and quitting, are now covered by tests that drive the real
   window; the build fails below 90% of lines and methods covered.
 - **Large `.http` files no longer make typing or sending stutter.** An edit lays out only the requests it

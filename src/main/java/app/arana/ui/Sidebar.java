@@ -253,7 +253,7 @@ public final class Sidebar extends VBox {
                 var row = new HBox(6, icon, label, dirty);
                 row.setAlignment(Pos.CENTER_LEFT);
                 row.setAccessibleText(entry.doc().isDirty() ? tr("sidebar.unsaved", name) : name); // ACC-01
-                setGraphic(row);
+                Cells.show(this, row);
             } else {
                 HttpLayout.Layout l = entry.doc().request(entry.index());
                 if (l == null) {
@@ -268,7 +268,7 @@ public final class Sidebar extends VBox {
                 var row = new HBox(8, badge, title, spacer);
                 row.setAlignment(Pos.CENTER_LEFT);
                 row.setAccessibleText(l.request().method() + " " + title.getText()); // ACC-01
-                setGraphic(row);
+                Cells.show(this, row);
             }
         }
     }
