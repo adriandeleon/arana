@@ -116,6 +116,13 @@ Arana has had no release yet; the first will be 0.1.0 (the pom says `0.1.0-SNAPS
 
 ### Changed
 
+- **Help → Keyboard shortcuts (`F1`) opens Settings → Keyboard,** where every command is listed with its category
+  and key, searchable and changeable. The palette's list of commands is still `Ctrl+Shift+P`.
+- **About shows an available update in bold amber,** "up to date" in green and a failed check in red.
+- **Deleting a request and clearing a file's history say they can't be undone.**
+- **Tooltips appear sooner,** after 400 ms everywhere.
+- **A second Arana on the same config folder** (`--new-instance`) warns that the settings each saves may overwrite
+  the other's.
 - **The gear at the top right opens Settings,** in place of the theme button. The theme is in Settings →
   Appearance, in the View menu and on `Ctrl+Alt+T`.
 

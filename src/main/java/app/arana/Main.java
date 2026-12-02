@@ -37,6 +37,9 @@ public final class Main {
     /** The saved state, read before launch so the FX thread reads no file (PERF-01). */
     static volatile AppState state = new AppState();
 
+    /** The config folder's advisory lock (CLI-08), kept referenced so it lives as long as the process. */
+    static app.arana.instance.@org.jspecify.annotations.Nullable ConfigLock configLock;
+
     /** Whether {@code --new-instance} asked for a second process: it then neither hands off nor listens. */
     static volatile boolean newInstance;
 
@@ -51,6 +54,9 @@ public final class Main {
     private Main() {}
 
     public static void main(String[] args) {
+        // CLI-09: before any AWT class loads. Arana has no tray, dock badge or AWT file handler; the tour's PNGs
+        // (ImageIO) work headless too.
+        System.setProperty("java.awt.headless", "true");
         // First: every log record and uncaught exception from here on reaches the Debug Log (DIAG-02, DIAG-04).
         DebugLog.install();
         // Before any java.net.http use: a .http request may set its own Host header, as in Editora.
@@ -62,6 +68,8 @@ public final class Main {
         Path dir = AppState.configDir();
         ConfigDir.migrateDefault(dir); // the first run after the move to ~/.arana copies ~/.config/arana (SET-07)
         DebugLog.attachFile(dir);
+        // CLI-08: held for the process's life; a second Arana on this folder (--new-instance) is told it isn't alone.
+        configLock = app.arana.instance.ConfigLock.take(dir);
         state = AppState.load();
         // INTL-14: the language chosen in Settings, else the system's when Arana has it, else English; and the
         // locale that formats dates and numbers, as the JVM's default. The engine's messages follow the same choice.

@@ -289,10 +289,6 @@ final class Dialogs {
         alert.showAndWait();
     }
 
-    /**
-     * Edits {@code http-client.env.json} and {@code http-client.private.env.json} in {@code dir} — the same files,
-     * in the same folder, Editora reads. Saves only valid JSON; an empty private file is not created.
-     */
     /** The two env files of a folder, as text. */
     record EnvTexts(Path dir, String publicJson, String privateJson) {
         /**

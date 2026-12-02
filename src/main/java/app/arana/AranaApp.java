@@ -78,6 +78,10 @@ public final class AranaApp extends Application {
                 () -> java.util.Optional.ofNullable(folderFrom(Main.folders, state)),
                 folder -> folder.ifPresent(window::openFolder),
                 e -> {});
+        app.arana.instance.ConfigLock lock = Main.configLock;
+        if (lock != null && !lock.alone()) {
+            window.warnAtStart(app.arana.i18n.Catalog.tr("status.sharedConfig")); // CLI-08
+        }
         if (Os.isMac()) {
             MacOpenFiles.install(this::handOff); // a .http file opened from Finder (CLI-07)
         }

@@ -51,15 +51,14 @@ final class AboutDialog {
         // ABOUT-02: the update check's last answer, whatever it was, kept current while About is open; a newer
         // release links its page.
         var update = new Label(updates.summary());
-        update.getStyleClass().add(Styles.TEXT_MUTED);
         var getIt = link(commands, tr("about.download"), "help.releases");
-        getIt.setVisible(updates.state() == UpdateCoordinator.State.AVAILABLE);
-        getIt.setManaged(getIt.isVisible());
         Runnable onUpdate = () -> {
             update.setText(updates.summary());
+            update.getStyleClass().setAll("label", updateStyle(updates.state()));
             getIt.setVisible(updates.state() == UpdateCoordinator.State.AVAILABLE);
             getIt.setManaged(getIt.isVisible());
         };
+        onUpdate.run();
         updates.addListener(onUpdate);
         dialog.setOnHidden(e -> updates.removeListener(onUpdate)); // a closed About leaves no listener (PERF-13)
         var updateRow = new javafx.scene.layout.HBox(8, update, getIt);
@@ -110,5 +109,18 @@ final class AboutDialog {
     /** Shows the dialog, modal to its window, without blocking the caller. */
     void show() {
         dialog.show();
+    }
+
+    /**
+     * ABOUT-10: an available update stands out, bold in amber, a colour nothing else in About uses; up to date is
+     * green, a failed check red, and the rest (never checked, checking) muted. The links keep the accent.
+     */
+    static String updateStyle(UpdateCoordinator.State state) {
+        return switch (state) {
+            case AVAILABLE -> "about-update-available";
+            case UP_TO_DATE -> "about-update-current";
+            case FAILED -> "about-update-failed";
+            case NEVER, CHECKING -> "about-update-muted";
+        };
     }
 }

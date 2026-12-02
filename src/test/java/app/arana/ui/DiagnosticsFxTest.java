@@ -146,6 +146,24 @@ class DiagnosticsFxTest {
         assertEquals(expected, rows);
     }
 
+    /** DOCS-08: Help › Keyboard shortcuts opens the keybinding editor, Settings at its Keyboard page, searchable. */
+    @Test
+    void keyboardShortcutsOpensSettingsAtTheKeyboardPage() throws Exception {
+        FxTestSupport.run(() -> window.commands().run("help.shortcuts"));
+        SettingsWindow settings = FxTestSupport.call(() -> window.settingsWindow());
+        assertNotNull(settings);
+        assertEquals(
+                SettingsWindow.Page.KEYBOARD,
+                FxTestSupport.call(() -> settings.sidebar().getSelectionModel().getSelectedItem()));
+        // Again with Settings open on another page: it comes forward at Keyboard.
+        FxTestSupport.run(() -> settings.sidebar().getSelectionModel().select(SettingsWindow.Page.APPEARANCE));
+        FxTestSupport.run(() -> window.commands().run("help.shortcuts"));
+        assertEquals(
+                SettingsWindow.Page.KEYBOARD,
+                FxTestSupport.call(() -> settings.sidebar().getSelectionModel().getSelectedItem()));
+        FxTestSupport.run(() -> settings.stage().close());
+    }
+
     /** DIAG-03: a modeless window with Refresh, Copy, Clear, Export and Report a Problem. */
     @Test
     void theDebugLogIsAModelessWindowWithItsFiveActions() throws Exception {

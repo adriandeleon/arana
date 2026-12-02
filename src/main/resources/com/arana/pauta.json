@@ -18,27 +18,11 @@
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
-      "rule": "DOCS-08",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/documentation/#docs-08",
-      "kind": "pending",
-      "reason": "Help's keyboard reference lists only the commands available right now, not every key.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "DOCS-13",
       "level": "SHOULD",
       "url": "https://pauta-project.dev/6.2.0/documentation/#docs-13",
       "kind": "pending",
       "reason": "Design choices, such as the vendored text viewer, have no written decision records yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "DOCS-15",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/documentation/#docs-15",
-      "kind": "pending",
-      "reason": "Two code comments are misplaced and document nothing.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
@@ -111,14 +95,6 @@
       "url": "https://pauta-project.dev/6.2.0/performance/#perf-20",
       "kind": "pending",
       "reason": "There is no way yet to sample what the interface is doing when the app stalls.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "KBD-04",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/keyboard/#kbd-04",
-      "kind": "pending",
-      "reason": "Commands that can't run right now are hidden from the palette instead of grayed with a reason.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
@@ -250,14 +226,6 @@
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
-      "rule": "TBAR-14",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/toolbars-and-tooltips/#tbar-14",
-      "kind": "pending",
-      "reason": "Tooltips appear after JavaFX's default delay rather than one shorter, app-wide delay.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "TABS-10",
       "level": "SHOULD",
       "url": "https://pauta-project.dev/6.2.0/tabs-and-panels/#tabs-10",
@@ -314,14 +282,6 @@
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
-      "rule": "CLI-03",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/command-line/#cli-03",
-      "kind": "pending",
-      "reason": "There is no --new-instance flag; every launch already starts its own copy.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "CLI-04",
       "level": "SHOULD",
       "url": "https://pauta-project.dev/6.2.0/command-line/#cli-04",
@@ -338,27 +298,11 @@
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
-      "rule": "CLI-08",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/command-line/#cli-08",
-      "kind": "pending",
-      "reason": "Two copies using the same config folder don't know about each other and can overwrite each other's settings.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "CLI-09",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/command-line/#cli-09",
-      "kind": "pending",
-      "reason": "Java's desktop toolkit isn't kept headless at start-up, which can add start-up cost.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "INTL-04",
       "level": "SHOULD",
       "url": "https://pauta-project.dev/6.2.0/i18n/#intl-04",
       "kind": "pending",
-      "reason": "The layout hasn't been checked in other languages, since only English exists.",
+      "reason": "The layout hasn't been checked in every language at 1024 px wide yet.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
@@ -366,7 +310,7 @@
       "level": "SHOULD",
       "url": "https://pauta-project.dev/6.2.0/templates/command-palette/#pal-10",
       "kind": "pending",
-      "reason": "The palette is a little wider and taller than standard, and its prompt is fixed English text.",
+      "reason": "The palette is wider and taller than the template's 620 px and 8 rows, and its prompt doesn't read \"Run command…\".",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
@@ -431,22 +375,6 @@
       "url": "https://pauta-project.dev/6.2.0/templates/quick-open/#qopen-10",
       "kind": "pending",
       "reason": "Go to Request opens a blank list when there are no requests, with no message saying so.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "ABOUT-10",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/templates/about/#about-10",
-      "kind": "pending",
-      "reason": "About says when a newer version is available and links its page, but doesn't highlight the line yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "CONF-10",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/templates/confirm-dialog/#conf-10",
-      "kind": "pending",
-      "reason": "Deleting a request doesn't warn that it can't be undone.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {

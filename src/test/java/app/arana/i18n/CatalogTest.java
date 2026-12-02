@@ -145,6 +145,18 @@ class CatalogTest {
         }
     }
 
+    /** CONF-10: only an action that can't be taken back says so: deleting a request and clearing a history. */
+    @Test
+    void onlyWhatCantBeUndoneSaysSo() {
+        var says = new TreeSet<String>();
+        Catalog.bundle("en").forEach((k, v) -> {
+            if (v.contains("This cannot be undone.")) {
+                says.add(k);
+            }
+        });
+        assertEquals(Set.of("request.deleteText", "history.clearText"), says);
+    }
+
     /** INTL-13: a chord's modifiers are never translated. */
     @Test
     void noCatalogTranslatesAModifier() {

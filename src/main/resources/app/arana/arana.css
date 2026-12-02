@@ -418,6 +418,26 @@
     -fx-text-fill: -state-warn;
 }
 
+/* ---- tooltips (TBAR-14): one show delay for every tooltip the app makes ------------------------------------ */
+.tooltip {
+    -fx-show-delay: 400ms;
+}
+
+/* ---- About's update line (ABOUT-10): amber is this line's alone; the links keep the accent --------------------- */
+.about-update-available {
+    -fx-text-fill: -state-warn;
+    -fx-font-weight: bold;
+}
+.about-update-current {
+    -fx-text-fill: -state-ok;
+}
+.about-update-failed {
+    -fx-text-fill: -state-error;
+}
+.about-update-muted {
+    -fx-text-fill: -color-fg-muted;
+}
+
 /* ---- focus ring (KBD-16, ICON-12) ------------------------------------------------------------------------
    One layer for every control, drawn in the -focus-ring color (on .root above) only for keyboard focus: 3:1 or
    better on every surface in both themes (StyleContrastTest). Keep this block LAST: rules of equal specificity are

@@ -290,10 +290,10 @@ public final class MainWindow {
         return bar;
     }
 
-    /** Full screen has no title bar: the menus become an ordinary row, and go back on the way out. */
     /** The menu bar, built again when the chords change: its rows show them. */
     private javafx.scene.control.MenuBar menuBar;
 
+    /** Full screen has no title bar: the menus become an ordinary row, and go back on the way out. */
     private void placeHeaderBar(boolean fullScreen) {
         var header = headerBar;
         if (header == null) {
@@ -547,13 +547,13 @@ public final class MainWindow {
     /** Whether macOS's application menu has About and Settings already: it is installed once. */
     private boolean appMenuInstalled;
 
+    /** The time between the tour's steps: long enough for a send and a screenshot; the test runs it faster. */
+    long tourStepMillis = 1100;
+
     /**
      * A scripted walk through the app that saves a screenshot at each step to {@code dir}, then quits: a smoke
      * test of the real window ({@code -Darana.tour=DIR}). It drives the app through its commands, as keys would.
      */
-    /** The time between the tour's steps: long enough for a send and a screenshot; the test runs it faster. */
-    long tourStepMillis = 1100;
-
     public void runTour(Path dir) {
         List<Runnable> steps = List.of(
                 () -> shot(dir, "1-request"),
@@ -757,9 +757,9 @@ public final class MainWindow {
     }
 
     private javafx.scene.layout.VBox topArea;
+    /** How links to the web are opened (the application's host services). */
     private java.util.function.Consumer<String> openUrl = url -> {};
 
-    /** How links to the web are opened (the application's host services). */
     /** What the end of the quit runs: the toolkit's exit; a test that quits a window keeps the toolkit up. */
     private Runnable onExit = Platform::exit;
 
@@ -1002,7 +1002,9 @@ public final class MainWindow {
                 when(() -> currentDoc() != null, "noFile"));
         c.add("history.clear", "History", this::clearHistory, when(() -> currentDoc() != null, "noFile"));
         c.add("settings.open", "General", this::openSettings);
-        c.add("help.shortcuts", "Help", () -> palette().show(CommandPalette.Mode.COMMANDS));
+        // DOCS-08: the keyboard reference is the keybinding editor, searchable, every command with its category and
+        // key.
+        c.add("help.shortcuts", "Help", () -> openSettingsAt(SettingsWindow.Page.KEYBOARD));
         // About and the Pauta window (ABOUT-01, PWIN-01), and the pages their links open: each a command, so the
         // palette reaches them (KBD-01, PWIN-04).
         c.add("help.about", "Help", () -> new AboutDialog(commands, environment(), stage, updates).show());
@@ -2086,6 +2088,18 @@ public final class MainWindow {
     /** The Settings window while it is open, so an import can show what it changed. */
     private @Nullable SettingsWindow settingsWindow;
 
+    /** Settings, open at {@code page}: brought forward when it is open already. */
+    private void openSettingsAt(SettingsWindow.Page page) {
+        if (settingsWindow == null) {
+            openSettings();
+        }
+        SettingsWindow window = settingsWindow;
+        if (window != null) {
+            window.sidebar().getSelectionModel().select(page);
+            window.stage().toFront();
+        }
+    }
+
     private void openSettings() {
         var window = new SettingsWindow(stage, state, commands, new SettingsWindow.Hooks() {
             @Override
@@ -2455,6 +2469,11 @@ public final class MainWindow {
 
     private void status(String text) {
         echo(text, MessageLog.Severity.INFO);
+    }
+
+    /** A warning the app has before the window is up, such as a shared config folder (CLI-08). */
+    public void warnAtStart(String text) {
+        warn(text);
     }
 
     private void warn(String text) {
