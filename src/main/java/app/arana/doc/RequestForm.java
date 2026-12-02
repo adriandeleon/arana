@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
 
+import com.editora.http.GraphQl;
 import com.editora.http.HttpFile;
 import com.editora.http.HttpLayout;
 import org.jspecify.annotations.Nullable;
@@ -166,6 +167,29 @@ public final class RequestForm {
     /** Writes this form over request {@code l}'s lines in {@code doc}. */
     public void writeTo(HttpDocument doc, HttpLayout.Layout l) {
         doc.replaceLines(l.requestLine(), l.bodyEnd(), render());
+    }
+
+    // ------------------------------------------------------------------------------------------------ graphql
+
+    /** Whether this is a GraphQL request ({@code GRAPHQL <url>}): its body is the query, then its variables. */
+    public boolean isGraphQl() {
+        return GraphQl.is(method);
+    }
+
+    /** A GraphQL body's two parts; {@code variables} is empty when there are none. */
+    public record GraphQlBody(String query, String variables) {}
+
+    /** The query and the variables of the body, split as the engine splits them when it sends the request. */
+    public GraphQlBody graphQl() {
+        GraphQl.Split s = GraphQl.split(body);
+        return new GraphQlBody(s.query(), s.variables() == null ? "" : s.variables());
+    }
+
+    /** Sets the body to {@code query}, then a blank line and {@code variables} when there are any. */
+    public void setGraphQl(String query, String variables) {
+        String q = query.stripTrailing();
+        String v = variables.strip();
+        body = v.isEmpty() ? q : q + "\n\n" + v;
     }
 
     // ------------------------------------------------------------------------------------------------- params

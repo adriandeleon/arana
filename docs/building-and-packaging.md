@@ -50,7 +50,7 @@ echo server first: the tour sends the demo's requests.
 
 | Artifact | Version | Why vendored |
 |---|---|---|
-| `io.github.adriandeleon:editora-http` | 0.1.1 (`editora-http.version`) | The `.http` engine shared with Editora, pinned to a release |
+| `io.github.adriandeleon:editora-http` | 0.2.0 (`editora-http.version`) | The `.http` engine shared with Editora, pinned to a release |
 | `io.github.adriandeleon:richtextfx` | 0.11.7-inlay.4 | Editora's RichTextFX fork, for the highlighted response bodies |
 | `io.github.adriandeleon:flowless` | 0.7.4-editora.1 | The Flowless fork that RichTextFX fork needs |
 

@@ -128,6 +128,7 @@
 .method-put     { -fx-text-fill: -color-warning-fg; }
 .method-patch   { -fx-text-fill: -arana-purple; }
 .method-delete  { -fx-text-fill: -color-danger-fg; }
+.method-graphql { -fx-text-fill: -arana-purple; }
 .method-head, .method-options, .method-other { -fx-text-fill: -color-fg-muted; }
 .method-combo {
     -fx-pref-width: 110px;

@@ -60,3 +60,23 @@ Content-Type: application/json
 
 <@ ./bodies/template.json
 --sample-boundary--
+
+### GraphQL query with variables
+GRAPHQL https://example.test/graphql
+Authorization: Bearer {{token}}
+
+query User($id: ID!) {
+  # a comment the engine skips
+  user(id: $id) { name }
+}
+
+{
+  "id": "{{userId}}"
+}
+
+### GraphQL shorthand query
+GRAPHQL https://example.test/graphql
+
+{
+  users { id }
+}

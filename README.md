@@ -26,6 +26,8 @@ Built to [Pauta (the adl desktop apps guidelines)](https://pauta-project.dev/), 
 
 - **A form over the file.** Each request's params, headers, body, auth, options and scripts in a tab
   (`Ctrl+1` … `Ctrl+7`); only the lines an edit touches are rewritten.
+- **GraphQL queries and mutations.** A `GRAPHQL` request's Query tab shows the query above its variables;
+  it is sent as a JSON `POST`.
 - **Send, cancel, Run All.** `Ctrl+Enter` sends, `Esc` cancels, `Ctrl+Shift+Enter` runs every request in the
   file with its checks and handlers, the results in one list.
 - **Environments** from `http-client.env.json` and `http-client.private.env.json`, chosen per file

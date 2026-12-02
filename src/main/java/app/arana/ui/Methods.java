@@ -10,6 +10,12 @@ public final class Methods {
 
     public static final List<String> COMMON = List.of("GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS");
 
+    /** A GraphQL request: its query is sent as a JSON {@code POST} by the engine. */
+    public static final String GRAPHQL = "GRAPHQL";
+
+    /** What the method list offers: the HTTP methods, then GraphQL. */
+    public static final List<String> ALL = List.of("GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS", GRAPHQL);
+
     private Methods() {}
 
     public static Label badge(String method) {
@@ -26,8 +32,9 @@ public final class Methods {
                 switch (m) {
                     case "DELETE" -> "DEL";
                     case "OPTIONS" -> "OPT";
+                    case GRAPHQL -> "GQL";
                     default -> m.length() > 5 ? m.substring(0, 5) : m;
                 });
-        label.getStyleClass().add("method-" + (COMMON.contains(m) ? m.toLowerCase(Locale.ROOT) : "other"));
+        label.getStyleClass().add("method-" + (ALL.contains(m) ? m.toLowerCase(Locale.ROOT) : "other"));
     }
 }

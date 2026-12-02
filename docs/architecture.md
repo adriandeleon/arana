@@ -97,7 +97,7 @@ engine, `mvn install` a snapshot in `../editora-http` and pass `-Deditora-http.v
   find field to the bar. The Debug Log window binds `Ctrl+F` itself (`debugLog.find`).
 - `AboutDialog`, `PautaWindow`, `PautaPage` (generates `docs/pauta.md`): after Pauta's templates.
 - `FxBatcher`: hands items from other threads to the FX thread in batches at least 16 ms apart.
-- `Icons`, `Methods`: names for icon-only buttons, colored method badges.
+- `Icons`, `Methods`: names for icon-only buttons, colored method badges (`GRAPHQL` among them).
 
 ## How things flow
 
