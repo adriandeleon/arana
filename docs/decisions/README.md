@@ -9,6 +9,9 @@ escape hatch (Pauta DOCS-13). A Pauta `deviation` in `pauta.json` links its reco
 
 ## Records
 
-None yet. Choices waiting for one: the vendored RichTextFX and Flowless forks in `m2-repo/`, the pinned
-and vendored `editora-http` release, and sharing Editora's history files by default. List each record
-here as it is added: number, title, status.
+| # | Title | Status |
+|---|---|---|
+| [0001](0001-save-as-you-type-instead-of-crash-snapshots.md) | Save as you type instead of crash snapshots (a deviation from DIAG-08) | accepted |
+
+Choices still waiting for one: the vendored RichTextFX and Flowless forks in `m2-repo/`, the pinned and vendored
+`editora-http` release, and sharing Editora's history files by default.

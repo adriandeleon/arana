@@ -146,22 +146,6 @@
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
-      "rule": "WIN-08",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/window-shell/#win-08",
-      "kind": "pending",
-      "reason": "The window's position and maximized state aren't restored on the next launch yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "WIN-09",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/window-shell/#win-09",
-      "kind": "pending",
-      "reason": "The response text can't be zoomed from the keyboard yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "ICON-04",
       "level": "SHOULD",
       "url": "https://pauta-project.dev/6.2.0/icons-and-color/#icon-04",
@@ -202,43 +186,11 @@
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
-      "rule": "TABS-10",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/tabs-and-panels/#tabs-10",
-      "kind": "pending",
-      "reason": "The window title names the folder and the app but not the open file, and doesn't mark unsaved changes.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "TABS-15",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/tabs-and-panels/#tabs-15",
-      "kind": "pending",
-      "reason": "Whether the sidebar was open isn't remembered; it always reopens shown.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "TABS-19",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/tabs-and-panels/#tabs-19",
-      "kind": "pending",
-      "reason": "Hiding the sidebar while it has focus doesn't return focus to where you were.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "MENU-18",
       "level": "SHOULD",
       "url": "https://pauta-project.dev/6.2.0/menus/#menu-18",
       "kind": "pending",
       "reason": "Menu rows and popups don't use the family's spacing, rounded corners and shadow yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "SET-08",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/settings/#set-08",
-      "kind": "pending",
-      "reason": "Preferences and window/session state share one file, so they can't be reset separately.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
@@ -253,25 +205,9 @@
       "rule": "DIAG-08",
       "level": "SHOULD",
       "url": "https://pauta-project.dev/6.2.0/diagnostics/#diag-08",
-      "kind": "pending",
-      "reason": "Unsaved edits aren't snapshotted, so nothing is offered back after a crash.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "CLI-04",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/command-line/#cli-04",
-      "kind": "pending",
-      "reason": "There is no --no-session flag; the app always reopens your last folder and request.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "CLI-06",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/command-line/#cli-06",
-      "kind": "pending",
-      "reason": "Only one folder opens from the command line; extra files you name are ignored.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
+      "kind": "deviation",
+      "reason": "Arana saves every edit to its file within about a second, so there is no unsaved work to snapshot and offer back after a crash.",
+      "link": "https://github.com/adriandeleon/arana/blob/master/docs/decisions/0001-save-as-you-type-instead-of-crash-snapshots.md"
     },
     {
       "rule": "INTL-04",

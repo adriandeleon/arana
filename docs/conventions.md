@@ -65,8 +65,9 @@ fits better than a question (removing a header row), record one instead (`HttpDo
 
 ## Settings
 
-- Arana's own settings are public fields of `run/AppState` with their defaults, saved to `state.json` in
-  the config folder. A new field gets its range in `AppState.clamped()`, which corrects every value as the file is read
+- Arana's own settings are public fields of `run/AppState` with their defaults, saved to `settings.json` in
+  the config folder; a field that is session rather than a choice (where the window was, what was open) goes in
+  `AppState.SESSION_KEYS` too, and is saved to `session.json` (SET-08). A new field gets its range in `AppState.clamped()`, which corrects every value as the file is read
   (SET-11), and a schema change bumps
   `AppState.SCHEMA_VERSION` with a step in `AppState.MIGRATIONS` (the identity step for a purely additive
   field).

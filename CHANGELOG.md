@@ -116,6 +116,18 @@ Arana has had no release yet; the first will be 0.1.0 (the pom says `0.1.0-SNAPS
 
 ### Changed
 
+- **Your settings and your session are two files** in the config folder: `settings.json` holds what you choose
+  in Settings, `session.json` where the window was and what was open. The first start after the change divides
+  the old `state.json` and keeps it as `state.json.split.bak`.
+- **The window comes back where it was:** its size, its place (on a screen that is still there) and whether it
+  was maximized, with the sidebar shown or hidden as you left it.
+- **The window's title names the open file,** then the folder and Arana, with `●` while the file has unsaved
+  edits.
+- **Zoom the text** of the request, the scripts and the response with `Ctrl+=`, `Ctrl+-` and `Ctrl+0` (`Cmd` on
+  macOS; `C-c C-=`, `C-c C--`, `C-c C-0` in Emacs). Focus Sidebar moves to `Alt+0` (Control+0 on macOS).
+- **Hiding the sidebar while it has the keys** gives them back to where you were in the request or response.
+- **`arana --no-session`** starts without reopening the last folder and request, and **`arana a.http b.http`**
+  opens their folder with the first one's request open.
 - **The palette and its pickers.** Go to Request, Choose Environment, the history and every "Which …?" choice
   name what they choose above the field, open on the value in force, and say so when there is nothing to list.
   A command is found by the words of its id too, and one whose title holds what you typed comes first. The
@@ -139,9 +151,9 @@ Arana has had no release yet; the first will be 0.1.0 (the pom says `0.1.0-SNAPS
 - **Arana keeps its settings in `~/.arana`.** Point it elsewhere with `ARANA_CONFIG_DIR` or
   `--config-dir <dir>`, or use `--dev` for `~/.arana-dev`. The first run copies your settings from the old
   `~/.config/arana` (or `$XDG_CONFIG_HOME/arana`) and leaves that folder as it was.
-- **Settings files carry a version and are upgraded as they are read.** A `state.json` written by a newer Arana
-  is kept as `state.json.v<n>.bak`, and a damaged one as `state.json.corrupt.bak`, instead of being
-  overwritten; out-of-range values are corrected as the file is read.
+- **Settings files carry a version and are upgraded as they are read.** A file written by a newer Arana is kept
+  as `<file>.v<n>.bak`, and a damaged one as `<file>.corrupt.bak`, instead of being overwritten; out-of-range
+  values are corrected as the file is read.
 - **The `.http` engine is a pinned release,** `editora-http` 0.2.0, vendored in `m2-repo/` with the RichTextFX
   and Flowless forks, so a checkout builds on its own.
 - **CI checks formatting and runs the tests on Linux, macOS and Windows,** keeps the test and coverage

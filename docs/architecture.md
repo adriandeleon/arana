@@ -37,7 +37,7 @@ engine, `mvn install` a snapshot in `../editora-http` and pass `-Deditora-http.v
    go straight to the engine's `HttpCli` and exit with its status; `--help`, `--version`, `--report` and an
    unknown option (status 2) answer and exit; anything else launches the app.
 2. Before `launch`, still off the FX thread, `main` resolves the config folder (`ConfigDir`), copies the old
-   one the first time, attaches the session log file there, reads `state.json` (`AppState.load`),
+   one the first time, attaches the session log file there, reads `settings.json` and `session.json` (`AppState.load`),
    starts the message catalog in the chosen language (or the system's, else English), sets the locale that
    formats dates and numbers (INTL-14), initialises the engine's messages in the same language and reads
    `pauta.json`, so the FX thread reads no file at start.
@@ -126,11 +126,16 @@ default `~/.arana` does not exist yet, the first run copies the old folder (`$XD
 
 It holds:
 
-- `state.json` (`AppState`): settings, trusted folders, the last folder, the window layout, and an
-  environment choice for files with no history yet. It carries `schemaVersion`, with one step per older
-  version in `AppState.MIGRATIONS` (version 2 turned `darkMode` into `theme`, which can also be `system`);
-  every value is clamped to its range as it is read. A file from a newer
-  Arana is kept as `state.json.v<n>.bak` and a damaged one as `state.json.corrupt.bak`, and defaults load.
+- `settings.json` and `session.json` (`AppState`, SET-08): one object in memory, two files on disk.
+  `session.json` holds the keys in `AppState.SESSION_KEYS` (the window's size, place and maximized state, the
+  dividers, whether the sidebar shows, the last folder and request, the recent folders, the environment chosen for
+  files with no history yet, the last update check); `settings.json` holds the rest, what Settings changes and
+  the trusted folders. Each carries `schemaVersion`, with one step per older version in `AppState.MIGRATIONS`
+  (version 2 turned `darkMode` into `theme`, which can also be `system`); every value is clamped to its range as it
+  is read. A file from a newer Arana is kept as `<file>.v<n>.bak` and a damaged one as `<file>.corrupt.bak`, and
+  that file's part loads its defaults. A `state.json` from before the split is divided into the two on the first
+  run and kept as `state.json.split.bak`.
+- `arana.lock`, the advisory lock that tells a second Arana on the folder it isn't alone (CLI-08).
 - `arana-session.log` (`DebugLog`), and the previous run's as `arana-session.prev.log`.
 - The engine's Node.js script cache (`arana http` points the engine's `ConfigManager` here).
 

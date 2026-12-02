@@ -22,18 +22,45 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What Arana remembers between runs, in {@code state.json} in the config folder ({@code ~/.arana}, SET-07). Nothing
- * here is needed to read or run a {@code .http} file: the files carry everything that matters, so Editora sees the
- * same requests.
+ * What Arana remembers between runs, in the config folder ({@code ~/.arana}, SET-07), in two files (SET-08):
+ * {@code settings.json} holds what the user chooses in Settings, and {@code session.json} where the window was and
+ * what was open ({@link #SESSION_KEYS}). One object holds both in memory. Nothing here is needed to read or run a
+ * {@code .http} file: the files carry everything that matters, so Editora sees the same requests. Before the split
+ * both lived in {@code state.json}, which the first run after it divides and keeps as {@code state.json.split.bak}.
  *
- * <p>The file carries a schema version with a migration step per version (SET-09). A file from a newer Arana is kept
- * as {@code state.json.v<n>.bak} and defaults load (SET-10); one that can't be decoded is kept as
- * {@code state.json.corrupt.bak} and defaults load; every value is clamped to its range when read (SET-11).
+ * <p>Each file carries a schema version with a migration step per version (SET-09). A file from a newer Arana is kept
+ * as {@code <file>.v<n>.bak} and its part loads its defaults (SET-10); one that can't be decoded is kept as
+ * {@code <file>.corrupt.bak} likewise; every value is clamped to its range when read (SET-11).
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public final class AppState {
     /** The schema this build writes; {@link #MIGRATIONS} has one step per older version. */
     public static final int SCHEMA_VERSION = 2;
+
+    /** What the user chose in Settings (SET-08). */
+    public static final String SETTINGS_FILE = "settings.json";
+    /** Where the window was and what was open (SET-08). */
+    public static final String SESSION_FILE = "session.json";
+    /** Both, in one file, before the split. */
+    public static final String LEGACY_FILE = "state.json";
+
+    /** The keys {@link #SESSION_FILE} holds; every other key is a setting. */
+    public static final java.util.Set<String> SESSION_KEYS = java.util.Set.of(
+            "lastFolder",
+            "recentFolders",
+            "environments",
+            "lastUpdateCheck",
+            "windowWidth",
+            "windowHeight",
+            "windowPlaced",
+            "windowX",
+            "windowY",
+            "windowMaximized",
+            "sidebarDivider",
+            "editorDivider",
+            "sidebarVisible",
+            "lastRequestFile",
+            "lastRequestIndex");
 
     /**
      * Step {@code i} turns a version-{@code i} file into version {@code i + 1}. Version 0 is every file written
@@ -82,7 +109,7 @@ public final class AppState {
     /** Keep response history in Editora's files, so both apps show the same history and environment choice. */
     public boolean shareHistoryWithEditora = true;
     /** Size of the monospaced text (URL, bodies, responses). */
-    public double codeFontSize = 13;
+    public double codeFontSize = DEFAULT_CODE_FONT;
 
     /** Look for a newer release once a day, a few seconds after start (DIAG-05, DIAG-10). */
     public boolean checkForUpdates = true;
@@ -93,8 +120,17 @@ public final class AppState {
     public boolean lineNumbers = true;
     public double windowWidth = 1360;
     public double windowHeight = 860;
+    /** Where the window was (WIN-08): {@link #windowX} and {@link #windowY} count once it has been placed. */
+    public boolean windowPlaced;
+
+    public double windowX;
+    public double windowY;
+    public boolean windowMaximized;
     public double sidebarDivider = 0.2;
     public double editorDivider = 0.52;
+    /** Whether the sidebar was shown (TABS-15). */
+    public boolean sidebarVisible = true;
+
     public @Nullable String lastRequestFile;
     public int lastRequestIndex = -1;
 
@@ -123,12 +159,91 @@ public final class AppState {
         return dir != null ? dir : ConfigDir.resolve(null, false);
     }
 
-    private static Path file() {
-        return configDir().resolve("state.json");
+    public static AppState load() {
+        return loadDir(configDir(), true);
     }
 
-    public static AppState load() {
-        return load(file());
+    /**
+     * Reads the two files in {@code dir}, the settings first and the session's keys over them. With
+     * {@code sideEffects}, a damaged or newer file is set aside as a backup, and a {@code state.json} from before the
+     * split is divided into the two and set aside; without, as {@code --report} reads, nothing in {@code dir} moves.
+     */
+    static AppState loadDir(Path dir, boolean sideEffects) {
+        Path settings = dir.resolve(SETTINGS_FILE);
+        Path session = dir.resolve(SESSION_FILE);
+        Path legacy = dir.resolve(LEGACY_FILE);
+        if (!Files.exists(settings) && !Files.exists(session) && Files.isRegularFile(legacy)) {
+            if (!sideEffects) {
+                return peekFile(legacy);
+            }
+            AppState split = load(legacy);
+            split.saveTo(dir);
+            try {
+                Files.move(legacy, dir.resolve(LEGACY_FILE + ".split.bak"), StandardCopyOption.REPLACE_EXISTING);
+            } catch (IOException e) {
+                LOG.log(Level.WARNING, "Could not set " + legacy + " aside after dividing it", e);
+            }
+            return split;
+        }
+        ObjectNode merged = MAPPER.createObjectNode();
+        ObjectNode fromSettings = part(settings, sideEffects);
+        ObjectNode fromSession = part(session, sideEffects);
+        if (fromSettings != null) {
+            fromSettings.properties().forEach(e -> {
+                if (!SESSION_KEYS.contains(e.getKey())) {
+                    merged.set(e.getKey(), e.getValue());
+                }
+            });
+        }
+        if (fromSession != null) {
+            fromSession.properties().forEach(e -> {
+                if (SESSION_KEYS.contains(e.getKey())) {
+                    merged.set(e.getKey(), e.getValue());
+                }
+            });
+        }
+        try {
+            return MAPPER.treeToValue(merged, AppState.class).clamped();
+        } catch (IOException | RuntimeException e) {
+            return new AppState();
+        }
+    }
+
+    /**
+     * One file's tree at this build's schema, or null when it is missing, damaged or newer; with {@code backUp}, the
+     * last two are kept beside it first.
+     */
+    private static @Nullable ObjectNode part(Path file, boolean backUp) {
+        if (!Files.isRegularFile(file)) {
+            return null;
+        }
+        JsonNode tree;
+        try {
+            tree = MAPPER.readTree(file.toFile());
+        } catch (IOException | RuntimeException e) {
+            if (backUp) {
+                backUp(file, "corrupt", e);
+            }
+            return null;
+        }
+        if (!(tree instanceof ObjectNode node)) {
+            if (backUp) {
+                backUp(file, "corrupt", null);
+            }
+            return null;
+        }
+        int version = node.path("schemaVersion").asInt(0);
+        if (version > SCHEMA_VERSION) {
+            if (backUp) {
+                backUp(file, "v" + version, null);
+            }
+            return null;
+        }
+        for (int v = Math.max(0, version); v < SCHEMA_VERSION; v++) {
+            node = MIGRATIONS.get(v).apply(node);
+            node.put("schemaVersion", v + 1);
+        }
+        return node;
     }
 
     /** Reads {@code file}; a missing, newer or damaged one gives defaults and never stops the app starting. */
@@ -165,7 +280,11 @@ public final class AppState {
      * the defaults and, unlike {@link #load()}, is left where it is.
      */
     public static AppState peek(Path dir) {
-        Path file = dir.resolve("state.json");
+        return loadDir(dir, false);
+    }
+
+    /** One whole state file, read for a look only: defaults when it is missing, newer or damaged. */
+    private static AppState peekFile(Path file) {
         try {
             if (!Files.isRegularFile(file)
                     || !(MAPPER.readTree(file.toFile()) instanceof ObjectNode node)
@@ -282,6 +401,8 @@ public final class AppState {
     public static final double MIN_CODE_FONT = 9;
 
     public static final double MAX_CODE_FONT = 24;
+    /** The code font size a reset goes back to (WIN-09). */
+    public static final double DEFAULT_CODE_FONT = 13;
 
     static int clamp(int v, int min, int max) {
         return Math.min(max, Math.max(min, v));
@@ -310,13 +431,32 @@ public final class AppState {
 
     /** Writes now, on the calling thread: only the quit method's last save may call this on the FX thread. */
     public synchronized void save() {
+        saveTo(configDir());
+    }
+
+    /** Writes the settings and the session into {@code dir}, each its own file (SET-08), each replaced whole. */
+    synchronized void saveTo(Path dir) {
+        ObjectNode all = MAPPER.valueToTree(this);
+        ObjectNode settings = MAPPER.createObjectNode().put("schemaVersion", SCHEMA_VERSION);
+        ObjectNode session = MAPPER.createObjectNode().put("schemaVersion", SCHEMA_VERSION);
+        all.properties().forEach(e -> {
+            if (!e.getKey().equals("schemaVersion")) {
+                (SESSION_KEYS.contains(e.getKey()) ? session : settings).set(e.getKey(), e.getValue());
+            }
+        });
+        write(dir, SETTINGS_FILE, settings);
+        write(dir, SESSION_FILE, session);
+    }
+
+    private static void write(Path dir, String name, ObjectNode tree) {
+        Path file = dir.resolve(name);
         try {
-            Files.createDirectories(configDir());
-            Path tmp = file().resolveSibling("state.json.tmp");
-            MAPPER.writeValue(tmp.toFile(), this);
-            Files.move(tmp, file(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            Files.createDirectories(dir);
+            Path tmp = file.resolveSibling(name + ".tmp");
+            MAPPER.writeValue(tmp.toFile(), tree);
+            Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         } catch (IOException e) {
-            LOG.log(Level.WARNING, "Could not save " + file(), e);
+            LOG.log(Level.WARNING, "Could not save " + file, e);
         }
     }
 

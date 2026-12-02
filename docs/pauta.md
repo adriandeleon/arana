@@ -2,9 +2,9 @@
 
 <!-- Generated from src/main/resources/com/arana/pauta.json by PautaConformanceTest (mvn test -Dpauta.write=true). Do not edit by hand. -->
 
-Arana is built to [Pauta 6.2.0](https://pauta-project.dev/6.2.0/), the adl desktop apps guidelines. Its conformance is **Core**: Arana meets every MUST of this edition; 38 SHOULDs are pending.
+Arana is built to [Pauta 6.2.0](https://pauta-project.dev/6.2.0/), the adl desktop apps guidelines. Its conformance is **Core**: Arana meets every MUST of this edition; 29 SHOULDs are pending.
 
-38 pending.
+29 pending · 1 deviation.
 
 Every rule Arana does not meet yet is listed below, as the app's Pauta window lists it (Help → Pauta Conformance). The pending ones are tracked in their linked issue.
 
@@ -16,11 +16,8 @@ Every rule Arana does not meet yet is listed below, as the app's Pauta window li
 | [ACC-06](https://pauta-project.dev/6.2.0/accessibility/#acc-06) | SHOULD | There are no commands yet to move focus to the next or previous area of the window. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [ACC-07](https://pauta-project.dev/6.2.0/accessibility/#acc-07) | SHOULD | Releases aren't yet checked with Narrator or VoiceOver before they ship. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [ACC-09](https://pauta-project.dev/6.2.0/accessibility/#acc-09) | SHOULD | The app doesn't switch to a high-contrast theme when Windows high-contrast mode is on. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [CLI-04](https://pauta-project.dev/6.2.0/command-line/#cli-04) | SHOULD | There is no --no-session flag; the app always reopens your last folder and request. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [CLI-06](https://pauta-project.dev/6.2.0/command-line/#cli-06) | SHOULD | Only one folder opens from the command line; extra files you name are ignored. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [CONF-12](https://pauta-project.dev/6.2.0/templates/confirm-dialog/#conf-12) | SHOULD | Confirmation questions can't be tested without a screen yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [DIAG-07](https://pauta-project.dev/6.2.0/diagnostics/#diag-07) | SHOULD | There is no Doctor page to check that Node.js and the rest of the setup are working. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [DIAG-08](https://pauta-project.dev/6.2.0/diagnostics/#diag-08) | SHOULD | Unsaved edits aren't snapshotted, so nothing is offered back after a crash. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [DOCS-03](https://pauta-project.dev/6.2.0/documentation/#docs-03) | SHOULD | Help's links open the website's unversioned docs: the site doesn't serve a page per version yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [DOCS-13](https://pauta-project.dev/6.2.0/documentation/#docs-13) | SHOULD | Design choices, such as the vendored text viewer, have no written decision records yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [DOCS-18](https://pauta-project.dev/6.2.0/documentation/#docs-18) | SHOULD | The README's and the website's screenshots come from the real window, in light and dark, but at normal rather than double resolution. | [#1](https://github.com/adriandeleon/arana/issues/1) |
@@ -44,9 +41,9 @@ Every rule Arana does not meet yet is listed below, as the app's Pauta window li
 | [QUAL-05](https://pauta-project.dev/6.2.0/quality/#qual-05) | SHOULD | The rules for when a command is enabled live inside the window code and aren't tested yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [QUAL-11](https://pauta-project.dev/6.2.0/quality/#qual-11) | SHOULD | No test yet runs every command in a real window, so a broken command can ship unnoticed. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [QUAL-13](https://pauta-project.dev/6.2.0/quality/#qual-13) | SHOULD | No test yet checks that every setting survives a restart. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [SET-08](https://pauta-project.dev/6.2.0/settings/#set-08) | SHOULD | Preferences and window/session state share one file, so they can't be reset separately. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [TABS-10](https://pauta-project.dev/6.2.0/tabs-and-panels/#tabs-10) | SHOULD | The window title names the folder and the app but not the open file, and doesn't mark unsaved changes. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [TABS-15](https://pauta-project.dev/6.2.0/tabs-and-panels/#tabs-15) | SHOULD | Whether the sidebar was open isn't remembered; it always reopens shown. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [TABS-19](https://pauta-project.dev/6.2.0/tabs-and-panels/#tabs-19) | SHOULD | Hiding the sidebar while it has focus doesn't return focus to where you were. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [WIN-08](https://pauta-project.dev/6.2.0/window-shell/#win-08) | SHOULD | The window's position and maximized state aren't restored on the next launch yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [WIN-09](https://pauta-project.dev/6.2.0/window-shell/#win-09) | SHOULD | The response text can't be zoomed from the keyboard yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
+
+## Deviation
+
+| Rule | Level | What is different | Link |
+|---|---|---|---|
+| [DIAG-08](https://pauta-project.dev/6.2.0/diagnostics/#diag-08) | SHOULD | Arana saves every edit to its file within about a second, so there is no unsaved work to snapshot and offer back after a crash. | [Decision 0001](https://github.com/adriandeleon/arana/blob/master/docs/decisions/0001-save-as-you-type-instead-of-crash-snapshots.md) |

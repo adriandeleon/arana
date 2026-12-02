@@ -159,6 +159,10 @@ public final class MainWindow {
         outer = new SplitPane(sidebar, inner);
         outer.setDividerPositions(state.sidebarDivider);
         SplitPane.setResizableWithParent(sidebar, false);
+        if (!state.sidebarVisible) { // TABS-15: hidden as it was left
+            sidebarVisible = false;
+            outer.getItems().remove(sidebar);
+        }
 
         var main = new BorderPane(outer);
         topArea = new javafx.scene.layout.VBox(topBar());
@@ -169,6 +173,11 @@ public final class MainWindow {
         overlays = new OverlayHost(root);
         updates = new UpdateCoordinator(state, this::echo);
         scene = Fonts.style(new Scene(root, state.windowWidth, state.windowHeight));
+        scene.focusOwnerProperty().addListener((obs, was, now) -> {
+            if (now != null && isInside(now, inner)) {
+                lastContentFocus = now;
+            }
+        });
         Appearance.setFactor(state.uiZoom);
         scene.getStylesheets().add(Appearance.appSheet(state.uiZoom)); // at the UI zoom (WIN-12)
 
@@ -534,6 +543,7 @@ public final class MainWindow {
 
     public void show() {
         app.arana.DebugLog.onUncaught(this::uncaught);
+        place();
         stage.show();
         if (app.arana.Os.isMac() && !appMenuInstalled) {
             // macOS: About and Settings in the application menu (ABOUT-01, WIN-15), Settings' chord in its title.
@@ -550,6 +560,21 @@ public final class MainWindow {
             java.util.logging.Logger.getLogger(MainWindow.class.getName()).fine("Application menu: " + done);
         }
         afterFirstFrame(updates::scheduleStartupCheck);
+    }
+
+    /**
+     * WIN-08: puts the window where it was, when that place is still on a screen (a monitor may have gone), and
+     * maximizes it if it was.
+     */
+    private void place() {
+        if (state.windowPlaced
+                && !javafx.stage.Screen.getScreensForRectangle(
+                                state.windowX, state.windowY, state.windowWidth, state.windowHeight)
+                        .isEmpty()) {
+            stage.setX(state.windowX);
+            stage.setY(state.windowY);
+        }
+        stage.setMaximized(state.windowMaximized);
     }
 
     /** Whether macOS's application menu has About and Settings already: it is installed once. */
@@ -988,6 +1013,22 @@ public final class MainWindow {
                 () -> zoom(AppState.DEFAULT_UI_ZOOM),
                 when(() -> state.uiZoom != AppState.DEFAULT_UI_ZOOM, "zoomDefault"));
         c.add("settings.uiZoom", "Settings", () -> palette().pick(tr("zoom.pick"), zoomItems()));
+        // WIN-09: the text's own zoom, the code font size every editor and the response body use, from the keyboard.
+        c.add(
+                "view.textZoomIn",
+                "View",
+                () -> setCodeFontSize(state.codeFontSize + 1),
+                when(() -> state.codeFontSize < AppState.MAX_CODE_FONT, "textLargest"));
+        c.add(
+                "view.textZoomOut",
+                "View",
+                () -> setCodeFontSize(state.codeFontSize - 1),
+                when(() -> state.codeFontSize > AppState.MIN_CODE_FONT, "textSmallest"));
+        c.add(
+                "view.textZoomReset",
+                "View",
+                () -> setCodeFontSize(AppState.DEFAULT_CODE_FONT),
+                when(() -> state.codeFontSize != AppState.DEFAULT_CODE_FONT, "textDefault"));
         c.add("view.statusBar", "View", () -> {
             state.showStatusBar = !state.showStatusBar;
             state.saveSoon();
@@ -1210,6 +1251,13 @@ public final class MainWindow {
 
     // ------------------------------------------------------------------------------------------- workspace
 
+    /** Opens {@code folder} with {@code file}'s first request open, as a launch that names the file asks (CLI-06). */
+    public void openFolderAt(Path folder, Path file) {
+        state.lastRequestFile = file.toAbsolutePath().normalize().toString();
+        state.lastRequestIndex = 0;
+        openFolder(folder);
+    }
+
     /** Opens {@code folder}: its files are read off the FX thread, then shown; a watcher follows its changes. */
     public void openFolder(Path folder) {
         saveAll();
@@ -1265,7 +1313,7 @@ public final class MainWindow {
         state.saveSoon();
         workspaceLabel.setText(ws.name());
         workspaceLabel.setTooltip(new javafx.scene.control.Tooltip(ws.root().toString()));
-        stage.setTitle(tr("window.title", ws.name()));
+        updateTitle();
         sidebar.setWorkspace(ws);
         requestPane.setEmptyState(welcome());
         status("");
@@ -1308,12 +1356,27 @@ public final class MainWindow {
         }
     }
 
+    /** TABS-10: the window's title names the open file, its folder and the app, with ● while the file is unsaved. */
+    void updateTitle() {
+        Workspace ws = workspace;
+        HttpDocument doc = currentDoc();
+        String title = ws == null
+                ? app.arana.AppInfo.NAME
+                : doc == null
+                        ? tr("window.title", ws.name())
+                        : tr("window.titleFile", doc.isDirty() ? "● " : "", doc.fileName(), ws.name());
+        if (!title.equals(stage.getTitle())) {
+            stage.setTitle(title);
+        }
+    }
+
     private void watch(HttpDocument doc) {
         Runnable l = () -> {
             refreshSidebarIfShapeChanged(doc);
             if (doc.isDirty()) {
                 autosave.playFromStart();
             }
+            updateTitle();
         };
         doc.addListener(l);
         docListeners.put(doc, l);
@@ -1441,6 +1504,7 @@ public final class MainWindow {
                                 stamp -> {
                                     d.saved(job, stamp);
                                     sidebar.refreshMarks(); // the unsaved mark goes; the tree's shape is the same
+                                    updateTitle();
                                 },
                                 e -> fail(tr("status.saveFailed", d.fileName(), e.getMessage())));
                     },
@@ -1485,6 +1549,7 @@ public final class MainWindow {
                                 stamp -> {
                                     d.saved(job, stamp);
                                     sidebar.refreshMarks();
+                                    updateTitle();
                                     status(tr("status.saved", d.fileName()));
                                 },
                                 e -> fail(tr("status.saveFailed", d.fileName(), e.getMessage())));
@@ -1562,6 +1627,7 @@ public final class MainWindow {
         state.lastRequestFile = doc.path().toString();
         state.lastRequestIndex = index;
         updateEnvButton();
+        updateTitle();
         // The response view is drawn once: from memory, else from the history once it is loaded (PERF-06).
         boolean historyLoaded = history.get(doc) != null;
         if (running == null) {
@@ -2098,8 +2164,33 @@ public final class MainWindow {
             outer.setDividerPositions(state.sidebarDivider);
         } else {
             state.sidebarDivider = outer.getDividerPositions()[0];
+            // TABS-19: hiding the sidebar while it has the keys gives them back to where they were in the content.
+            Node owner = scene.getFocusOwner();
+            boolean hadFocus = owner != null && isInside(owner, sidebar);
             outer.getItems().remove(sidebar);
+            if (hadFocus) {
+                Node back = lastContentFocus;
+                if (back != null && back.getScene() == scene && isInside(back, inner)) {
+                    back.requestFocus();
+                } else {
+                    requestPane.requestFocus();
+                }
+            }
         }
+        state.sidebarVisible = sidebarVisible; // TABS-15
+        state.saveSoon();
+    }
+
+    /** The content's last focus owner, outside the sidebar: where keys go back to when it hides (TABS-19). */
+    private @Nullable Node lastContentFocus;
+
+    private static boolean isInside(Node node, Node ancestor) {
+        for (Node n = node; n != null; n = n.getParent()) {
+            if (n == ancestor) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** The Settings window while it is open, so an import can show what it changed. */
@@ -2228,6 +2319,14 @@ public final class MainWindow {
                     applyCodeFont();
                     status(tr("codeFont.set", typed));
                 });
+    }
+
+    /** Sets the code font size, the text's zoom (WIN-09), within its range, and says so. */
+    private void setCodeFontSize(double size) {
+        state.codeFontSize = Math.max(AppState.MIN_CODE_FONT, Math.min(AppState.MAX_CODE_FONT, Math.rint(size)));
+        state.saveSoon();
+        applyCodeFont();
+        status(tr("codeFont.set", (long) state.codeFontSize));
     }
 
     /** {@code settings.scriptTimeout}: asks for the seconds (SET-06); a value out of range changes nothing. */
@@ -2694,8 +2793,17 @@ public final class MainWindow {
         if (inner.getDividerPositions().length > 0) {
             state.editorDivider = inner.getDividerPositions()[0];
         }
-        state.windowWidth = stage.getWidth();
-        state.windowHeight = stage.getHeight();
+        // WIN-08: where the window was, and whether it filled the screen; a maximized window keeps the size it
+        // goes back to.
+        state.windowMaximized = stage.isMaximized();
+        if (!stage.isMaximized() && !stage.isFullScreen()) {
+            state.windowWidth = stage.getWidth();
+            state.windowHeight = stage.getHeight();
+            state.windowX = stage.getX();
+            state.windowY = stage.getY();
+            state.windowPlaced = true;
+        }
+        state.sidebarVisible = sidebarVisible; // TABS-15
         dispose();
         state.save();
         onExit.run();

@@ -18,6 +18,7 @@ import org.jspecify.annotations.Nullable;
  * @param configDir the folder {@code --config-dir} named, or null (CLI-02)
  * @param dev       whether {@code --dev} asked for {@code ~/.arana-dev} (CLI-02)
  * @param newInstance whether {@code --new-instance} asked for a second process instead of a hand-off (CLI-07)
+ * @param noSession whether {@code --no-session} asked to start without the last folder and request (CLI-04)
  * @param error     why the arguments were rejected, or null
  */
 public record CommandLine(
@@ -28,10 +29,11 @@ public record CommandLine(
         @Nullable String configDir,
         boolean dev,
         boolean newInstance,
+        boolean noSession,
         @Nullable String error) {
 
     private static CommandLine refused(String why) {
-        return new CommandLine(false, false, false, List.of(), null, false, false, why);
+        return new CommandLine(false, false, false, List.of(), null, false, false, false, why);
     }
 
     public static CommandLine parse(String[] args) {
@@ -41,6 +43,7 @@ public record CommandLine(
         String configDir = null;
         boolean dev = false;
         boolean newInstance = false;
+        boolean noSession = false;
         List<String> folders = new ArrayList<>();
         boolean onlyFiles = false;
         for (int i = 0; i < args.length; i++) {
@@ -56,6 +59,7 @@ public record CommandLine(
                 case "--dev" -> dev = true;
                 case "--report" -> report = true;
                 case "--new-instance" -> newInstance = true;
+                case "--no-session" -> noSession = true;
                 case "--config-dir" -> {
                     if (i + 1 >= args.length || args[i + 1].isBlank()) {
                         return refused("--config-dir needs a folder");
@@ -80,16 +84,19 @@ public record CommandLine(
                 }
             }
         }
-        return new CommandLine(help, version, report, List.copyOf(folders), configDir, dev, newInstance, null);
+        return new CommandLine(
+                help, version, report, List.copyOf(folders), configDir, dev, newInstance, noSession, null);
     }
 
     /** The {@code --help} text. Plain English, not translated. */
     public static String usage() {
         return """
-                Usage: arana [options] [FOLDER | FILE.http]
+                Usage: arana [options] [files…]
                        arana http [options] FILE...
 
                 A keyboard-first desktop HTTP client for .http files, compatible with Editora.
+                files… are .http files to open, or a folder of them; with none, the last folder.
+                Arana shows one folder at a time: the first file's, with that file's request open.
 
                 Options:
                   -h, --help        Show this help and exit
@@ -98,6 +105,7 @@ public record CommandLine(
                   --dev             Keep settings in ~/.arana-dev
                   --new-instance    Start a second Arana instead of handing the folder to the one
                                     already running
+                  --no-session      Start without reopening the last folder and request
                   --report          Write a problem report to this folder and open a GitHub issue,
                                     without starting the app
                   --                Treat every following argument as a folder or file

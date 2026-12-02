@@ -40,6 +40,9 @@ public final class Main {
     /** The config folder's advisory lock (CLI-08), kept referenced so it lives as long as the process. */
     static app.arana.instance.@org.jspecify.annotations.Nullable ConfigLock configLock;
 
+    /** Whether {@code --no-session} asked to start without the last folder and request (CLI-04). */
+    static volatile boolean noSession;
+
     /** Whether {@code --new-instance} asked for a second process: it then neither hands off nor listens. */
     static volatile boolean newInstance;
 
@@ -109,6 +112,7 @@ public final class Main {
         }
         folders = cli.folders();
         newInstance = cli.newInstance();
+        noSession = cli.noSession();
         // CLI-07: one Arana per config folder. A second launch hands its folders to the running one and exits;
         // the paths go absolute, since the running app has a working folder of its own.
         if (!newInstance && SingleInstance.handOff(AppState.configDir(), absolute(folders))) {

@@ -148,4 +148,24 @@ class ConfigBackupTest {
         }
         return names;
     }
+
+    /** SET-08: an export holds the settings and the session files, and an import reads both back. */
+    @Test
+    void anExportOfTheSplitFilesImports(@TempDir Path dir) throws Exception {
+        var state = new AppState();
+        state.keymap = "emacs";
+        state.trust(dir.resolve("trusted"));
+        state.rememberFolder(dir.resolve("recent"));
+        state.saveTo(dir);
+        Path zip = dir.resolve("export.zip");
+        ConfigBackup.export(dir, zip);
+        assertEquals(
+                List.of(AppState.SESSION_FILE, AppState.SETTINGS_FILE),
+                entries(zip).stream().sorted().toList());
+        ConfigBackup.Scan scan = ConfigBackup.read(zip);
+        assertEquals("emacs", scan.state().keymap);
+        assertEquals(1, scan.state().recentFolders.size());
+        assertTrue(scan.available().contains(ConfigBackup.Part.RECENT), "the session's recent folders are a part");
+        assertTrue(scan.available().contains(ConfigBackup.Part.TRUSTED));
+    }
 }

@@ -159,6 +159,24 @@ class AranaAppFxTest {
         MacOpenFiles.install(files -> {}); // wraps whatever handler this platform has, or logs and does nothing
     }
 
+    /** CLI-06, CLI-04: the folder of the files named, the first of them open first, and the others said. */
+    @Test
+    void aLaunchOpensTheFolderOfTheFilesNamed() throws Exception {
+        Path folder = Files.createTempDirectory("arana-plan");
+        Path a = Files.writeString(folder.resolve("a.http"), "GET http://x/a\n");
+        Path b = Files.writeString(folder.resolve("b.http"), "GET http://x/b\n");
+        Path other =
+                Files.writeString(Files.createTempDirectory("arana-elsewhere").resolve("c.http"), "GET x\n");
+        AranaApp.Plan plan = AranaApp.plan(List.of(a.toString(), b.toString(), other.toString()), null);
+        assertEquals(folder.toAbsolutePath().normalize(), plan.folder());
+        assertEquals(a.toAbsolutePath().normalize(), plan.file());
+        assertEquals(List.of(other.toAbsolutePath().normalize()), plan.elsewhere());
+        var state = new AppState();
+        state.lastFolder = folder.toString();
+        assertEquals(folder, AranaApp.plan(List.of(), state).folder(), "with nothing named, the last folder");
+        assertEquals(null, AranaApp.plan(List.of(), null).folder(), "--no-session: none");
+    }
+
     private static void boot() throws Exception {
         var started = new CountDownLatch(1);
         try {

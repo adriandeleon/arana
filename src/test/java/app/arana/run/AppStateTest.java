@@ -87,4 +87,68 @@ class AppStateTest {
         assertEquals(-1, state.lastRequestIndex);
         assertEquals(10.5, AppState.clamp(Double.NaN, 1, 20, 10.5));
     }
+
+    /** SET-08: the settings and the session are two files; the settings file holds no window and no open items. */
+    @Test
+    void settingsAndSessionAreTwoFiles(@TempDir Path dir) throws Exception {
+        var state = new AppState();
+        state.theme = AppState.THEME_DARK;
+        state.windowWidth = 1000;
+        state.windowX = 40;
+        state.windowY = 50;
+        state.windowPlaced = true;
+        state.windowMaximized = true;
+        state.sidebarVisible = false;
+        state.rememberFolder(dir);
+        state.saveTo(dir);
+        String settings = java.nio.file.Files.readString(dir.resolve(AppState.SETTINGS_FILE));
+        String session = java.nio.file.Files.readString(dir.resolve(AppState.SESSION_FILE));
+        assertTrue(settings.contains("\"theme\" : \"dark\""), settings);
+        for (String key : AppState.SESSION_KEYS) {
+            assertTrue(!settings.contains("\"" + key + "\""), "the settings file holds no " + key);
+        }
+        assertTrue(session.contains("windowMaximized") && !session.contains("\"theme\""), session);
+        // WIN-08, TABS-15: the next launch reads both back.
+        AppState again = AppState.loadDir(dir, true);
+        assertEquals(AppState.THEME_DARK, again.theme);
+        assertEquals(1000, again.windowWidth);
+        assertEquals(40, again.windowX);
+        assertEquals(50, again.windowY);
+        assertTrue(again.windowPlaced && again.windowMaximized);
+        assertTrue(!again.sidebarVisible);
+        assertEquals(dir.toAbsolutePath().normalize().toString(), again.lastFolder);
+    }
+
+    /** A state.json from before the split is divided into the two files the first time, and set aside. */
+    @Test
+    void anOldStateFileIsDividedOnce(@TempDir Path dir) throws Exception {
+        java.nio.file.Files.writeString(
+                dir.resolve(AppState.LEGACY_FILE),
+                "{\"schemaVersion\": 2, \"theme\": \"light\", \"windowWidth\": 900, \"keymap\": \"emacs\"}");
+        assertEquals("emacs", AppState.peek(dir).keymap, "a look at it moves nothing");
+        assertTrue(java.nio.file.Files.exists(dir.resolve(AppState.LEGACY_FILE)));
+        AppState state = AppState.loadDir(dir, true);
+        assertEquals(AppState.THEME_LIGHT, state.theme);
+        assertEquals(900, state.windowWidth);
+        assertTrue(java.nio.file.Files.exists(dir.resolve(AppState.SETTINGS_FILE)));
+        assertTrue(java.nio.file.Files.exists(dir.resolve(AppState.SESSION_FILE)));
+        assertTrue(!java.nio.file.Files.exists(dir.resolve(AppState.LEGACY_FILE)));
+        assertTrue(java.nio.file.Files.exists(dir.resolve(AppState.LEGACY_FILE + ".split.bak")));
+        assertEquals("emacs", AppState.loadDir(dir, true).keymap, "read from the new files after");
+    }
+
+    /** One damaged file costs only its own part: the other still loads. */
+    @Test
+    void aDamagedSessionKeepsTheSettings(@TempDir Path dir) throws Exception {
+        var state = new AppState();
+        state.keymap = "emacs";
+        state.saveTo(dir);
+        java.nio.file.Files.writeString(dir.resolve(AppState.SESSION_FILE), "{ not json");
+        AppState read = AppState.loadDir(dir, true);
+        assertEquals("emacs", read.keymap);
+        assertTrue(java.nio.file.Files.exists(dir.resolve(AppState.SESSION_FILE + ".corrupt.bak")));
+        java.nio.file.Files.writeString(dir.resolve(AppState.SETTINGS_FILE), "{\"schemaVersion\": 99}");
+        assertEquals("cua", AppState.loadDir(dir, true).keymap, "a newer settings file gives the defaults");
+        assertTrue(java.nio.file.Files.exists(dir.resolve(AppState.SETTINGS_FILE + ".v99.bak")));
+    }
 }

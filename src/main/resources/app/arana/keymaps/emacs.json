@@ -72,6 +72,9 @@
     "nav.lineDown": "C-n",
     "nav.lineUp": "C-p",
     "nav.pageDown": "C-v",
-    "nav.pageUp": "M-v"
+    "nav.pageUp": "M-v",
+    "view.textZoomIn": "C-c C-=",
+    "view.textZoomOut": "C-c C--",
+    "view.textZoomReset": "C-c C-0"
   }
 }

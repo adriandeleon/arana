@@ -41,7 +41,7 @@
     "file.reload": "Cmd+R",
     "folder.open": "Cmd+O",
     "tool.sidebar": "Cmd+B",
-    "view.focusSidebar": "Cmd+0",
+    "view.focusSidebar": "Ctrl+DIGIT0",
     "view.theme": "Cmd+Alt+T",
     "view.uiZoomIn": "Cmd+Alt+EQUALS",
     "view.uiZoomOut": "Cmd+Alt+MINUS",
@@ -56,6 +56,9 @@
     "request.removeRow": "Cmd+Delete",
     "request.toggleRow": "Cmd+Shift+Space",
     "edit.undo": "Cmd+Alt+Z",
-    "app.quit": "Cmd+Q"
+    "app.quit": "Cmd+Q",
+    "view.textZoomIn": "Cmd+EQUALS",
+    "view.textZoomOut": "Cmd+MINUS",
+    "view.textZoomReset": "Cmd+DIGIT0"
   }
 }

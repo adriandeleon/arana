@@ -26,12 +26,14 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 
 /**
  * Export and Import Configuration (SET-12), after the Pauta app template's {@code ConfigExporter} and
- * {@code ConfigImport}. Export writes the config folder's files to a timestamped {@code .zip}: {@code state.json} and
+ * {@code ConfigImport}. Export writes the config folder's files to a timestamped {@code .zip}: {@code settings.json},
+ * {@code session.json} and
  * anything else kept there, but not the session logs, backups, the cache or the response history, which are data
  * rather than configuration. Import reads such a zip and gives back the settings in it, already migrated, for the
  * window to copy the parts the user keeps ticked into the running app.
  *
- * <p>A zip is refused before anything changes when it is not a zip, has no {@code state.json} at its root, names a
+ * <p>A zip is refused before anything changes when it is not a zip, has neither {@code settings.json} nor (from before
+ * the split, SET-08) {@code state.json} at its root, names a
  * path outside the folder, holds an entry or a total over the limits below or more entries than an export ever would,
  * or was written by a newer Arana. Sizes are counted while the entries are inflated, not taken from the zip's headers
  * (PERF-12). What is this computer's own (the window's size and place, the last request open, the last update check)
@@ -39,8 +41,10 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
  */
 public final class ConfigBackup {
 
-    /** The settings file an export must hold. */
-    public static final String STATE = "state.json";
+    /** What every export has at its root: the settings (SET-08). An export from before the split has {@link #LEGACY}. */
+    public static final String STATE = AppState.SETTINGS_FILE;
+
+    static final String LEGACY = AppState.LEGACY_FILE;
 
     /** Largest single file taken from a zip. */
     public static final long MAX_ENTRY_BYTES = 4L * 1024 * 1024;
@@ -155,6 +159,8 @@ public final class ConfigBackup {
     /** Reads and checks {@code zip}; nothing changes. Blocking. */
     public static Scan read(Path zip) throws IOException {
         byte[] state = null;
+        byte[] session = null;
+        byte[] legacy = null;
         long total = 0;
         int entries = 0;
         try (InputStream in = Files.newInputStream(zip);
@@ -177,31 +183,42 @@ public final class ConfigBackup {
                 }
                 if (name.equals(STATE)) {
                     state = bytes;
+                } else if (name.equals(AppState.SESSION_FILE)) {
+                    session = bytes;
+                } else if (name.equals(LEGACY)) {
+                    legacy = bytes;
                 }
             }
         } catch (ZipException e) {
             throw new Refused(Refused.Reason.NOT_A_ZIP, "It is not a .zip file.");
         }
-        if (entries == 0 && state == null) {
+        if (entries == 0 && state == null && legacy == null) {
             throw new Refused(Refused.Reason.NOT_A_ZIP, "It is not a .zip file, or it is empty.");
         }
-        if (state == null) {
+        if (state == null && legacy == null) {
             throw new Refused(Refused.Reason.NOT_AN_EXPORT, "It has no " + STATE + ": it is not an Arana export.");
         }
-        JsonNode tree;
-        try {
-            tree = MAPPER.readTree(state);
-        } catch (IOException e) {
-            throw new Refused(Refused.Reason.NOT_AN_EXPORT, "Its " + STATE + " can't be read.");
-        }
-        if (!(tree instanceof ObjectNode node)) {
-            throw new Refused(Refused.Reason.NOT_AN_EXPORT, "Its " + STATE + " can't be read.");
+        ObjectNode node;
+        if (state != null) {
+            // The settings, and the session's recent folders and environment choices over them (SET-08).
+            node = object(state, STATE);
+            if (session != null) {
+                ObjectNode fromSession = object(session, AppState.SESSION_FILE);
+                fromSession.properties().forEach(e -> {
+                    if (AppState.SESSION_KEYS.contains(e.getKey())) {
+                        node.set(e.getKey(), e.getValue());
+                    }
+                });
+            }
+        } else {
+            byte[] old = java.util.Objects.requireNonNull(legacy); // one of the two, as checked above
+            node = object(old, LEGACY);
         }
         AppState read;
         try {
             read = AppState.fromTree(node);
         } catch (IOException e) {
-            throw new Refused(Refused.Reason.NOT_AN_EXPORT, "Its " + STATE + " can't be read.");
+            throw new Refused(Refused.Reason.NOT_AN_EXPORT, "Its settings can't be read.");
         }
         if (read == null) {
             throw new Refused(
@@ -219,7 +236,21 @@ public final class ConfigBackup {
         return new Scan(read, parts);
     }
 
-    /** The part a {@code state.json} key belongs to, or null for this computer's own state. */
+    /** The JSON object {@code bytes} hold, or why this is not an export. */
+    private static ObjectNode object(byte[] bytes, String name) throws Refused {
+        JsonNode tree;
+        try {
+            tree = MAPPER.readTree(bytes);
+        } catch (IOException e) {
+            throw new Refused(Refused.Reason.NOT_AN_EXPORT, "Its " + name + " can't be read.");
+        }
+        if (!(tree instanceof ObjectNode node)) {
+            throw new Refused(Refused.Reason.NOT_AN_EXPORT, "Its " + name + " can't be read.");
+        }
+        return node;
+    }
+
+    /** The part a settings key belongs to, or null for this computer's own state. */
     static @org.jspecify.annotations.Nullable Part partOf(String key) {
         return switch (key) {
             case "theme",

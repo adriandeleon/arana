@@ -47,10 +47,7 @@ public final class AranaApp extends Application {
         }
         w.bringToFront();
         // Which of them is a folder or a file is a look at the disk: made off the FX thread (PERF-01).
-        app.arana.run.Io.then(
-                () -> java.util.Optional.ofNullable(folderFrom(args, null)),
-                folder -> folder.ifPresent(w::openFolder),
-                e -> {});
+        app.arana.run.Io.then(() -> plan(args, null), plan -> open(w, plan), e -> {});
     }
 
     @Override
@@ -73,11 +70,12 @@ public final class AranaApp extends Application {
         List<List<String>> waiting = List.copyOf(pending);
         pending.clear();
         waiting.forEach(this::handOff);
+        if (Main.noSession) {
+            state.lastRequestFile = null; // CLI-04: neither the last folder nor its request
+        }
         // Which folder to open is a look at the disk: made off the FX thread (PERF-01).
         app.arana.run.Io.then(
-                () -> java.util.Optional.ofNullable(folderFrom(Main.folders, state)),
-                folder -> folder.ifPresent(window::openFolder),
-                e -> {});
+                () -> plan(Main.folders, Main.noSession ? null : state), plan -> open(window, plan), e -> {});
         app.arana.instance.ConfigLock lock = Main.configLock;
         if (lock != null && !lock.alone()) {
             window.warnAtStart(app.arana.i18n.Catalog.tr("status.sharedConfig")); // CLI-08
@@ -125,6 +123,48 @@ public final class AranaApp extends Application {
         var settle = new javafx.animation.PauseTransition(AOT_SETTLE);
         settle.setOnFinished(e -> exit.run());
         settle.play();
+    }
+
+    /**
+     * What a launch opens (CLI-06): the folder, the first .http file named in it, whose request opens first, and the
+     * named files outside that folder, which a window of one folder can't show.
+     */
+    record Plan(@Nullable Path folder, @Nullable Path file, List<Path> elsewhere) {}
+
+    /** Works out the {@link Plan} for {@code args}: a look at the disk, off the FX thread. */
+    static Plan plan(List<String> args, @Nullable AppState state) {
+        Path folder = folderFrom(args, state);
+        Path file = null;
+        List<Path> elsewhere = new java.util.ArrayList<>();
+        for (String a : args) {
+            Path p = Path.of(a).toAbsolutePath().normalize();
+            if (!Files.isRegularFile(p)) {
+                continue;
+            }
+            if (folder != null && folder.equals(p.getParent())) {
+                if (file == null) {
+                    file = p;
+                }
+            } else {
+                elsewhere.add(p);
+            }
+        }
+        return new Plan(folder, file, List.copyOf(elsewhere));
+    }
+
+    private static void open(MainWindow window, Plan plan) {
+        Path folder = plan.folder();
+        if (folder == null) {
+            return;
+        }
+        if (plan.file() != null) {
+            window.openFolderAt(folder, plan.file());
+        } else {
+            window.openFolder(folder);
+        }
+        for (Path p : plan.elsewhere()) {
+            window.warnAtStart(app.arana.i18n.Catalog.tr("status.notInFolder", p.getFileName(), folder));
+        }
     }
 
     /** The folder {@code args} name (a folder, or a file's folder), else {@code state}'s last one when given. */

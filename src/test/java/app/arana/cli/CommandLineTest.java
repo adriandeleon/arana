@@ -90,4 +90,16 @@ class CommandLineTest {
         assertFalse(CommandLine.parse(new String[] {"~/api"}).newInstance());
         assertTrue(CommandLine.usage().contains("--new-instance"));
     }
+
+    /** CLI-04, CLI-06: --no-session is an option, and the usage line lists files…. */
+    @org.junit.jupiter.api.Test
+    void noSessionAndFiles() {
+        CommandLine cli = CommandLine.parse(new String[] {"--no-session", "a.http", "b.http"});
+        org.junit.jupiter.api.Assertions.assertTrue(cli.noSession());
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of("a.http", "b.http"), cli.folders());
+        org.junit.jupiter.api.Assertions.assertFalse(
+                CommandLine.parse(new String[] {"a.http"}).noSession());
+        String usage = CommandLine.usage().lines().findFirst().orElseThrow();
+        org.junit.jupiter.api.Assertions.assertTrue(usage.contains("[files…]"), usage);
+    }
 }
