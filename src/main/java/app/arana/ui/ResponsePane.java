@@ -224,6 +224,23 @@ public final class ResponsePane extends StackPane {
         }
     }
 
+    /** Puts the keys in the response (ACC-06): Run All's list when it shows, else the open tab's content. */
+    public void focusContent() {
+        if (isShowingRunAll()) {
+            runAllList.requestFocus();
+            return;
+        }
+        var tab = tabs.getSelectionModel().getSelectedItem();
+        javafx.scene.Node content = tab == null ? null : tab.getContent();
+        if (shown != null && content != null) {
+            content.requestFocus();
+        } else {
+            // No response yet: the pane itself holds the keys, so the next area is still one step away.
+            setFocusTraversable(true);
+            requestFocus();
+        }
+    }
+
     public void setWrap(boolean wrap) {
         body.setWrapText(wrap);
     }

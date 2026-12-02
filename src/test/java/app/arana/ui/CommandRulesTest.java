@@ -114,4 +114,15 @@ class CommandRulesTest {
         assertEquals("textSmallest", CommandRules.why(Rule.TEXT_ZOOM_OUT, sending));
         assertNull(CommandRules.why(Rule.SENDING, sending));
     }
+
+    /** ACC-06: the next area round the window, and where the keys go from outside every area. */
+    @Test
+    void theNextAreaGoesRound() {
+        assertEquals(1, CommandRules.nextArea(0, 3, 1));
+        assertEquals(0, CommandRules.nextArea(2, 3, 1));
+        assertEquals(2, CommandRules.nextArea(0, 3, -1));
+        assertEquals(0, CommandRules.nextArea(-1, 3, 1));
+        assertEquals(2, CommandRules.nextArea(-1, 3, -1));
+        assertEquals(-1, CommandRules.nextArea(0, 0, 1));
+    }
 }

@@ -135,4 +135,18 @@ public final class CommandRules {
             default -> rule.reason;
         };
     }
+
+    /**
+     * ACC-06: which of {@code count} areas comes {@code step} after area {@code current} (-1 when focus is in none),
+     * round the window. Pure.
+     */
+    public static int nextArea(int current, int count, int step) {
+        if (count <= 0) {
+            return -1;
+        }
+        if (current < 0) {
+            return step > 0 ? 0 : count - 1;
+        }
+        return Math.floorMod(current + step, count);
+    }
 }

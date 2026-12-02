@@ -94,7 +94,7 @@ public final class AppState {
     public boolean titleBarMenus = true;
     /** The language the menus are in, a code such as {@code es}; "" follows the system's (INTL-14). */
     public String language = "";
-    /** The bundled keymap the chords come from: {@code cua} or {@code emacs} (KBD-09). */
+    /** The bundled keymap the chords come from, one of {@code Keymap.PRESETS} (KBD-09, KBD-10). */
     public String keymap = "cua";
     /** The user's own bindings, command id → chord, on top of the keymap; "" unbinds (KBD-11). */
     public Map<String, String> keybindings = new LinkedHashMap<>();
@@ -370,8 +370,8 @@ public final class AppState {
         if (language == null) {
             language = "";
         }
-        if (!"cua".equals(keymap) && !"emacs".equals(keymap)) {
-            keymap = "cua";
+        if (!app.arana.keys.Keymap.PRESETS.contains(keymap)) {
+            keymap = app.arana.keys.Keymap.DEFAULT;
         }
         keybindings = keybindings == null ? new LinkedHashMap<>() : new LinkedHashMap<>(keybindings);
         keybindings.entrySet().removeIf(e -> e.getKey() == null || e.getValue() == null);

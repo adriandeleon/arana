@@ -98,4 +98,54 @@ class SessionFxTest {
                 () -> window.commands().byId("view.textZoomIn").orElseThrow().isEnabled()));
         FxTestSupport.run(() -> window.commands().run("view.textZoomReset"));
     }
+
+    /** ACC-06: the keys move from the request to the response, to the sidebar, and back round. */
+    @Test
+    void theKeysMoveFromAreaToArea() throws Exception {
+        FxTestSupport.run(() -> window.commands().run("request.focusUrl"));
+        FxTestSupport.run(() -> window.commands().run("view.nextArea"));
+        assertTrue(FxTestSupport.call(() -> inside(window.responsePane())), "the response");
+        FxTestSupport.run(() -> window.commands().run("view.nextArea"));
+        assertTrue(
+                FxTestSupport.call(() -> !inside(window.responsePane()) && !inside(window.requestPane())),
+                "the sidebar");
+        FxTestSupport.run(() -> window.commands().run("view.previousArea"));
+        assertTrue(FxTestSupport.call(() -> inside(window.responsePane())), "back to the response");
+    }
+
+    private static boolean inside(javafx.scene.Node area) {
+        for (Node n = stage.getScene().getFocusOwner(); n != null; n = n.getParent()) {
+            if (n == area) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** ACC-02: the request's title and the status bar's message do for a screen reader what a click does. */
+    @Test
+    void whatAClickDoesAScreenReaderCanDo() throws Exception {
+        javafx.scene.control.Label title = FxTestSupport.call(
+                () -> (javafx.scene.control.Label) stage.getScene().lookup(".request-title"));
+        assertEquals(javafx.scene.AccessibleRole.BUTTON, FxTestSupport.call(title::getAccessibleRole));
+        FxTestSupport.run(() -> title.executeAccessibleAction(javafx.scene.AccessibleAction.FIRE));
+        assertFalse(FxTestSupport.call(title::isVisible), "the rename field takes its place");
+        FxTestSupport.run(() -> stage.getScene().getRoot().requestFocus()); // leaving the field ends the rename
+        javafx.scene.control.Label echo = FxTestSupport.call(
+                () -> (javafx.scene.control.Label) stage.getScene().lookup(".echo-area"));
+        assertEquals(javafx.scene.AccessibleRole.BUTTON, FxTestSupport.call(echo::getAccessibleRole));
+        FxTestSupport.run(() -> echo.executeAccessibleAction(javafx.scene.AccessibleAction.FIRE));
+        assertTrue(FxTestSupport.call(() -> window.messageLogView().isShowing()), "the Message Log opens");
+        FxTestSupport.run(() -> stage.getScene()
+                .getRoot()
+                .fireEvent(new javafx.scene.input.KeyEvent(
+                        javafx.scene.input.KeyEvent.KEY_PRESSED,
+                        "",
+                        "",
+                        javafx.scene.input.KeyCode.ESCAPE,
+                        false,
+                        false,
+                        false,
+                        false)));
+    }
 }

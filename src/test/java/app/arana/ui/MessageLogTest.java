@@ -60,4 +60,20 @@ class MessageLogTest {
         assertEquals(1, log.entries().size());
         assertEquals(NOON.plusSeconds(1), log.entries().getFirst().time());
     }
+
+    /** MLOG-05: a message's severity comes from its key's last word. */
+    @org.junit.jupiter.api.Test
+    void aKeyNamesItsSeverity() {
+        org.junit.jupiter.api.Assertions.assertEquals(
+                MessageLog.Severity.ERROR, MessageLog.severityOf("status.saveFailed"));
+        org.junit.jupiter.api.Assertions.assertEquals(
+                MessageLog.Severity.ERROR, MessageLog.severityOf("status.unexpectedError"));
+        org.junit.jupiter.api.Assertions.assertEquals(
+                MessageLog.Severity.WARNING, MessageLog.severityOf("status.cannotWatch"));
+        org.junit.jupiter.api.Assertions.assertEquals(
+                MessageLog.Severity.WARNING, MessageLog.severityOf("status.invalidSize"));
+        org.junit.jupiter.api.Assertions.assertEquals(MessageLog.Severity.INFO, MessageLog.severityOf("status.saved"));
+        org.junit.jupiter.api.Assertions.assertEquals(
+                MessageLog.Severity.INFO, MessageLog.severityOf("curl.readFailed"), "only status keys are read");
+    }
 }

@@ -81,7 +81,18 @@ public final class MainWindow {
     private final History history;
     private final MenuButton envButton = new MenuButton();
     private final Label workspaceLabel = new Label();
-    private final Label statusLeft = new Label();
+    /** The echo area: a click, or a screen reader's activation, opens the Message Log (WIN-16, ACC-02). */
+    private final Label statusLeft = new Label() {
+        @Override
+        public void executeAccessibleAction(javafx.scene.AccessibleAction action, @Nullable Object... parameters) {
+            if (action == javafx.scene.AccessibleAction.FIRE) {
+                commands.run("view.messageLog");
+            } else {
+                super.executeAccessibleAction(action, parameters);
+            }
+        }
+    };
+
     private final Label statusRight = new Label();
     private final SplitPane outer;
     private final SplitPane inner;
@@ -352,7 +363,7 @@ public final class MainWindow {
                     return next;
                 },
                 this::applyZoom,
-                e -> fail(tr("status.zoomFailed", e.getMessage())));
+                e -> say("status.zoomFailed", e.getMessage()));
     }
 
     /** Switches to {@code percent} now; {@link #zoom} builds the sheets first. FX thread. */
@@ -367,7 +378,7 @@ public final class MainWindow {
         if (settingsWindow != null) {
             settingsWindow.reload();
         }
-        status(tr("status.zoom", state.uiZoom));
+        say("status.zoom", state.uiZoom);
     }
 
     /** Builds the scaled sheets for the saved zoom before the window exists: off the FX thread, at start-up. */
@@ -411,7 +422,7 @@ public final class MainWindow {
         state.theme = theme;
         state.saveSoon();
         applyTheme();
-        status(tr("status.theme", Appearance.label(theme)));
+        say("status.theme", Appearance.label(theme));
     }
 
     /** The command registry, for the FX tests. */
@@ -699,7 +710,7 @@ public final class MainWindow {
         }
     }
 
-    /** Takes a screenshot on the FX thread and writes it as PNG off it. */
+    /** Takes a screenshot on the FX thread and writes it as PNG off it; {@code arana.tourScale} scales it. */
     private void shot(Path dir, String name) {
         {
             var target = javafx.stage.Window.getWindows().stream()
@@ -707,7 +718,11 @@ public final class MainWindow {
                     .map(w -> w.getScene())
                     .findFirst()
                     .orElse(scene);
-            var image = target.getRoot().snapshot(null, null);
+            // -Darana.tourScale=2: the website's and the read-me's screenshots, at twice the pixels (DOCS-18).
+            double scale = Math.max(1, Double.parseDouble(System.getProperty("arana.tourScale", "1")));
+            var params = new javafx.scene.SnapshotParameters();
+            params.setTransform(javafx.scene.transform.Transform.scale(scale, scale));
+            var image = target.getRoot().snapshot(params, null);
             Io.run(() -> writePng(image, dir, name));
         }
     }
@@ -829,6 +844,8 @@ public final class MainWindow {
         // The echo area (WIN-16): one line for the last message, errors in red and warnings in amber; a click opens
         // the Message Log.
         statusLeft.getStyleClass().addAll(Styles.TEXT_SMALL, "echo-area");
+        statusLeft.setAccessibleRole(javafx.scene.AccessibleRole.BUTTON);
+        statusLeft.setAccessibleHelp(tr("status.showLog"));
         Appearance.bind(statusLeft.minWidthProperty(), 220);
         statusLeft.setMaxWidth(Double.MAX_VALUE);
         statusLeft.setCursor(javafx.scene.Cursor.HAND);
@@ -999,6 +1016,9 @@ public final class MainWindow {
         c.add("history.show", "History", () -> palette().show(CommandPalette.Mode.HISTORY), rule(Rule.FILE));
         c.add("history.clear", "History", this::clearHistory, rule(Rule.FILE));
         c.add("settings.open", "General", this::openSettings);
+        // ACC-06: the keys move from area to area: the sidebar, the request, the response, and round.
+        c.add("view.nextArea", "View", () -> focusArea(1));
+        c.add("view.previousArea", "View", () -> focusArea(-1));
         // PAL-06, QOPEN-06: the keymap's line and page moves in the palette and pickers' lists, which read them from
         // the keymap; as commands they can be rebound, and run nowhere else, so they are always greyed here.
         for (String move : List.of("nav.lineDown", "nav.lineUp", "nav.pageDown", "nav.pageUp")) {
@@ -1195,7 +1215,7 @@ public final class MainWindow {
     /** Opens {@code folder}: its files are read off the FX thread, then shown; a watcher follows its changes. */
     public void openFolder(Path folder) {
         saveAll();
-        status(tr("status.opening", folder.getFileName()));
+        say("status.opening", folder.getFileName());
         long generation = ++openGeneration;
         Io.then(
                 () -> {
@@ -1240,7 +1260,7 @@ public final class MainWindow {
                     }
                 });
             } catch (java.io.IOException e) {
-                Platform.runLater(() -> warn(tr("status.notWatching", folder, e.getMessage())));
+                Platform.runLater(() -> say("status.cannotWatch", folder, e.getMessage()));
             }
         });
         state.rememberFolder(folder);
@@ -1507,7 +1527,7 @@ public final class MainWindow {
                             sidebar.requestRefresh();
                         } else if (!known.isDirty() && known.differsFrom(disk.stamp())) {
                             known.applyDisk(disk);
-                            status(tr("status.reloadedChanged", known.fileName()));
+                            say("status.reloadedChanged", known.fileName());
                         }
                     },
                     e -> {});
@@ -1546,7 +1566,7 @@ public final class MainWindow {
                                     sidebar.refreshMarks(); // the unsaved mark goes; the tree's shape is the same
                                     updateTitle();
                                 },
-                                e -> fail(tr("status.saveFailed", d.fileName(), e.getMessage())));
+                                e -> say("status.saveFailed", d.fileName(), e.getMessage()));
                     },
                     e -> {});
         }
@@ -1585,9 +1605,9 @@ public final class MainWindow {
                                     d.saved(job, stamp);
                                     sidebar.refreshMarks();
                                     updateTitle();
-                                    status(tr("status.saved", d.fileName()));
+                                    say("status.saved", d.fileName());
                                 },
-                                e -> fail(tr("status.saveFailed", d.fileName(), e.getMessage())));
+                                e -> say("status.saveFailed", d.fileName(), e.getMessage()));
                     },
                     e -> {});
         }
@@ -1624,7 +1644,7 @@ public final class MainWindow {
                     },
                     e -> {});
         }
-        status(tr("status.reloaded"));
+        say("status.reloaded");
     }
 
     private void chooseFolder() {
@@ -1711,7 +1731,7 @@ public final class MainWindow {
                             .toLocalTime();
                     responsePane.showExchange(back.exchange(), at, "from history ·");
                 },
-                e -> warn(tr("status.showStoredFailed", e.getMessage())));
+                e -> say("status.cannotShowStored", e.getMessage()));
     }
 
     private List<CommandPalette.Item> historyItems() {
@@ -1758,7 +1778,7 @@ public final class MainWindow {
         history.clear(doc);
         lastExchange.keySet().removeIf(k -> k.startsWith(doc.path() + "#"));
         responsePane.showEmpty(cheatSheet());
-        status(tr("status.historyCleared", doc.fileName()));
+        say("status.historyCleared", doc.fileName());
     }
 
     private static String key(HttpDocument doc, int index) {
@@ -2086,7 +2106,7 @@ public final class MainWindow {
                 // Encoding a body of up to 50 MB is work for the background thread too (PERF-01).
                 () -> Files.write(
                         file.toPath(), raw != null ? raw : text.getBytes(java.nio.charset.StandardCharsets.UTF_8)),
-                done -> status(tr("status.saved", file.getName())),
+                done -> say("status.saved", file.getName()),
                 e -> Dialogs.error(stage, tr("response.saveTitle"), String.valueOf(e.getMessage())));
     }
 
@@ -2200,6 +2220,31 @@ public final class MainWindow {
         state.saveSoon();
     }
 
+    /** Moves the keys {@code step} areas on: the sidebar (while it shows), the request, the response (ACC-06). */
+    private void focusArea(int step) {
+        List<Node> areas = new ArrayList<>();
+        if (sidebarVisible) {
+            areas.add(sidebar);
+        }
+        areas.add(requestPane);
+        areas.add(responsePane);
+        Node owner = scene.getFocusOwner();
+        int current = -1;
+        for (int i = 0; i < areas.size(); i++) {
+            if (owner != null && isInside(owner, areas.get(i))) {
+                current = i;
+            }
+        }
+        Node next = areas.get(CommandRules.nextArea(current, areas.size(), step));
+        if (next == sidebar) {
+            sidebar.focus();
+        } else if (next == requestPane) {
+            requestPane.focusUrl();
+        } else {
+            responsePane.focusContent();
+        }
+    }
+
     /** The content's last focus owner, outside the sidebar: where keys go back to when it hides (TABS-19). */
     private @Nullable Node lastContentFocus;
 
@@ -2310,7 +2355,7 @@ public final class MainWindow {
         if (doc != null) {
             open(doc, requestPane.index());
         }
-        status(tr("status.historyFolder", history.folder()));
+        say("status.historyFolder", history.folder());
     }
 
     /** The window a chooser or a question belongs to: the focused one (Settings, when it is open), else this one. */
@@ -2494,7 +2539,7 @@ public final class MainWindow {
     void setKeymap(String id) {
         state.keymap = id;
         applyKeybindings();
-        status(tr("status.keymap", app.arana.keys.Keymap.load(id).name()));
+        say("status.keymap", app.arana.keys.Keymap.load(id).name());
     }
 
     /** Asks for new keys for command {@code id} and makes them the user's own binding (KBD-11). */
@@ -2602,6 +2647,14 @@ public final class MainWindow {
             javafx.scene.layout.HeaderBar.setSystemColorScheme(
                     stage, dark ? javafx.application.ColorScheme.DARK : javafx.application.ColorScheme.LIGHT);
         }
+    }
+
+    /**
+     * Posts the message {@code key} names, with the severity its key gives (MLOG-05): a {@code status.*} key whose
+     * last word holds {@code fail} or {@code error} is an error, one with {@code cannot} or {@code invalid} a warning.
+     */
+    private void say(String key, @Nullable Object... args) {
+        echo(tr(key, args), MessageLog.severityOf(key));
     }
 
     private void status(String text) {
@@ -2737,7 +2790,7 @@ public final class MainWindow {
 
     /** An uncaught exception, already in the Debug Log, as an echo message: never a dialog (DIAG-04). */
     private void uncaught(Throwable error) {
-        javafx.application.Platform.runLater(() -> fail(tr("status.unexpected", error)));
+        javafx.application.Platform.runLater(() -> say("status.unexpectedError", error));
     }
 
     /**
@@ -2866,7 +2919,7 @@ public final class MainWindow {
     private void undo() {
         HttpDocument doc = currentDoc();
         if (doc != null) {
-            doc.undo().ifPresent(what -> status(tr("status.undid", what)));
+            doc.undo().ifPresent(what -> say("status.undid", what));
         }
     }
 

@@ -211,13 +211,22 @@ public final class CommandPalette extends StackPane {
         box.setMaxHeight(Region.USE_PREF_SIZE);
         StackPane.setAlignment(box, Pos.TOP_CENTER);
         StackPane.setMargin(box, new Insets(72, 0, 0, 0));
-        getChildren().add(box);
-
-        setOnMouseClicked(e -> {
-            if (e.getTarget() == this) {
-                hide();
+        // ACC-02: a click outside the card closes the palette; a screen reader hears a button that does the same.
+        var backdrop = new Region() {
+            @Override
+            public void executeAccessibleAction(javafx.scene.AccessibleAction action, @Nullable Object... parameters) {
+                if (action == javafx.scene.AccessibleAction.FIRE) {
+                    hide();
+                } else {
+                    super.executeAccessibleAction(action, parameters);
+                }
             }
-        });
+        };
+        backdrop.setAccessibleRole(javafx.scene.AccessibleRole.BUTTON);
+        backdrop.setAccessibleText(tr("button.close"));
+        backdrop.setOnMouseClicked(e -> hide());
+        getChildren().addAll(backdrop, box);
+
         search.textProperty().addListener((obs, o, n) -> requestFilter());
         search.addEventFilter(KeyEvent.KEY_PRESSED, e -> {
             switch (e.getCode()) {

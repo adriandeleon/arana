@@ -35,7 +35,7 @@ Built to [Pauta (the adl desktop apps guidelines)](https://pauta-project.dev/), 
 - **History shared with Editora:** the last 10 responses of each file, in Editora's history files, secrets
   masked first (`Ctrl+H`).
 - **Every action is a command** in one palette (`Ctrl+K`) with commands, requests and environments; most have
-  a key, in the CUA or the Emacs keymap, and you can change any.
+  a key, in the CUA, Emacs, IntelliJ, VS Code or Sublime keymap, and you can change any.
 - **Asks first:** a file that would read your secrets or run JavaScript asks before it does, once or for the
   whole folder.
 - **`arana http`** runs the files from a terminal or CI, with a JUnit report and an exit status.

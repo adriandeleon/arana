@@ -59,6 +59,8 @@
     "app.quit": "Ctrl+Q",
     "view.textZoomIn": "Ctrl+EQUALS",
     "view.textZoomOut": "Ctrl+MINUS",
-    "view.textZoomReset": "Ctrl+DIGIT0"
+    "view.textZoomReset": "Ctrl+DIGIT0",
+    "view.nextArea": "F6",
+    "view.previousArea": "Shift+F6"
   }
 }

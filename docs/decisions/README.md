@@ -12,6 +12,6 @@ escape hatch (Pauta DOCS-13). A Pauta `deviation` in `pauta.json` links its reco
 | # | Title | Status |
 |---|---|---|
 | [0001](0001-save-as-you-type-instead-of-crash-snapshots.md) | Save as you type instead of crash snapshots (a deviation from DIAG-08) | accepted |
-
-Choices still waiting for one: the vendored RichTextFX and Flowless forks in `m2-repo/`, the pinned and vendored
-`editora-http` release, and sharing Editora's history files by default.
+| [0002](0002-editoras-richtextfx-and-flowless-forks.md) | Editora's RichTextFX and Flowless forks, vendored | accepted |
+| [0003](0003-the-engine-is-a-pinned-vendored-release.md) | The engine is a pinned, vendored editora-http release | accepted |
+| [0004](0004-share-editoras-history-files-by-default.md) | Share Editora's history files by default | accepted |

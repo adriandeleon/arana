@@ -116,6 +116,12 @@ Arana has had no release yet; the first will be 0.1.0 (the pom says `0.1.0-SNAPS
 
 ### Changed
 
+- **IntelliJ, VS Code and Sublime Text keymaps,** each with its macOS variant, beside CUA and Emacs: Settings →
+  Keyboard picks one, and your own keys stay on top of it.
+- **`F6` and `Shift+F6` move between the sidebar, the request and the response** (`C-x o` in Emacs, `Alt+F6` in
+  IntelliJ).
+- **A screen reader can rename a request and open the Message Log** from the request's title and the status bar's
+  message, as a click does, and close the palette from outside it.
 - **Arana starts sooner:** it reads its settings while the window toolkit starts, and its stylesheets come
   precompiled. Typing in a query param no longer rebuilds the URL on every key.
 - **Your settings and your session are two files** in the config folder: `settings.json` holds what you choose

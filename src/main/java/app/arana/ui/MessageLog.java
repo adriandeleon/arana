@@ -87,4 +87,23 @@ public final class MessageLog {
     public void addListener(Consumer<Entry> listener) {
         listeners.add(listener);
     }
+
+    /**
+     * A message's severity from its catalog key (MLOG-05), after Editora's {@code StatusSeverity.ofKey}: a
+     * {@code status.*} key whose last segment holds {@code fail} or {@code error} is an error, one holding
+     * {@code cannot} or {@code invalid} a warning, and any other key information. Pure.
+     */
+    public static Severity severityOf(String key) {
+        if (!key.startsWith("status.")) {
+            return Severity.INFO;
+        }
+        String last = key.substring(key.lastIndexOf('.') + 1).toLowerCase(java.util.Locale.ROOT);
+        if (last.contains("fail") || last.contains("error")) {
+            return Severity.ERROR;
+        }
+        if (last.contains("cannot") || last.contains("invalid")) {
+            return Severity.WARNING;
+        }
+        return Severity.INFO;
+    }
 }

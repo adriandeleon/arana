@@ -24,7 +24,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 public record Keymap(String id, String name, boolean emacs, Map<String, List<String>> bindings) {
 
     /** The bundled keymaps, in picker order. CUA is the default. */
-    public static final List<String> PRESETS = List.of("cua", "emacs");
+    public static final List<String> PRESETS = List.of("cua", "emacs", "intellij", "vscode", "sublime");
 
     public static final String DEFAULT = "cua";
 

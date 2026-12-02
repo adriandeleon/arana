@@ -87,4 +87,33 @@ class KeymapTest {
         assertNotNull(parsed, text);
         return parsed.stream().map(s -> s.resolve(false)).toList();
     }
+
+    /**
+     * KBD-10: IntelliJ, VS Code and Sublime ship beside CUA and Emacs, each with its macOS variant binding the same
+     * commands; and every keymap binds the text zoom (WIN-09) and the moves between the window's areas (ACC-06).
+     */
+    @Test
+    void everyKeymapHasItsMacVariantAndBindsTheZoomAndTheAreas() {
+        for (String id : List.of("intellij", "vscode", "sublime")) {
+            assertTrue(Keymap.PRESETS.contains(id), id);
+            assertTrue(Keymap.hasMacVariant(id), id + ".mac.json");
+            assertEquals(
+                    Keymap.load(id, false).bindings().keySet(),
+                    Keymap.load(id, true).bindings().keySet(),
+                    id + " and its macOS variant bind the same commands");
+        }
+        for (String id : Keymap.PRESETS) {
+            for (boolean mac : List.of(false, true)) {
+                var bindings = Keymap.load(id, mac).bindings();
+                for (String command : List.of(
+                        "view.textZoomIn",
+                        "view.textZoomOut",
+                        "view.textZoomReset",
+                        "view.nextArea",
+                        "view.previousArea")) {
+                    assertTrue(bindings.containsKey(command), id + (mac ? ".mac" : "") + " binds " + command);
+                }
+            }
+        }
+    }
 }

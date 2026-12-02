@@ -75,6 +75,8 @@
     "nav.pageUp": "M-v",
     "view.textZoomIn": "C-c C-=",
     "view.textZoomOut": "C-c C--",
-    "view.textZoomReset": "C-c C-0"
+    "view.textZoomReset": "C-c C-0",
+    "view.nextArea": "C-x o",
+    "view.previousArea": "C-x S-o"
   }
 }

@@ -62,7 +62,18 @@ public final class RequestPane extends VBox {
         SOURCE
     }
 
-    private final Label title = new Label();
+    /** The request's title: a double-click, or a screen reader's activation, renames it (ACC-02). */
+    private final Label title = new Label() {
+        @Override
+        public void executeAccessibleAction(javafx.scene.AccessibleAction action, @Nullable Object... parameters) {
+            if (action == javafx.scene.AccessibleAction.FIRE) {
+                startRename();
+            } else {
+                super.executeAccessibleAction(action, parameters);
+            }
+        }
+    };
+
     private final TextField titleEditor = new TextField();
     private final Label location = new Label();
     private final Label dirtyMark = new Label("●");
@@ -144,6 +155,8 @@ public final class RequestPane extends VBox {
 
         // --- header: title, file, unsaved mark ------------------------------------------------------------
         title.getStyleClass().addAll(Styles.TITLE_4, "request-title");
+        title.setAccessibleRole(javafx.scene.AccessibleRole.BUTTON);
+        title.setAccessibleHelp(tr("command.request.rename"));
         titleEditor.getStyleClass().add("title-editor");
         titleEditor.setVisible(false);
         titleSlot.setAlignment(Pos.CENTER_LEFT);

@@ -43,6 +43,17 @@ history, Settings, About, the Pauta window, the light theme), saves a PNG at eac
 quits. It is a quick check that the real window works, and the source of `docs/screenshots/`. Start the
 echo server first: the tour sends the demo's requests.
 
+For the read-me and the website (DOCS-18), take them at twice the pixels, in each theme, from a fresh config
+folder whose `settings.json` names the theme and whose `session.json` chooses the `dev` environment for the demo's
+files:
+
+```bash
+JAVA_OPTS="-Darana.tour=/tmp/shots-dark -Darana.tourScale=2" ./arana --config-dir /tmp/cfg-dark samples/demo
+```
+
+`2-response.png` is the read-me's hero (`docs/screenshots/hero-light.png` and `hero-dark.png`); the website's
+`public/screenshots/` takes the rest, as its README lists.
+
 ## The vendored repository, `m2-repo/`
 
 `m2-repo/` is a Maven repository inside the checkout, declared in the pom with the id `in-project-fork`
