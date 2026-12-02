@@ -220,6 +220,9 @@ public final class MainWindow {
         requestPane.setCommands(commands);
         responsePane.setCommands(commands);
         paletteChord.setText(Icons.chord(commands, "palette.show"));
+        if (palette != null) {
+            palette.rebind(commands.bindings()); // PAL-09: its moves, its help key and its rows' chips
+        }
         statusRight.setText(hints());
         requestPane.setOnUndoable(what -> status(tr(
                 "status.undoable",
@@ -366,12 +369,13 @@ public final class MainWindow {
         List<CommandPalette.Item> out = new ArrayList<>();
         for (String theme : List.of(AppState.THEME_SYSTEM, AppState.THEME_LIGHT, AppState.THEME_DARK)) {
             out.add(new CommandPalette.Item(
-                    tr("palette.kind.theme"),
-                    Appearance.label(theme),
-                    theme.equals(state.theme) ? tr("palette.current") : "",
-                    "",
-                    null,
-                    () -> setTheme(theme)));
+                            tr("palette.kind.theme"),
+                            Appearance.label(theme),
+                            theme.equals(state.theme) ? tr("palette.current") : "",
+                            "",
+                            null,
+                            () -> setTheme(theme))
+                    .current(theme.equals(state.theme)));
         }
         return out;
     }
@@ -380,14 +384,15 @@ public final class MainWindow {
         List<CommandPalette.Item> out = new ArrayList<>();
         for (int level : Appearance.levels()) {
             out.add(new CommandPalette.Item(
-                    tr("palette.kind.zoom"),
-                    tr("zoom.level", level),
-                    level == state.uiZoom
-                            ? tr("palette.current")
-                            : level == AppState.DEFAULT_UI_ZOOM ? tr("palette.default") : "",
-                    "",
-                    null,
-                    () -> zoom(level)));
+                            tr("palette.kind.zoom"),
+                            tr("zoom.level", level),
+                            level == state.uiZoom
+                                    ? tr("palette.current")
+                                    : level == AppState.DEFAULT_UI_ZOOM ? tr("palette.default") : "",
+                            "",
+                            null,
+                            () -> zoom(level))
+                    .current(level == state.uiZoom));
         }
         return out;
     }
@@ -484,6 +489,9 @@ public final class MainWindow {
         if (p == null) {
             p = new CommandPalette(this::commandItems, this::requestItems, this::environmentItems);
             p.setHistory(this::historyItems);
+            // PAL-08: the help key opens the command's row on the website's keybindings page.
+            p.setHelp(id -> openUrl.accept(app.arana.AppInfo.HOMEPAGE + "keybindings/#" + id));
+            p.rebind(commands.bindings());
             root.getChildren().add(1, p); // above the window, below any overlay card
             palette = p;
         }
@@ -1002,6 +1010,11 @@ public final class MainWindow {
                 when(() -> currentDoc() != null, "noFile"));
         c.add("history.clear", "History", this::clearHistory, when(() -> currentDoc() != null, "noFile"));
         c.add("settings.open", "General", this::openSettings);
+        // PAL-06, QOPEN-06: the keymap's line and page moves in the palette and pickers' lists, which read them from
+        // the keymap; as commands they can be rebound, and run nowhere else, so they are always greyed here.
+        for (String move : List.of("nav.lineDown", "nav.lineUp", "nav.pageDown", "nav.pageUp")) {
+            c.add(move, "General", () -> {}, when(() -> false, "listsOnly"));
+        }
         // DOCS-08: the keyboard reference is the keybinding editor, searchable, every command with its category and
         // key.
         c.add("help.shortcuts", "Help", () -> openSettingsAt(SettingsWindow.Page.KEYBOARD));
@@ -1127,7 +1140,9 @@ public final class MainWindow {
                     null,
                     c.action(),
                     c.description(),
-                    c.isEnabled() ? null : c.whyNot()));
+                    c.isEnabled() ? null : c.whyNot(),
+                    c.id(), // KBD-06: found by the words of its id; PAL-08: the help key opens its page
+                    false));
         }
         return out;
     }
@@ -1143,7 +1158,7 @@ public final class MainWindow {
                 HttpLayout.Layout l = rs.get(i);
                 int index = i;
                 out.add(new CommandPalette.Item(
-                        "Request",
+                        tr("category.request"),
                         Sections.title(l),
                         workspace.relative(doc) + "  " + l.request().url(),
                         "",
@@ -1166,20 +1181,22 @@ public final class MainWindow {
         }
         String current = runner.environment(doc);
         out.add(new CommandPalette.Item(
-                tr("palette.kind.environment"),
-                tr("env.none"),
-                current.isEmpty() ? tr("palette.currentMark") : "",
-                "",
-                null,
-                () -> setEnvironment(doc, "")));
+                        tr("palette.kind.environment"),
+                        tr("env.none"),
+                        current.isEmpty() ? tr("palette.currentMark") : "",
+                        "",
+                        null,
+                        () -> setEnvironment(doc, ""))
+                .current(current.isEmpty()));
         for (String name : envNames(doc)) {
             out.add(new CommandPalette.Item(
-                    tr("palette.kind.environment"),
-                    name,
-                    name.equals(current) ? tr("palette.currentMark") : "",
-                    "",
-                    null,
-                    () -> setEnvironment(doc, name)));
+                            tr("palette.kind.environment"),
+                            name,
+                            name.equals(current) ? tr("palette.currentMark") : "",
+                            "",
+                            null,
+                            () -> setEnvironment(doc, name))
+                    .current(name.equals(current)));
         }
         out.add(new CommandPalette.Item(
                 tr("palette.kind.environment"),
@@ -2394,16 +2411,17 @@ public final class MainWindow {
         codes.addAll(app.arana.i18n.Catalog.available().keySet());
         for (String code : codes) {
             out.add(new CommandPalette.Item(
-                    tr("language.kind"),
-                    SettingsWindow.languageName(code),
-                    code.equals(state.language) ? tr("palette.current") : "",
-                    "",
-                    null,
-                    () -> {
-                        state.language = code;
-                        state.saveSoon();
-                        status(tr("language.restart", SettingsWindow.languageName(code)));
-                    }));
+                            tr("language.kind"),
+                            SettingsWindow.languageName(code),
+                            code.equals(state.language) ? tr("palette.current") : "",
+                            "",
+                            null,
+                            () -> {
+                                state.language = code;
+                                state.saveSoon();
+                                status(tr("language.restart", SettingsWindow.languageName(code)));
+                            })
+                    .current(code.equals(state.language)));
         }
         return out;
     }
@@ -2412,12 +2430,13 @@ public final class MainWindow {
         List<CommandPalette.Item> out = new ArrayList<>();
         for (String id : app.arana.keys.Keymap.PRESETS) {
             out.add(new CommandPalette.Item(
-                    tr("palette.kind.keymap"),
-                    app.arana.keys.Keymap.load(id).name(),
-                    id.equals(state.keymap) ? tr("palette.current") : "",
-                    "",
-                    null,
-                    () -> setKeymap(id)));
+                            tr("palette.kind.keymap"),
+                            app.arana.keys.Keymap.load(id).name(),
+                            id.equals(state.keymap) ? tr("palette.current") : "",
+                            "",
+                            null,
+                            () -> setKeymap(id))
+                    .current(id.equals(state.keymap)));
         }
         return out;
     }

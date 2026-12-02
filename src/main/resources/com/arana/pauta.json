@@ -98,27 +98,11 @@
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
-      "rule": "KBD-06",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/keyboard/#kbd-06",
-      "kind": "pending",
-      "reason": "Palette rows don't show a description of what each command does yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "KBD-10",
       "level": "SHOULD",
       "url": "https://pauta-project.dev/6.2.0/keyboard/#kbd-10",
       "kind": "pending",
       "reason": "Arana ships the CUA and Emacs keymaps (CUA with its macOS variant), but no IntelliJ, VS Code or Sublime keymaps yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "KBD-14",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/keyboard/#kbd-14",
-      "kind": "pending",
-      "reason": "An Emacs chord's first key shows in the status bar (\"C-x …\"), but there is no hint listing the keys that can follow it yet.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
@@ -151,14 +135,6 @@
       "url": "https://pauta-project.dev/6.2.0/accessibility/#acc-07",
       "kind": "pending",
       "reason": "Releases aren't yet checked with Narrator or VoiceOver before they ship.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "ACC-08",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/accessibility/#acc-08",
-      "kind": "pending",
-      "reason": "Screen readers aren't told which palette row is selected as you move through the list.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
@@ -306,75 +282,11 @@
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
-      "rule": "PAL-10",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/templates/command-palette/#pal-10",
-      "kind": "pending",
-      "reason": "The palette is wider and taller than the template's 620 px and 8 rows, and its prompt doesn't read \"Run command…\".",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "PAL-06",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/templates/command-palette/#pal-06",
-      "kind": "pending",
-      "reason": "In the palette, line moves use fixed Ctrl+N/J/P/K keys rather than your keymap's chords.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "PAL-08",
       "level": "SHOULD",
       "url": "https://pauta-project.dev/6.2.0/templates/command-palette/#pal-08",
       "kind": "pending",
-      "reason": "There is no help key in the palette to open a command's documentation.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "PAL-09",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/templates/command-palette/#pal-09",
-      "kind": "pending",
-      "reason": "A keymap switch updates the palette's opener chip and its rows the next time it opens, but the palette has no rebind method of its own yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "QOPEN-02",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/templates/quick-open/#qopen-02",
-      "kind": "pending",
-      "reason": "Pickers like Go to Request show no title above the field naming what you're choosing.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "QOPEN-03",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/templates/quick-open/#qopen-03",
-      "kind": "pending",
-      "reason": "A picker's list is re-read on every keystroke, so it can shift while you type.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "QOPEN-04",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/templates/quick-open/#qopen-04",
-      "kind": "pending",
-      "reason": "Pickers always select the first row, even when there is a current choice like the active environment.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "QOPEN-06",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/templates/quick-open/#qopen-06",
-      "kind": "pending",
-      "reason": "In pickers, Ctrl+Home and Ctrl+End don't jump to the ends, and line moves use fixed keys.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "QOPEN-10",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/templates/quick-open/#qopen-10",
-      "kind": "pending",
-      "reason": "Go to Request opens a blank list when there are no requests, with no message saying so.",
+      "reason": "The palette's help key opens the command on the website's keybindings page, which doesn't serve a page per version yet.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {

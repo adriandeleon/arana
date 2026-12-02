@@ -438,6 +438,12 @@
     -fx-text-fill: -color-fg-muted;
 }
 
+/* ---- pickers (QOPEN-02): the title over the field names what is chosen ------------------------------------- */
+.palette-heading {
+    -fx-padding: 0 4 6 4;
+    -fx-text-fill: -color-fg-muted;
+}
+
 /* ---- focus ring (KBD-16, ICON-12) ------------------------------------------------------------------------
    One layer for every control, drawn in the -focus-ring color (on .root above) only for keyboard focus: 3:1 or
    better on every surface in both themes (StyleContrastTest). Keep this block LAST: rules of equal specificity are

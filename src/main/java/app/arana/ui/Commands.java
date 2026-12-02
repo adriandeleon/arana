@@ -212,7 +212,7 @@ public final class Commands {
         }
         if (bindings.isPrefix(sequence)) {
             pending = List.copyOf(sequence);
-            onPrefix.accept(bindings.label(pending) + " …");
+            onPrefix.accept(prefixHint(pending));
             e.consume();
             return;
         }
@@ -220,6 +220,32 @@ public final class Commands {
         if (waiting) {
             e.consume(); // the second key of a chord that isn't bound: it is not typed into the field either
         }
+    }
+
+    /** The most next keys the hint lists before it says there are more. */
+    static final int HINT_KEYS = 8;
+
+    /**
+     * KBD-14: what the status bar says while a prefix waits, which-key style: the prefix, then each key that can
+     * follow it with the command it runs ({@code C-x …  b Go to request · C-s Save}).
+     */
+    String prefixHint(List<KeyStroke> prefix) {
+        var next = new ArrayList<String>();
+        for (var entry : bindings.continuations(prefix).entrySet()) {
+            String title = entry.getValue().stream()
+                    .map(this::byId)
+                    .flatMap(Optional::stream)
+                    .map(Command::title)
+                    .findFirst()
+                    .orElse("…");
+            next.add(entry.getKey() + " " + title);
+        }
+        String head = bindings.label(prefix) + " …";
+        if (next.isEmpty()) {
+            return head;
+        }
+        String shown = String.join(" · ", next.subList(0, Math.min(HINT_KEYS, next.size())));
+        return head + "  " + shown + (next.size() > HINT_KEYS ? " · …" : "");
     }
 
     private void endSequence() {

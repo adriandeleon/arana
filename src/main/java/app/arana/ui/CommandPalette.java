@@ -46,33 +46,73 @@ public final class CommandPalette extends StackPane {
             @Nullable String method,
             Runnable action,
             @Nullable String description,
-            @Nullable String unavailable) {
+            @Nullable String unavailable,
+            @Nullable String id,
+            boolean current) {
 
         /** An item that can always run, with no description of its own. */
         public Item(
                 String kind, String title, String detail, String shortcut, @Nullable String method, Runnable action) {
-            this(kind, title, detail, shortcut, method, action, null, null);
+            this(kind, title, detail, shortcut, method, action, null, null, null, false);
+        }
+
+        /** This item, marked as the value in force: a picker opens on it (QOPEN-04). */
+        public Item current(boolean isCurrent) {
+            return new Item(kind, title, detail, shortcut, method, action, description, unavailable, id, isCurrent);
+        }
+
+        /**
+         * What a query finds an item by besides its title (KBD-06): a command's id in words ({@code request.importCurl}
+         * is "request import curl"), a request's file and URL. Never the description, which is shown, not matched.
+         */
+        String terms() {
+            String words =
+                    id == null ? "" : id.replaceAll("([a-z])([A-Z])", "$1 $2").replace('.', ' ');
+            return (words + " " + detail).toLowerCase(Locale.ROOT);
         }
     }
 
+    /** PAL-10: the card's width, a row's height and the rows shown before the list scrolls, at 100% zoom. */
+    static final double WIDTH = 620;
+
+    static final double ROW_HEIGHT = 36;
+    static final int VISIBLE_ROWS = 8;
+
     public enum Mode {
-        ALL("", "palette.prompt.all"),
-        COMMANDS(">", "palette.prompt.commands"),
-        REQUESTS("#", "palette.prompt.requests"),
-        ENVIRONMENTS("@", "palette.prompt.environments"),
-        HISTORY("%", "palette.prompt.history");
+        ALL("", "palette.prompt.all", null, "palette.empty.all"),
+        COMMANDS(">", "palette.prompt.commands", null, "palette.empty.all"),
+        REQUESTS("#", "palette.prompt.pick", "command.palette.requests", "palette.empty.requests"),
+        ENVIRONMENTS("@", "palette.prompt.pick", "command.env.choose", "palette.empty.environments"),
+        HISTORY("%", "palette.prompt.pick", "command.history.show", "palette.empty.history");
 
         final String prefix;
         final String prompt;
+        /** The title over the field when this mode is a picker (QOPEN-02); the palette itself has none. */
+        final @Nullable String title;
+        /** What an empty list says (QOPEN-10). */
+        final String empty;
 
-        Mode(String prefix, String prompt) {
+        Mode(String prefix, String prompt, @Nullable String title, String empty) {
             this.prefix = prefix;
             this.prompt = prompt;
+            this.title = title;
+            this.empty = empty;
         }
     }
 
     private final TextField search = new TextField();
     private final ListView<Scored> list = new ListView<>();
+    /** A picker's title over the field, naming what is chosen (QOPEN-02); hidden in the palette itself. */
+    private final Label heading = new Label();
+    /** What an empty list says, in place of a blank card (QOPEN-10). */
+    private final Label placeholder = new Label();
+    /** The empty-list sentence of what is open now. */
+    private String emptyText = "";
+    /** The active keymap, which the line and page moves and the help key come from (PAL-06, PAL-08, PAL-09). */
+    private app.arana.keys.@Nullable Keybindings keys;
+    /** Opens a command's page in the docs (PAL-08). */
+    private java.util.function.Consumer<String> help = id -> {};
+
     private final Supplier<List<Item>> commands;
     private final Supplier<List<Item>> requests;
     private final Supplier<List<Item>> environments;
@@ -146,7 +186,13 @@ public final class CommandPalette extends StackPane {
         list.getStyleClass().addAll("palette-list", Styles.DENSE);
         list.setAccessibleText(tr("palette.results"));
         list.setCellFactory(lv -> new Row());
-        Appearance.bind(list.fixedCellSizeProperty(), 36); // follows the UI zoom (WIN-12)
+        Appearance.bind(list.fixedCellSizeProperty(), ROW_HEIGHT); // follows the UI zoom (WIN-12)
+        placeholder.getStyleClass().addAll(Styles.TEXT_MUTED);
+        placeholder.setWrapText(true);
+        list.setPlaceholder(placeholder);
+        heading.getStyleClass().addAll("palette-heading", Styles.TEXT_SMALL, Styles.TEXT_BOLD);
+        heading.setVisible(false);
+        heading.setManaged(false);
         list.setFocusTraversable(false);
         list.setOnMouseClicked(e -> {
             if (e.getClickCount() == 1) {
@@ -159,9 +205,9 @@ public final class CommandPalette extends StackPane {
         about.setWrapText(true);
         about.setMaxWidth(Double.MAX_VALUE);
         list.getSelectionModel().selectedItemProperty().addListener((obs, o, n) -> describe(n));
-        var box = new VBox(search, list, about);
+        var box = new VBox(heading, search, list, about);
         box.getStyleClass().add("palette");
-        Appearance.bind(box.maxWidthProperty(), 640); // follows the UI zoom (WIN-12)
+        Appearance.bind(box.maxWidthProperty(), WIDTH); // follows the UI zoom (WIN-12)
         box.setMaxHeight(Region.USE_PREF_SIZE);
         StackPane.setAlignment(box, Pos.TOP_CENTER);
         StackPane.setMargin(box, new Insets(72, 0, 0, 0));
@@ -192,19 +238,23 @@ public final class CommandPalette extends StackPane {
                     e.consume();
                 }
                 case PAGE_DOWN -> {
-                    move(8);
+                    move(VISIBLE_ROWS);
                     e.consume();
                 }
                 case PAGE_UP -> {
-                    move(-8);
+                    move(-VISIBLE_ROWS);
                     e.consume();
                 }
-                default -> {
-                    if (e.isControlDown() && (e.getCode() == KeyCode.N || e.getCode() == KeyCode.J)) {
-                        move(1);
+                case HOME, END -> {
+                    // QOPEN-06: Ctrl+Home and Ctrl+End (Cmd on macOS) go to the ends; plain Home and End stay the
+                    // caret's.
+                    if (e.isShortcutDown()) {
+                        moveTo(e.getCode() == KeyCode.HOME ? 0 : list.getItems().size() - 1);
                         e.consume();
-                    } else if (e.isControlDown() && (e.getCode() == KeyCode.P || e.getCode() == KeyCode.K)) {
-                        move(-1);
+                    }
+                }
+                default -> {
+                    if (keyed(e)) {
                         e.consume();
                     }
                 }
@@ -221,22 +271,98 @@ public final class CommandPalette extends StackPane {
         this.history = history;
     }
 
+    /** Opens a command's page in the docs, for the help key (PAL-08). */
+    public void setHelp(java.util.function.Consumer<String> help) {
+        this.help = help;
+    }
+
+    /**
+     * PAL-09: takes a new keymap at once. The line and page moves and the help key follow it, and an open palette
+     * reads its rows again, so their key chips show the new chords. (The opener chip is the window's, set with it.)
+     */
+    public void rebind(app.arana.keys.Keybindings bindings) {
+        this.keys = bindings;
+        if (isVisible()) {
+            pools.clear();
+            filter();
+        }
+    }
+
+    /**
+     * The keymap's own keys in the list (PAL-06, QOPEN-06): its line and page moves, the chords of the {@code nav.*}
+     * commands ({@code C-n}, {@code C-p}, {@code C-v}, {@code M-v} in Emacs), and the help key. Arrows and Page
+     * Up/Down work whatever the keymap.
+     */
+    private boolean keyed(KeyEvent e) {
+        var bindings = keys;
+        var stroke = app.arana.keys.KeyStroke.of(e);
+        if (bindings == null || stroke == null) {
+            return false;
+        }
+        if (bindings.binds("nav.lineDown", stroke)) {
+            move(1);
+        } else if (bindings.binds("nav.lineUp", stroke)) {
+            move(-1);
+        } else if (bindings.binds("nav.pageDown", stroke)) {
+            move(VISIBLE_ROWS);
+        } else if (bindings.binds("nav.pageUp", stroke)) {
+            move(-VISIBLE_ROWS);
+        } else if (stroke.equals(helpKey(bindings))) {
+            Scored s = list.getSelectionModel().getSelectedItem();
+            String id = s == null ? null : s.item().id();
+            if (id == null) {
+                return false;
+            }
+            help.accept(id);
+        } else {
+            return false;
+        }
+        return true;
+    }
+
+    /** The help key (PAL-08): the first of Ctrl+H, F1 and Shift+F1 the keymap leaves free, or null when none is. */
+    static app.arana.keys.@Nullable KeyStroke helpKey(app.arana.keys.Keybindings bindings) {
+        for (String text : List.of("Ctrl+H", "F1", "Shift+F1")) {
+            var stroke = app.arana.keys.KeyStroke.parse(text);
+            if (stroke != null && bindings.isFree(stroke)) {
+                return stroke;
+            }
+        }
+        return null;
+    }
+
     public boolean isOpen() {
         return isVisible();
     }
 
-    /** Opens the palette on {@code items} alone, with {@code prompt}: a choice a command asks for. */
-    public void pick(String prompt, List<Item> items) {
+    /**
+     * Opens a picker on {@code items} alone (QOPEN-02): {@code title} over the field names the choice, the field's
+     * prompt asks for a filter, and the item marked current is selected (QOPEN-04).
+     */
+    public void pick(String title, List<Item> items) {
         pools.clear();
         picking = List.copyOf(items);
         returnFocus = getScene() == null ? null : getScene().getFocusOwner();
         setManaged(true);
         setVisible(true);
-        search.setPromptText(prompt);
-        search.setAccessibleText(prompt); // the prompt goes once typing starts (ACC-01)
+        setHeading(title);
+        emptyText = tr("palette.empty.pick");
+        search.setPromptText(tr("palette.prompt.pick"));
+        search.setAccessibleText(title); // the prompt goes once typing starts (ACC-01)
         search.setText("");
         requestFilter();
         search.requestFocus();
+    }
+
+    private void setHeading(@Nullable String text) {
+        heading.setText(text == null ? "" : text);
+        heading.setVisible(text != null);
+        heading.setManaged(text != null);
+    }
+
+    /** The picker's title, or empty in the palette itself: for the tests. */
+    String heading() {
+        return heading.isVisible() ? heading.getText() : "";
     }
 
     private boolean filterPending;
@@ -274,8 +400,10 @@ public final class CommandPalette extends StackPane {
         returnFocus = getScene() == null ? null : getScene().getFocusOwner();
         setManaged(true);
         setVisible(true);
+        setHeading(mode.title == null ? null : tr(mode.title));
+        emptyText = tr(mode.empty);
         search.setPromptText(tr(mode.prompt));
-        search.setAccessibleText(tr(mode.prompt));
+        search.setAccessibleText(mode.title == null ? tr(mode.prompt) : tr(mode.title));
         search.setText(mode.prefix);
         requestFilter();
         search.requestFocus();
@@ -324,9 +452,7 @@ public final class CommandPalette extends StackPane {
         List<Scored> scored = new ArrayList<>();
         for (int i = 0; i < pool.size(); i++) {
             Item it = pool.get(i);
-            int s = query.isEmpty()
-                    ? -i
-                    : score(query, (it.title() + " " + it.detail() + " " + it.kind()).toLowerCase(Locale.ROOT));
+            int s = query.isEmpty() ? -i : rank(query, it); // nothing typed: the supplier's own order (QOPEN-04)
             if (s > Integer.MIN_VALUE) {
                 scored.add(new Scored(it, s));
             }
@@ -335,12 +461,45 @@ public final class CommandPalette extends StackPane {
             scored.sort(Comparator.comparingInt(Scored::score).reversed());
         }
         list.setItems(FXCollections.observableArrayList(scored.size() > 200 ? scored.subList(0, 200) : scored));
-        list.setPrefHeight((Math.min(10, Math.max(1, list.getItems().size())) * 36 + 4)
+        placeholder.setText(pool.isEmpty() ? emptyText : tr("palette.noMatch"));
+        list.setPrefHeight((Math.min(VISIBLE_ROWS, Math.max(1, list.getItems().size())) * ROW_HEIGHT + 4)
                 * Appearance.factor().get());
         if (!list.getItems().isEmpty()) {
-            list.getSelectionModel().select(0);
-            list.scrollTo(0);
+            int at = 0;
+            if (query.isEmpty() && heading.isVisible()) { // a picker, not the palette itself
+                for (int i = 0; i < list.getItems().size(); i++) {
+                    if (list.getItems().get(i).item().current()) {
+                        at = i; // the value in force (QOPEN-04)
+                        break;
+                    }
+                }
+            }
+            moveTo(at);
         }
+    }
+
+    /**
+     * KBD-06: an item's rank for a query. The title is matched fuzzily, and a title that holds the query as typed
+     * ranks above every fuzzy hit; the item's other words (a command's id, a request's file and URL) find it too,
+     * below a title that matches as well. The description is never matched.
+     */
+    static int rank(String query, Item it) {
+        String title = it.title().toLowerCase(Locale.ROOT);
+        int byTitle = score(query, title);
+        if (byTitle > Integer.MIN_VALUE) {
+            if (title.equals(query)) {
+                byTitle += 3000;
+            } else if (title.startsWith(query)) {
+                byTitle += 2000;
+            } else if (title.contains(query)) {
+                byTitle += 1000;
+            }
+        }
+        int byTerms = score(query, it.terms());
+        if (byTerms > Integer.MIN_VALUE) {
+            byTerms -= 5; // the same hit in the title counts for more
+        }
+        return Math.max(byTitle, byTerms);
     }
 
     /**
@@ -377,8 +536,36 @@ public final class CommandPalette extends StackPane {
         if (Math.abs(delta) > 1) {
             i = Math.max(0, Math.min(size - 1, list.getSelectionModel().getSelectedIndex() + delta));
         }
+        moveTo(i);
+    }
+
+    /**
+     * Selects row {@code i} and tells a screen reader (ACC-08): the focus stays in the field, so the list announces
+     * its focused item moved, and the row reads as its title, its kind and, when it can't run, why.
+     */
+    private void moveTo(int i) {
+        if (i < 0 || i >= list.getItems().size()) {
+            return;
+        }
         list.getSelectionModel().select(i);
-        list.scrollTo(Math.max(0, i - 4));
+        list.getFocusModel().focus(i);
+        list.scrollTo(Math.max(0, i - VISIBLE_ROWS / 2));
+        list.notifyAccessibleAttributeChanged(javafx.scene.AccessibleAttribute.FOCUS_ITEM);
+    }
+
+    /** The index of the selected row: for the tests. */
+    int selectedIndex() {
+        return list.getSelectionModel().getSelectedIndex();
+    }
+
+    /** The titles listed, in order: for the tests. */
+    List<String> titles() {
+        return list.getItems().stream().map(r -> r.item().title()).toList();
+    }
+
+    /** What the empty list says: for the tests. */
+    String placeholderText() {
+        return placeholder.getText();
     }
 
     private void runSelected() {

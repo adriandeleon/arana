@@ -116,6 +116,16 @@ Arana has had no release yet; the first will be 0.1.0 (the pom says `0.1.0-SNAPS
 
 ### Changed
 
+- **The palette and its pickers.** Go to Request, Choose Environment, the history and every "Which …?" choice
+  name what they choose above the field, open on the value in force, and say so when there is nothing to list.
+  A command is found by the words of its id too, and one whose title holds what you typed comes first. The
+  palette is a little narrower (eight rows), and its prompt reads "Run command…".
+- **Keys in the palette follow your keymap:** in Emacs `C-n`, `C-p`, `C-v` and `M-v` move (they are commands
+  you can rebind in Settings → Keyboard), `Ctrl+Home` and `Ctrl+End` go to the ends, and a help key (`Shift+F1`
+  in CUA, `F1` in Emacs) opens the selected command on the website. A keymap change reaches an open palette at
+  once.
+- **A waiting Emacs prefix lists what can follow it:** `C-x` shows `C-s Save`, `C-f Open folder…` and the rest
+  in the status bar.
 - **Help → Keyboard shortcuts (`F1`) opens Settings → Keyboard,** where every command is listed with its category
   and key, searchable and changeable. The palette's list of commands is still `Ctrl+Shift+P`.
 - **About shows an available update in bold amber,** "up to date" in green and a failed check in red.

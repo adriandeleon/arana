@@ -147,10 +147,13 @@ class CommandCatalogFxTest {
         commands.dispatch(first);
         assertEquals(0, ran.get());
         assertTrue(first.isConsumed(), "the prefix is held, not typed");
-        assertEquals(List.of("C-x …"), prefixes);
+        assertEquals(1, prefixes.size());
+        assertTrue(prefixes.getFirst().startsWith("C-x …"), prefixes.getFirst());
+        assertTrue(prefixes.getFirst().contains("C-s Save"), "the hint names what C-s runs (KBD-14)");
         commands.dispatch(second);
         assertEquals(1, ran.get());
-        assertEquals(List.of("C-x …", ""), prefixes);
+        assertEquals(2, prefixes.size());
+        assertEquals("", prefixes.getLast(), "the hint goes once the chord is complete");
     }
 
     /** KBD-09: switching to the Emacs keymap takes effect at once, in the dispatch and in the menus' chords. */

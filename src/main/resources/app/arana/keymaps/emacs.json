@@ -68,6 +68,10 @@
     "request.removeRow": "C-c Delete",
     "request.toggleRow": "C-c Space",
     "edit.undo": "C-/",
-    "app.quit": "C-x C-c"
+    "app.quit": "C-x C-c",
+    "nav.lineDown": "C-n",
+    "nav.lineUp": "C-p",
+    "nav.pageDown": "C-v",
+    "nav.pageUp": "M-v"
   }
 }

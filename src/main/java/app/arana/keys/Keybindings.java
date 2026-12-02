@@ -78,6 +78,35 @@ public final class Keybindings {
         return List.copyOf(bySequence.getOrDefault(sequence, List.of()));
     }
 
+    /** Whether {@code stroke}, on its own, is one of {@code commandId}'s chords: the palette's line moves (PAL-06). */
+    public boolean binds(String commandId, KeyStroke stroke) {
+        return byCommand.getOrDefault(commandId, List.of()).contains(List.of(stroke));
+    }
+
+    /** Whether {@code stroke} runs nothing and starts nothing longer: free for the palette's help key (PAL-08). */
+    public boolean isFree(KeyStroke stroke) {
+        List<KeyStroke> sequence = List.of(stroke);
+        return !bySequence.containsKey(sequence) && !prefixes.contains(sequence);
+    }
+
+    /**
+     * What can follow {@code prefix} (KBD-14): each next key's label, in the keymap's notation, with the commands the
+     * whole sequence runs, in the order they were bound. A key that only starts a longer sequence shows with no
+     * commands.
+     */
+    public Map<String, List<String>> continuations(List<KeyStroke> prefix) {
+        Map<String, List<String>> out = new TreeMap<>(); // by key, so the hint reads the same every time
+        for (var entry : bySequence.entrySet()) {
+            List<KeyStroke> sequence = entry.getKey();
+            if (sequence.size() > prefix.size()
+                    && sequence.subList(0, prefix.size()).equals(prefix)) {
+                List<KeyStroke> rest = sequence.subList(prefix.size(), sequence.size());
+                out.computeIfAbsent(label(rest), k -> new ArrayList<>()).addAll(entry.getValue());
+            }
+        }
+        return out;
+    }
+
     /** Whether this sequence starts a longer binding ({@code C-x} before {@code C-x C-s}). */
     public boolean isPrefix(List<KeyStroke> sequence) {
         return prefixes.contains(sequence);

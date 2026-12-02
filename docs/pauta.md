@@ -2,9 +2,9 @@
 
 <!-- Generated from src/main/resources/com/arana/pauta.json by PautaConformanceTest (mvn test -Dpauta.write=true). Do not edit by hand. -->
 
-Arana is built to [Pauta 6.2.0](https://pauta-project.dev/6.2.0/), the adl desktop apps guidelines. Its conformance is **Core**: Arana meets every MUST of this edition; 49 SHOULDs are pending.
+Arana is built to [Pauta 6.2.0](https://pauta-project.dev/6.2.0/), the adl desktop apps guidelines. Its conformance is **Core**: Arana meets every MUST of this edition; 38 SHOULDs are pending.
 
-49 pending.
+38 pending.
 
 Every rule Arana does not meet yet is listed below, as the app's Pauta window lists it (Help → Pauta Conformance). The pending ones are tracked in their linked issue.
 
@@ -15,7 +15,6 @@ Every rule Arana does not meet yet is listed below, as the app's Pauta window li
 | [ACC-02](https://pauta-project.dev/6.2.0/accessibility/#acc-02) | SHOULD | The request title you rename by double-click isn't exposed to screen readers as a control. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [ACC-06](https://pauta-project.dev/6.2.0/accessibility/#acc-06) | SHOULD | There are no commands yet to move focus to the next or previous area of the window. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [ACC-07](https://pauta-project.dev/6.2.0/accessibility/#acc-07) | SHOULD | Releases aren't yet checked with Narrator or VoiceOver before they ship. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [ACC-08](https://pauta-project.dev/6.2.0/accessibility/#acc-08) | SHOULD | Screen readers aren't told which palette row is selected as you move through the list. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [ACC-09](https://pauta-project.dev/6.2.0/accessibility/#acc-09) | SHOULD | The app doesn't switch to a high-contrast theme when Windows high-contrast mode is on. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [CLI-04](https://pauta-project.dev/6.2.0/command-line/#cli-04) | SHOULD | There is no --no-session flag; the app always reopens your last folder and request. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [CLI-06](https://pauta-project.dev/6.2.0/command-line/#cli-06) | SHOULD | Only one folder opens from the command line; extra files you name are ignored. | [#1](https://github.com/adriandeleon/arana/issues/1) |
@@ -31,27 +30,17 @@ Every rule Arana does not meet yet is listed below, as the app's Pauta window li
 | [ICON-18](https://pauta-project.dev/6.2.0/icons-and-color/#icon-18) | SHOULD | Green, amber and red also decorate method badges, JSON values and the active environment. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [ICON-23](https://pauta-project.dev/6.2.0/icons-and-color/#icon-23) | SHOULD | Every file in the sidebar shows the same fixed icon, whatever its type. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [INTL-04](https://pauta-project.dev/6.2.0/i18n/#intl-04) | SHOULD | The layout hasn't been checked in every language at 1024 px wide yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [KBD-06](https://pauta-project.dev/6.2.0/keyboard/#kbd-06) | SHOULD | Palette rows don't show a description of what each command does yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [KBD-10](https://pauta-project.dev/6.2.0/keyboard/#kbd-10) | SHOULD | Arana ships the CUA and Emacs keymaps (CUA with its macOS variant), but no IntelliJ, VS Code or Sublime keymaps yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [KBD-14](https://pauta-project.dev/6.2.0/keyboard/#kbd-14) | SHOULD | An Emacs chord's first key shows in the status bar ("C-x …"), but there is no hint listing the keys that can follow it yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [KBD-18](https://pauta-project.dev/6.2.0/keyboard/#kbd-18) | SHOULD | On/off settings use check boxes, not switches that screen readers announce as toggles. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [MENU-18](https://pauta-project.dev/6.2.0/menus/#menu-18) | SHOULD | Menu rows and popups don't use the family's spacing, rounded corners and shadow yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [MLOG-05](https://pauta-project.dev/6.2.0/templates/message-log/#mlog-05) | SHOULD | A message's severity is set where it is posted, not read from its key: Arana's messages have no keys yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [OS-03](https://pauta-project.dev/6.2.0/same-on-every-os/#os-03) | SHOULD | Nothing yet checks that commands and settings are the same on Windows, macOS and Linux. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [PAL-06](https://pauta-project.dev/6.2.0/templates/command-palette/#pal-06) | SHOULD | In the palette, line moves use fixed Ctrl+N/J/P/K keys rather than your keymap's chords. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [PAL-08](https://pauta-project.dev/6.2.0/templates/command-palette/#pal-08) | SHOULD | There is no help key in the palette to open a command's documentation. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [PAL-09](https://pauta-project.dev/6.2.0/templates/command-palette/#pal-09) | SHOULD | A keymap switch updates the palette's opener chip and its rows the next time it opens, but the palette has no rebind method of its own yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [PAL-10](https://pauta-project.dev/6.2.0/templates/command-palette/#pal-10) | SHOULD | The palette is wider and taller than the template's 620 px and 8 rows, and its prompt doesn't read "Run command…". | [#1](https://github.com/adriandeleon/arana/issues/1) |
+| [PAL-08](https://pauta-project.dev/6.2.0/templates/command-palette/#pal-08) | SHOULD | The palette's help key opens the command on the website's keybindings page, which doesn't serve a page per version yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [PERF-09](https://pauta-project.dev/6.2.0/performance/#perf-09) | SHOULD | Typing in a query param rebuilds the whole URL on each keystroke, which does more work than needed. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [PERF-16](https://pauta-project.dev/6.2.0/performance/#perf-16) | SHOULD | Settings are read only after the window toolkit starts, so start-up waits for them. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [PERF-17](https://pauta-project.dev/6.2.0/performance/#perf-17) | SHOULD | Stylesheets aren't precompiled yet, so start-up spends time parsing them. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [PERF-19](https://pauta-project.dev/6.2.0/performance/#perf-19) | SHOULD | Start-up time isn't measured yet, so slowdowns can go unnoticed. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [PERF-20](https://pauta-project.dev/6.2.0/performance/#perf-20) | SHOULD | There is no way yet to sample what the interface is doing when the app stalls. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [QOPEN-02](https://pauta-project.dev/6.2.0/templates/quick-open/#qopen-02) | SHOULD | Pickers like Go to Request show no title above the field naming what you're choosing. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [QOPEN-03](https://pauta-project.dev/6.2.0/templates/quick-open/#qopen-03) | SHOULD | A picker's list is re-read on every keystroke, so it can shift while you type. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [QOPEN-04](https://pauta-project.dev/6.2.0/templates/quick-open/#qopen-04) | SHOULD | Pickers always select the first row, even when there is a current choice like the active environment. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [QOPEN-06](https://pauta-project.dev/6.2.0/templates/quick-open/#qopen-06) | SHOULD | In pickers, Ctrl+Home and Ctrl+End don't jump to the ends, and line moves use fixed keys. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [QOPEN-10](https://pauta-project.dev/6.2.0/templates/quick-open/#qopen-10) | SHOULD | Go to Request opens a blank list when there are no requests, with no message saying so. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [QUAL-05](https://pauta-project.dev/6.2.0/quality/#qual-05) | SHOULD | The rules for when a command is enabled live inside the window code and aren't tested yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [QUAL-11](https://pauta-project.dev/6.2.0/quality/#qual-11) | SHOULD | No test yet runs every command in a real window, so a broken command can ship unnoticed. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [QUAL-13](https://pauta-project.dev/6.2.0/quality/#qual-13) | SHOULD | No test yet checks that every setting survives a restart. | [#1](https://github.com/adriandeleon/arana/issues/1) |
