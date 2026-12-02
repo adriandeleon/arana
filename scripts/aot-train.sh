@@ -41,6 +41,12 @@ opts=(-XX:AOTCacheOutput="$cache"
       --add-exports=javafx.graphics/com.sun.glass.ui=app.arana
       -m app.arana/app.arana.Main --new-instance)
 
+# macOS's launcher also exports Glass's mac package (pom.xml's glass.mac.option), and the JVM checks that too;
+# elsewhere the launcher passes a harmless property in its place, which the cache doesn't record.
+if [ "$(uname -s)" = Darwin ]; then
+    opts=("--add-exports=javafx.graphics/com.sun.glass.ui.mac=app.arana" "${opts[@]}")
+fi
+
 # A fresh config folder, removed on the way out: the trainer is the real app, and what the cache
 # records should be a first launch, never the developer's own settings.
 config="$(mktemp -d "${TMPDIR:-/tmp}/arana-aot.XXXXXX")"

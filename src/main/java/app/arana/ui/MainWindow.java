@@ -527,8 +527,25 @@ public final class MainWindow {
     public void show() {
         app.arana.DebugLog.onUncaught(this::uncaught);
         stage.show();
+        if (app.arana.Os.isMac() && !appMenuInstalled) {
+            // macOS: About and Settings in the application menu (ABOUT-01, WIN-15), Settings' chord in its title.
+            appMenuInstalled = true;
+            String done = MacAppMenu.install(
+                    tr("command.help.about"),
+                    () -> commands.run("help.about"),
+                    () -> {
+                        String chord = Icons.chord(commands, "settings.open");
+                        String title = tr("command.settings.open");
+                        return chord.isEmpty() ? title : title + "   " + chord;
+                    },
+                    () -> commands.run("settings.open"));
+            java.util.logging.Logger.getLogger(MainWindow.class.getName()).fine("Application menu: " + done);
+        }
         afterFirstFrame(updates::scheduleStartupCheck);
     }
+
+    /** Whether macOS's application menu has About and Settings already: it is installed once. */
+    private boolean appMenuInstalled;
 
     /**
      * A scripted walk through the app that saves a screenshot at each step to {@code dir}, then quits: a smoke
@@ -2293,6 +2310,7 @@ public final class MainWindow {
      */
     void applyKeybindings() {
         commands.setBindings(keybindings());
+        MacAppMenu.refresh(); // the Settings item's title shows the new chord
         var fresh = AppMenus.build(commands, java.util.Arrays.asList(RequestPane.CONTENT_TYPES));
         var header = headerBar;
         if (header != null && header.getLeft() == menuBar) {

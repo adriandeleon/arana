@@ -46,6 +46,9 @@
         <reactfx.version>2.0-M5</reactfx.version>
         <undofx.version>2.1.1</undofx.version>
         <wellbehavedfx.version>0.3.3</wellbehavedfx.version>
+        <!-- A harmless option off macOS; the os-mac profile exports Glass's mac package in its place, which
+             MacAppMenu reaches the application menu through (ABOUT-01). -->
+        <glass.mac.option>-Darana.glassMac=none</glass.mac.option>
         <!-- Prism pipeline per OS (the os-* profiles); this default covers Linux. -->
         <prism.pipeline>es2,sw</prism.pipeline>
         <!-- jpackage wants .icns on macOS, .ico on Windows and .png on Linux (os-* profiles). -->
@@ -428,6 +431,7 @@
                     <options>
                         <option>--enable-native-access=javafx.graphics</option>
                         <option>--add-exports=javafx.graphics/com.sun.glass.ui=app.arana</option>
+                        <option>${glass.mac.option}</option>
                     </options>
                     <launcher>arana</launcher>
                     <jlinkImageName>arana</jlinkImageName>
@@ -445,6 +449,8 @@
             <activation><os><family>mac</family></os></activation>
             <properties>
                 <prism.pipeline>mtl,es2,sw</prism.pipeline>
+                <!-- Only macOS's JavaFX has this package: MacAppMenu reaches the application menu through it. -->
+                <glass.mac.option>--add-exports=javafx.graphics/com.sun.glass.ui.mac=app.arana</glass.mac.option>
                 <jpackage.icon>${project.basedir}/packaging/icons/arana.icns</jpackage.icon>
                 <jpackage.imageName>Arana.app</jpackage.imageName>
                 <skip.mac.steps>false</skip.mac.steps>
@@ -678,6 +684,7 @@
                                         <javaOption>--enable-native-access=javafx.graphics</javaOption>
                                         <javaOption>-Dprism.order=${prism.pipeline}</javaOption>
                                         <javaOption>--add-exports=javafx.graphics/com.sun.glass.ui=app.arana</javaOption>
+                                        <javaOption>${glass.mac.option}</javaOption>
                                         <!-- The AOT cache scripts/aot-train.sh records into the image ($APPDIR is
                                              the installed app directory, REL-10). Under the default AOTMode=auto
                                              a missing or stale cache is a warning and a normal, slower start. -->

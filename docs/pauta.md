@@ -2,9 +2,9 @@
 
 <!-- Generated from src/main/resources/com/arana/pauta.json by PautaConformanceTest (mvn test -Dpauta.write=true). Do not edit by hand. -->
 
-Arana works toward [Pauta 6.2.0](https://pauta-project.dev/6.2.0/), the adl desktop apps guidelines. Its conformance is **Partial**: Arana does not meet every MUST yet: 1 is pending.
+Arana is built to [Pauta 6.2.0](https://pauta-project.dev/6.2.0/), the adl desktop apps guidelines. Its conformance is **Core**: Arana meets every MUST of this edition; 58 SHOULDs are pending.
 
-60 pending.
+58 pending.
 
 Every rule Arana does not meet yet is listed below, as the app's Pauta window lists it (Help → Pauta Conformance). The pending ones are tracked in their linked issue.
 
@@ -12,7 +12,6 @@ Every rule Arana does not meet yet is listed below, as the app's Pauta window li
 
 | Rule | Level | What is different | Link |
 |---|---|---|---|
-| [ABOUT-01](https://pauta-project.dev/6.2.0/templates/about/#about-01) | MUST | On macOS, About isn't in the application menu yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [ABOUT-10](https://pauta-project.dev/6.2.0/templates/about/#about-10) | SHOULD | About says when a newer version is available and links its page, but doesn't highlight the line yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [ACC-02](https://pauta-project.dev/6.2.0/accessibility/#acc-02) | SHOULD | The request title you rename by double-click isn't exposed to screen readers as a control. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [ACC-06](https://pauta-project.dev/6.2.0/accessibility/#acc-06) | SHOULD | There are no commands yet to move focus to the next or previous area of the window. | [#1](https://github.com/adriandeleon/arana/issues/1) |
@@ -71,4 +70,3 @@ Every rule Arana does not meet yet is listed below, as the app's Pauta window li
 | [TBAR-14](https://pauta-project.dev/6.2.0/toolbars-and-tooltips/#tbar-14) | SHOULD | Tooltips appear after JavaFX's default delay rather than one shorter, app-wide delay. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [WIN-08](https://pauta-project.dev/6.2.0/window-shell/#win-08) | SHOULD | The window's position and maximized state aren't restored on the next launch yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [WIN-09](https://pauta-project.dev/6.2.0/window-shell/#win-09) | SHOULD | The response text can't be zoomed from the keyboard yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [WIN-15](https://pauta-project.dev/6.2.0/window-shell/#win-15) | SHOULD | On macOS, Settings isn't in the application menu yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |

@@ -99,7 +99,7 @@ read it through `AppInfo`. Every rule the app does not meet is an exception in
 decision record in `docs/decisions/`, or `pending` linked to the tracking issue that names the rule
 ("KBD-07 (Pauta 6.2.0)"). `PautaConformance` computes Complete, Core or Partial from them; About and the Pauta
 window show it. `PautaConformanceTest` holds the file to `src/test/resources/pauta-rules.json` (the edition's
-`rules.json`), the README's badge and "Working toward" line to the computed conformance, `docs/pauta.md` to the
+`rules.json`), the README's badge and its "Built to" line ("Working toward" at Partial) to the computed conformance, `docs/pauta.md` to the
 file, and this section to the edition. Meeting a rule removes its entry in the same change, and ticks it off in
 the issue. Moving to a newer edition is one change (PAUTA-11): replace `pauta-rules.json` and the skill below
 with the new edition's, audit again, update `pauta.json`, then `pauta.version`, the README and this file.

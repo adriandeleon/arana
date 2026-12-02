@@ -210,14 +210,6 @@
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
-      "rule": "WIN-15",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/window-shell/#win-15",
-      "kind": "pending",
-      "reason": "On macOS, Settings isn't in the application menu yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "ICON-04",
       "level": "SHOULD",
       "url": "https://pauta-project.dev/6.2.0/icons-and-color/#icon-04",
@@ -439,14 +431,6 @@
       "url": "https://pauta-project.dev/6.2.0/templates/quick-open/#qopen-10",
       "kind": "pending",
       "reason": "Go to Request opens a blank list when there are no requests, with no message saying so.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "ABOUT-01",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/templates/about/#about-01",
-      "kind": "pending",
-      "reason": "On macOS, About isn't in the application menu yet.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {

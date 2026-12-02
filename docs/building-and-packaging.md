@@ -82,8 +82,9 @@ The `dist` profile, in order, all at `package`:
    are dropped, its platform jars kept.
 2. **The app image** (jpackage `app-image`): a jlinked Java runtime with only the modules Arana needs, and
    the launcher `Arana`, which starts `app.arana/app.arana.Main` with the options in the pom (the Prism
-   pipeline per OS, a heap ceiling, the AOT cache, and the export of `com.sun.glass.ui` that
-   `MacOpenFiles` reads). On Windows a second launcher, `arana-cli`, runs the same main class with a
+   pipeline per OS, a heap ceiling, the AOT cache, and the exports of `com.sun.glass.ui` that
+   `MacOpenFiles` reads and, on macOS only, of `com.sun.glass.ui.mac`, through which `MacAppMenu` puts About and
+   Settings in the application menu). On Windows a second launcher, `arana-cli`, runs the same main class with a
    console, so `arana-cli --help`, `--version` and `arana-cli http …` print where they were typed (CLI-11).
 3. **`scripts/add-notices.sh`** copies `LICENSE` and `NOTICE` beside the app's jars (REPO-04).
 4. **`scripts/aot-train.sh`** starts the packaged app once (`-Darana.aotTrain=1`), lets the window settle

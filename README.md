@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/adriandeleon/arana/actions/workflows/ci.yml/badge.svg)](https://github.com/adriandeleon/arana/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Pauta](https://img.shields.io/badge/Pauta-6.2.0%20%C2%B7%20Partial-d29922)](https://adriandeleon.github.io/arana-website/docs/pauta/)
+[![Pauta](https://img.shields.io/badge/Pauta-6.2.0%20%C2%B7%20Core-5b8def)](https://adriandeleon.github.io/arana-website/docs/pauta/)
 
 A keyboard-first desktop HTTP client for `.http` files. Arana opens every request in your `.http` files as a
 form (method, URL, params, headers, body, auth, options, scripts), sends it, and writes back only the lines
@@ -12,7 +12,7 @@ you changed, so comments, scripts and spacing stay exactly as they were. It shar
 history with [Editora](https://editora-project.dev): the same parser, environments, `@assert` checks,
 JavaScript handlers and command-line runner, over the same files.
 
-Working toward [Pauta (the adl desktop apps guidelines)](https://pauta-project.dev/), edition [6.2.0](https://pauta-project.dev/6.2.0/), [Pauta conformance: Partial](https://adriandeleon.github.io/arana-website/docs/pauta/).
+Built to [Pauta (the adl desktop apps guidelines)](https://pauta-project.dev/), edition [6.2.0](https://pauta-project.dev/6.2.0/), [Pauta conformance: Core](https://adriandeleon.github.io/arana-website/docs/pauta/).
 
 **[Website and documentation](https://adriandeleon.github.io/arana-website/)** ·
 [Getting started](https://adriandeleon.github.io/arana-website/docs/getting-started/) ·
