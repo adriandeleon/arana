@@ -122,15 +122,21 @@ class ViewFxTest {
     void aMenuRowIsTheFamilysRow() throws Exception {
         FxTestSupport.run(() -> Appearance.prepare(100));
         FxTestSupport.run(() -> window.applyZoom(100));
-        List<Double> row = FxTestSupport.call(() -> {
+        // The window restyled for the zoom before the menu opens from it, or the menu looks up colors on a stale root.
+        FxTestSupport.run(() -> stage.getScene().getRoot().applyCss());
+        ContextMenu menu = FxTestSupport.call(() -> {
             Node mono = stage.getScene().getRoot().lookup(".mono");
-            var menu = new ContextMenu(AppMenus.row(window.commands(), "palette.show", null));
-            menu.show(mono, Side.BOTTOM, 0, 0);
+            var m = new ContextMenu(AppMenus.row(window.commands(), "palette.show", null));
+            m.show(mono, Side.BOTTOM, 0, 0);
+            return m;
+        });
+        FxTestSupport.waitFor(
+                () -> menu.getSkin() != null
+                        && menu.getSkin().getNode().lookup(".menu-item") instanceof Node n
+                        && n.getLayoutBounds().getHeight() > 0,
+                "the menu's rows laid out");
+        List<Double> row = FxTestSupport.call(() -> {
             Node skin = menu.getSkin().getNode();
-            skin.applyCss();
-            if (skin instanceof javafx.scene.Parent p) {
-                p.layout();
-            }
             Node item = skin.lookup(".menu-item");
             Node title = skin.lookup(".menu-title");
             double height = item.getLayoutBounds().getHeight();
