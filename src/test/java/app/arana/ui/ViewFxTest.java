@@ -1,6 +1,7 @@
 package app.arana.ui;
 
 import java.util.List;
+import java.util.Objects;
 
 import javafx.application.Application;
 import javafx.geometry.Side;
@@ -116,6 +117,31 @@ class ViewFxTest {
         assertEquals(List.of(21.0, 16.5), menuSizes());
     }
 
+    /** MENU-18: at the default zoom a menu row is 34 px high, its title 30 px in from the row's edge. */
+    @Test
+    void aMenuRowIsTheFamilysRow() throws Exception {
+        FxTestSupport.run(() -> Appearance.prepare(100));
+        FxTestSupport.run(() -> window.applyZoom(100));
+        List<Double> row = FxTestSupport.call(() -> {
+            Node mono = stage.getScene().getRoot().lookup(".mono");
+            var menu = new ContextMenu(AppMenus.row(window.commands(), "palette.show", null));
+            menu.show(mono, Side.BOTTOM, 0, 0);
+            Node skin = menu.getSkin().getNode();
+            skin.applyCss();
+            if (skin instanceof javafx.scene.Parent p) {
+                p.layout();
+            }
+            Node item = skin.lookup(".menu-item");
+            Node title = skin.lookup(".menu-title");
+            double height = item.getLayoutBounds().getHeight();
+            double inset = item.sceneToLocal(title.localToScene(0, 0)).getX();
+            menu.hide();
+            return List.of(height, inset);
+        });
+        assertEquals(34, row.get(0), 1.0, "the row's height");
+        assertEquals(12 + 22 + 8, row.get(1), 1.0, "padding, icon column and gap before the title");
+    }
+
     /** The title and chord sizes of a menu row, the menu shown from a node in the code font. */
     private static List<Double> menuSizes() throws Exception {
         return FxTestSupport.call(() -> {
@@ -147,6 +173,33 @@ class ViewFxTest {
                 systemDark ? AppState.THEME_LIGHT : AppState.THEME_DARK,
                 FxTestSupport.call(() -> state.theme),
                 "the toggle chooses the other one outright");
+    }
+
+    /** ACC-09: the high-contrast theme puts its sheet last on the window's scene, and choosing another takes it off. */
+    @Test
+    void theHighContrastThemeLaysItsRolesOverPrimerDark() throws Exception {
+        String sheet = Objects.requireNonNull(Appearance.class.getResource(Appearance.HIGH_CONTRAST_CSS))
+                .toExternalForm();
+        FxTestSupport.run(() -> window.setTheme(AppState.THEME_HIGH_CONTRAST));
+        assertTrue(FxTestSupport.call(window::isDark));
+        assertEquals(
+                sheet,
+                FxTestSupport.call(() -> stage.getScene().getStylesheets().getLast()));
+        FxTestSupport.run(() -> window.setTheme(AppState.THEME_LIGHT));
+        assertFalse(FxTestSupport.call(() -> stage.getScene().getStylesheets().contains(sheet)));
+        assertFalse(FxTestSupport.call(window::isDark));
+
+        // Chosen before a start: the window has it before it shows.
+        var saved = new AppState();
+        saved.theme = AppState.THEME_HIGH_CONTRAST;
+        saved.shareHistoryWithEditora = false;
+        assertTrue(FxTestSupport.call(() -> {
+            var other = new Stage();
+            var opened = new MainWindow(other, saved);
+            boolean has = opened.isDark() && other.getScene().getStylesheets().contains(sheet);
+            other.close();
+            return has;
+        }));
     }
 
     /** WIN-01: the status bar shows by default and its command hides it and shows it again. */

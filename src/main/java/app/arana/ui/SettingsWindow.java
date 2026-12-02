@@ -294,7 +294,7 @@ final class SettingsWindow {
         // ICON-16: the theme can follow the system's light or dark mode, and change with it.
         var group = new ToggleGroup();
         var themes = new HBox(16);
-        for (String theme : List.of(AppState.THEME_SYSTEM, AppState.THEME_LIGHT, AppState.THEME_DARK)) {
+        for (String theme : AppState.THEMES) {
             var choice = new RadioButton(
                     theme.equals(AppState.THEME_SYSTEM) ? tr("theme.systemShort") : Appearance.label(theme));
             choice.setUserData(theme);
@@ -834,9 +834,9 @@ final class SettingsWindow {
         return all.getOrDefault(code, code);
     }
 
-    /** An on/off switch for a boolean setting. */
+    /** An on/off switch for a boolean setting, which the keyboard and a screen reader operate (KBD-18). */
     private static ToggleSwitch toggle(boolean on, java.util.function.Consumer<Boolean> changed) {
-        var toggle = new ToggleSwitch();
+        var toggle = new SettingSwitch();
         toggle.setSelected(on);
         toggle.selectedProperty().addListener((obs, o, n) -> changed.accept(n));
         return toggle;

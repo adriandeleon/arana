@@ -25,15 +25,20 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class StyleContrastTest {
 
-    private static final List<String> THEMES = List.of("primer-light", "primer-dark");
+    /** The themes Arana ships: Primer's pair, and high contrast, Primer Dark under high-contrast.css (ACC-09). */
+    private static final List<String> THEMES = List.of("primer-light", "primer-dark", "high-contrast");
+
     private static final List<String> ROLES = List.of("accent", "success", "warning", "danger");
     private static final Pattern RULE = Pattern.compile("([^{}]+)\\{([^{}]*)\\}");
     /** Any fixed color (ICON-08): a hex, an rgb()/rgba()/hsb()/hsba() value or a named color. */
     private static final Pattern FIXED = Pattern.compile(
             "#[0-9a-fA-F]{3,8}\\b|\\b(rgba?|hsba?)\\s*\\(|:\\s*(white|black|red|green|blue|gray|grey)\\s*;");
 
-    private static final Pattern LADDER = Pattern.compile(
-            "ladder\\(\\s*(-color-[a-z-]+)\\s*,\\s*(#[0-9a-fA-F]{6})\\s+49%\\s*,\\s*(#[0-9a-fA-F]{6})\\s+50%\\s*\\)");
+    /** A ladder() of a ground: the ground's token, then its stops. */
+    private static final Pattern LADDER =
+            Pattern.compile("(?s)ladder\\(\\s*(-color-[a-z-]+)\\s*,((?:\\s*#[0-9a-fA-F]{6}\\s+[0-9.]+%\\s*,?)+)\\)");
+
+    private static final Pattern STOP = Pattern.compile("(#[0-9a-fA-F]{6})\\s+([0-9.]+)%");
 
     private record Rule(String selectors, String body) {}
 
@@ -67,16 +72,24 @@ class StyleContrastTest {
 
     /** A theme's {@code .root} palette with arana.css's {@code .root} tokens over it, as the scene sees them. */
     private static Map<String, String> palette(String theme) throws Exception {
-        String css = read("/atlantafx/base/theme/" + theme + ".css");
+        boolean high = theme.equals("high-contrast");
+        String css = read("/atlantafx/base/theme/" + (high ? "primer-dark" : theme) + ".css");
         int start = css.indexOf(".root {");
         Map<String, String> palette = tokens(css.substring(start, css.indexOf("\n}", start)));
         String app = app();
         int root = app.indexOf(".root {");
         palette.putAll(tokens(app.substring(root, app.indexOf("}", root))));
+        if (high) {
+            palette.putAll(tokens(highContrast())); // the last sheet on the scene: its roles win
+        }
         return palette;
     }
 
-    /** A token's color: aliases followed, a two-stop ladder over the ground evaluated as JavaFX does. */
+    private static String highContrast() throws Exception {
+        return read(Appearance.HIGH_CONTRAST_CSS);
+    }
+
+    /** A token's color: aliases followed, a ladder over the ground evaluated as JavaFX does. */
     private static Color color(Map<String, String> palette, String token) {
         String value = Objects.requireNonNull(palette.get(token), token);
         while (palette.containsKey(value)) {
@@ -84,10 +97,39 @@ class StyleContrastTest {
         }
         Matcher ladder = LADDER.matcher(value);
         if (ladder.matches()) {
-            double brightness = color(palette, ladder.group(1)).getBrightness();
-            return Color.web(brightness < 0.495 ? ladder.group(2) : ladder.group(3));
+            return ladder(color(palette, ladder.group(1)), stops(ladder.group(2)));
         }
         return Color.web(value);
+    }
+
+    private record Stop(double offset, Color color) {}
+
+    private static List<Stop> stops(String text) {
+        List<Stop> stops = new ArrayList<>();
+        Matcher m = STOP.matcher(text);
+        while (m.find()) {
+            stops.add(new Stop(Double.parseDouble(m.group(2)) / 100, Color.web(m.group(1))));
+        }
+        return stops;
+    }
+
+    /**
+     * JavaFX's ladder(): the ground's brightness (0.3 red + 0.59 green + 0.11 blue) placed among the stops, the color
+     * blended between the two around it, the first or the last beyond them.
+     */
+    static Color ladder(Color ground, List<Stop> stops) {
+        double b = 0.3 * ground.getRed() + 0.59 * ground.getGreen() + 0.11 * ground.getBlue();
+        if (b <= stops.getFirst().offset()) {
+            return stops.getFirst().color();
+        }
+        for (int i = 1; i < stops.size(); i++) {
+            Stop low = stops.get(i - 1);
+            Stop high = stops.get(i);
+            if (b <= high.offset()) {
+                return low.color().interpolate(high.color(), (b - low.offset()) / (high.offset() - low.offset()));
+            }
+        }
+        return stops.getLast().color();
     }
 
     private static double luminance(Color c) {
@@ -252,5 +294,53 @@ class StyleContrastTest {
         assertTrue(
                 app.matches("(?s).*\\.menu-chord \\{[^}]*-fx-text-fill: -state-key;.*"), "menu chords use -state-key");
         assertTrue(app.matches("(?s).*\\.kbd \\{[^}]*-fx-text-fill: -state-key;.*"), "key chips use -state-key");
+    }
+
+    /**
+     * ICON-13: the purple, which no Primer role covers, is a ladder of the ground with more stops than a light and a
+     * dark shade, and reads at 4.5:1 or more on the default and subtle grounds of both themes.
+     */
+    @Test
+    void thePurpleFollowsTheGround() throws Exception {
+        for (String theme : THEMES) {
+            Map<String, String> p = palette(theme);
+            Matcher ladder = LADDER.matcher(p.get("-arana-purple"));
+            assertTrue(ladder.matches(), "-arana-purple is a ladder over the ground");
+            assertEquals("-color-bg-default", ladder.group(1));
+            assertTrue(stops(ladder.group(2)).size() > 2, "more than a light and a dark shade");
+            atLeast(4.5, p, "-arana-purple", "-color-bg-default", theme);
+            atLeast(4.5, p, "-arana-purple", "-color-bg-subtle", theme);
+        }
+    }
+
+    /** ACC-09: every ink on every ground of the high-contrast theme reads at 7:1 or more, and the sheet is tokens only. */
+    @Test
+    void theHighContrastThemeReadsAtSevenToOne() throws Exception {
+        Map<String, String> p = palette("high-contrast");
+        for (String ground : List.of("-color-bg-default", "-color-bg-subtle", "-color-bg-overlay")) {
+            for (String ink : List.of(
+                    "-color-fg-default",
+                    "-color-fg-muted",
+                    "-color-accent-fg",
+                    "-color-success-fg",
+                    "-color-warning-fg",
+                    "-color-danger-fg",
+                    "-state-key",
+                    "-arana-purple")) {
+                atLeast(7, p, ink, ground, "high-contrast");
+            }
+        }
+        atLeast(7, p, "-color-fg-emphasis", "-color-accent-emphasis", "high-contrast");
+        List<Rule> rules = rules(highContrast());
+        assertEquals(1, rules.size(), "one .root block");
+        assertEquals(".root", rules.getFirst().selectors());
+    }
+
+    /** ACC-09: Windows' high-contrast mode wins while it is on; the chosen theme comes back when it ends. */
+    @Test
+    void theSystemsHighContrastModeWinsWhileItIsOn() {
+        assertEquals(app.arana.run.AppState.THEME_HIGH_CONTRAST, Appearance.effective("light", true));
+        assertEquals("light", Appearance.effective("light", false));
+        assertTrue(Appearance.isDark(app.arana.run.AppState.THEME_HIGH_CONTRAST, javafx.application.ColorScheme.LIGHT));
     }
 }

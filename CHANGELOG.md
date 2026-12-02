@@ -116,6 +116,15 @@ Arana has had no release yet; the first will be 0.1.0 (the pom says `0.1.0-SNAPS
 
 ### Changed
 
+- **Help opens this version's docs,** and the palette's help key opens the selected command's own page there, with
+  its keys in every keymap.
+- **A high-contrast theme,** black ground and white ink, every color 7:1 or more: choose it in Settings →
+  Appearance or the palette, and Windows' own high-contrast mode turns it on while it lasts.
+- **Settings' switches work from the keyboard:** Tab reaches each, Space or Enter flips it, and a screen reader
+  hears an on/off button with its state.
+- **Menus have the family's rows:** taller rows, rounded corners and a shadow that stays below the menu.
+- **PATCH and JSON's true, false and null are a violet that follows the theme's background,** lighter the darker it
+  is.
 - **IntelliJ, VS Code and Sublime Text keymaps,** each with its macOS variant, beside CUA and Emacs: Settings →
   Keyboard picks one, and your own keys stay on top of it.
 - **`F6` and `Shift+F6` move between the sidebar, the request and the response** (`C-x o` in Emacs, `Alt+F6` in

@@ -24,8 +24,6 @@ import atlantafx.base.theme.Styles;
 import atlantafx.base.theme.Tweaks;
 import com.editora.http.HttpLayout;
 import org.jspecify.annotations.Nullable;
-import org.kordamp.ikonli.javafx.FontIcon;
-import org.kordamp.ikonli.material2.Material2AL;
 
 import static app.arana.i18n.Catalog.tr;
 
@@ -243,8 +241,7 @@ public final class Sidebar extends VBox {
                 return;
             }
             if (entry.isFile()) {
-                var icon = new FontIcon(Material2AL.DESCRIPTION);
-                icon.getStyleClass().add("file-icon");
+                var icon = FileIcons.forFileName(entry.doc().fileName()); // ICON-23
                 String name = workspace == null ? entry.doc().fileName() : workspace.relative(entry.doc());
                 var label = new Label(name);
                 label.getStyleClass().add("file-label");

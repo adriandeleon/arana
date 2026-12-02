@@ -22,8 +22,11 @@
     /* The one focus ring color (ICON-12), drawn by the :focus-visible block at the end (KBD-16). */
     -focus-ring: -color-accent-emphasis;
 
-    /* Purple for PATCH and JSON literals: Primer has no purple role, so it ladders over the ground. */
-    -arana-purple: ladder(-color-bg-default, #a371f7 49%, #8250df 50%);
+    /* Purple for PATCH and JSON literals: Primer has no purple role, so it is the family's violet, a ladder of the
+       ground (ICON-13): the darker the ground, the lighter the violet; a deep one on a light ground. 4.5:1 or more on
+       the default and subtle grounds of both themes (StyleContrastTest). */
+    -arana-purple: ladder(-color-bg-default, #b392f0 0%, #bc9ff3 10%, #cab5f6 20%, #dacbf9 30%, #e4d9fb 49%,
+            #6538c2 50%);
 
     /* Primer Light's success and warning fills are too light for white ink (3.2:1): its next shades down, 5:1,
        laddered over the ground so Primer Dark keeps its own (ICON-11). */
@@ -300,6 +303,19 @@
 .context-menu .menu-item .menu-chord > .text,
 .context-menu .menu-item > .accelerator-text > .text {
     -fx-font-size: 11px;
+}
+/* MENU-18: the family's menu row, 34 px high at the default zoom (padding 8 x 12; AppMenus sets the 22 px icon column,
+   8 px to the title and 18 px before the chord), on a card with a radius of 8 and a shadow of radius 16 at offset Y 16.
+   A menu is a native window sized to its root with the effect included: a shadow reaching above the card would be
+   invisible window over the bar, catching the pointer meant for the next menu, so the offset is never under the
+   radius. */
+.context-menu .menu-item {
+    -fx-padding: 8 12 8 12;
+}
+.context-menu {
+    -fx-background-radius: 8, 7;
+    -fx-border-radius: 8;
+    -fx-effect: dropshadow(gaussian, -arana-shadow, 16, 0.16, 0, 16);
 }
 .app-menu-bar {
     -fx-background-color: -color-bg-subtle;

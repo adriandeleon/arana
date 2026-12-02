@@ -313,6 +313,42 @@ class SettingsWindowFxTest {
         });
     }
 
+    /**
+     * KBD-18: every on/off row is a switch the keyboard operates: it takes focus, Space and Enter flip it, its role is
+     * a toggle button, and a screen reader's FIRE flips it too.
+     */
+    @Test
+    void everyOnOffRowIsASwitchTheKeyboardFlips() throws Exception {
+        List<atlantafx.base.controls.ToggleSwitch> switches = new java.util.ArrayList<>();
+        for (SettingsWindow.Page page : SettingsWindow.Page.values()) {
+            for (javafx.scene.Node n : controls(settings, page)) {
+                if (n instanceof atlantafx.base.controls.ToggleSwitch t) {
+                    switches.add(t);
+                }
+            }
+        }
+        assertFalse(switches.isEmpty());
+        for (var t : switches) {
+            assertTrue(t instanceof SettingSwitch, "a keyboard switch: " + t);
+            assertTrue(t.isFocusTraversable());
+            assertEquals(javafx.scene.AccessibleRole.TOGGLE_BUTTON, t.getAccessibleRole());
+        }
+        var first = switches.getFirst();
+        boolean was = FxTestSupport.call(first::isSelected);
+        for (KeyCode key : List.of(KeyCode.SPACE, KeyCode.ENTER)) {
+            FxTestSupport.run(() -> first.fireEvent(new javafx.scene.input.KeyEvent(
+                    javafx.scene.input.KeyEvent.KEY_PRESSED, "", "", key, false, false, false, false)));
+            assertEquals(key == KeyCode.SPACE ? !was : was, FxTestSupport.call(first::isSelected), key.toString());
+        }
+        FxTestSupport.run(() -> first.executeAccessibleAction(javafx.scene.AccessibleAction.FIRE));
+        assertEquals(!was, FxTestSupport.call(first::isSelected));
+        assertEquals(
+                !was,
+                FxTestSupport.call(() -> first.queryAccessibleAttribute(javafx.scene.AccessibleAttribute.SELECTED)));
+        FxTestSupport.run(() -> first.setSelected(was));
+        assertFalse(SettingSwitch.isToggleKey(KeyCode.SPACE, true), "a modified Space is not the switch's");
+    }
+
     /** The switches, radios, choices and numbers on {@code page}. */
     private static List<javafx.scene.Node> controls(SettingsWindow window, SettingsWindow.Page page) throws Exception {
         return FxTestSupport.call(() -> window.rows().stream()

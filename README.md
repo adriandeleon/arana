@@ -39,7 +39,7 @@ Built to [Pauta (the adl desktop apps guidelines)](https://pauta-project.dev/), 
 - **Asks first:** a file that would read your secrets or run JavaScript asks before it does, once or for the
   whole folder.
 - **`arana http`** runs the files from a terminal or CI, with a JUnit report and an exit status.
-- **Six languages** (English, Spanish, Portuguese, French, Italian, German), light and dark themes, zoom.
+- **Six languages** (English, Spanish, Portuguese, French, Italian, German), light, dark and high-contrast themes, zoom.
 
 ## Install
 

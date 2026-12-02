@@ -95,7 +95,9 @@ the differences few and in one place; the menu bar's macOS form (`AppMenus`) is 
 
 - The stylesheet is `src/main/resources/app/arana/arana.css`, on top of AtlantaFX. Colors come from the
   theme's looked-up colors (`-color-*`) so light and dark both work; method badges are `method-<name>`
-  (`ui/Methods`) and response highlighting `.hl-*` (`ui/Highlight`).
+  (`ui/Methods`) and response highlighting `.hl-*` (`ui/Highlight`). A color no theme role covers is a `ladder()`
+  of `-color-bg-default` with several stops (`-arana-purple`, `-state-key`), and `StyleContrastTest` reads every
+  token on Primer Light, Primer Dark and high contrast. A sidebar file's icon comes from `ui/FileIcons.keyFor`.
 - The Inter typeface is bundled under `app/arana/fonts/inter/` and applied by a scene stylesheet; the
   monospaced text (URL, bodies, responses) uses the `.mono` class.
 - Glyphs are Ikonli's Material2 pack. An icon-only button gets its tooltip and accessible text from one
@@ -127,7 +129,8 @@ A change that affects behavior updates, in the same pull request, never as a fol
 - `CHANGELOG.md`, under `## [Unreleased]` (Added, Changed, Fixed or Removed), an entry opening with a bold
   one-line summary for users;
 - the contributor guides in `docs/` it touches;
-- the README, while it is the user's guide (there is no website yet);
+- the README's highlights, and the user docs on the website ([adriandeleon/arana-website](https://github.com/adriandeleon/arana-website)), changed
+  alongside and regenerated from this repository (`npm run gen` there);
 - `NOTICE`, for a new bundled dependency, font or icon set.
 
 A reviewer treats a behavior change with no docs change as incomplete. When docs and code disagree, the

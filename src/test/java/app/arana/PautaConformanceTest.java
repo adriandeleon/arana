@@ -319,7 +319,7 @@ class PautaConformanceTest {
         String edition = pomEdition();
         Conformance conformance = PautaConformance.conformance();
         String readme = read("README.md");
-        String docs = AppInfo.PAUTA_DOCS;
+        String docs = AppInfo.HOMEPAGE + "docs/pauta/"; // a page outside the app links unversioned (DOCS-03)
 
         Matcher badge = Pattern.compile(
                         "\\[!\\[Pauta]\\(https://img\\.shields\\.io/badge/Pauta-([0-9.]+)%20%C2%B7%20(\\w+)-\\w+\\)]\\(([^)]+)\\)")

@@ -80,11 +80,17 @@ public final class AppState {
 
     public static final String THEME_LIGHT = "light";
     public static final String THEME_DARK = "dark";
+    /** Black ground, white ink (ACC-09); also what Windows' high-contrast mode turns on while it lasts. */
+    public static final String THEME_HIGH_CONTRAST = "high-contrast";
 
     public int schemaVersion = SCHEMA_VERSION;
     public @Nullable String lastFolder;
     public List<String> recentFolders = new ArrayList<>();
-    /** {@link #THEME_SYSTEM}, {@link #THEME_LIGHT} or {@link #THEME_DARK}. */
+    /** The themes, in the order Settings and the palette offer them. */
+    public static final java.util.List<String> THEMES =
+            java.util.List.of(THEME_SYSTEM, THEME_LIGHT, THEME_DARK, THEME_HIGH_CONTRAST);
+
+    /** One of {@link #THEMES}. */
     public String theme = THEME_SYSTEM;
     /** The UI zoom, in percent: the whole interface at once (WIN-12). */
     public int uiZoom = DEFAULT_UI_ZOOM;
@@ -375,7 +381,7 @@ public final class AppState {
         }
         keybindings = keybindings == null ? new LinkedHashMap<>() : new LinkedHashMap<>(keybindings);
         keybindings.entrySet().removeIf(e -> e.getKey() == null || e.getValue() == null);
-        if (!THEME_LIGHT.equals(theme) && !THEME_DARK.equals(theme)) {
+        if (!THEMES.contains(theme)) {
             theme = THEME_SYSTEM; // an unknown or missing value follows the system
         }
         return this;

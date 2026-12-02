@@ -84,7 +84,9 @@ engine, `mvn install` a snapshot in `../editora-http` and pass `-Deditora-http.v
 - Start-up builds only what the first window shows (PERF-14): the palette (`MainWindow.palette()`), the
   Message Log card, each request tab's content (on first selection) and the response's result, running and
   Run All views (on first show) come when first used.
-- `Appearance`: the theme (System follows `Platform.getPreferences().colorSchemeProperty()`) and the UI zoom:
+- `Appearance`: the theme (System follows `Platform.getPreferences().colorSchemeProperty()`; High contrast lays
+  `high-contrast.css` over Primer Dark, and Windows' `Windows.SPI.HighContrast` preference turns it on while it is
+  set) and the UI zoom:
   at any zoom but 100% Primer and `arana.css` are swapped for copies with every `px` multiplied, built off the
   FX thread (`AranaApp.init` for the saved zoom); sizes fixed in code bind to `Appearance.factor()`. On Windows
   and Linux the main window is `StageStyle.EXTENDED` with the menus in a `HeaderBar` when the platform supports it

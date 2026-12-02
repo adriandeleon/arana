@@ -57,10 +57,54 @@ final class Appearance {
 
     // ------------------------------------------------------------------------------------------------ theme
 
+    /** Windows' own high-contrast preference (ACC-09). */
+    static final String WINDOWS_HIGH_CONTRAST = "Windows.SPI.HighContrast";
+
+    /** The high-contrast sheet: Primer Dark's roles set to black, white and saturated states (ACC-09). */
+    static final String HIGH_CONTRAST_CSS = "/app/arana/high-contrast.css";
+
+    /** Whether Windows' high-contrast mode is on now. FX thread. */
+    static boolean systemHighContrast() {
+        return Boolean.TRUE.equals(javafx.application.Platform.getPreferences().get(WINDOWS_HIGH_CONTRAST));
+    }
+
+    /** The theme in effect: high contrast while the system asks for it, else {@code chosen}. Pure. */
+    static String effective(String chosen, boolean systemHighContrast) {
+        return systemHighContrast ? AppState.THEME_HIGH_CONTRAST : chosen;
+    }
+
+    /**
+     * Puts the high-contrast sheet last on {@code own}, the main window's scene, which may not be showing yet, and on
+     * every open window's scene and dialog pane, or takes it off. Its {@code .root} roles then win over Primer's and
+     * over arana.css's own.
+     */
+    static void highContrast(boolean on, Scene own) {
+        String sheet = Objects.requireNonNull(Appearance.class.getResource(HIGH_CONTRAST_CSS))
+                .toExternalForm();
+        place(own.getStylesheets(), sheet, on);
+        for (Window window : Window.getWindows()) {
+            Scene scene = window.getScene();
+            if (scene == null) {
+                continue;
+            }
+            place(scene.getStylesheets(), sheet, on);
+            if (scene.getRoot() instanceof DialogPane pane) {
+                place(pane.getStylesheets(), sheet, on);
+            }
+        }
+    }
+
+    private static void place(List<String> sheets, String sheet, boolean on) {
+        sheets.remove(sheet);
+        if (on) {
+            sheets.add(sheet);
+        }
+    }
+
     /** Whether {@code theme} is dark when the system's color scheme is {@code system}. Pure. */
     static boolean isDark(String theme, @Nullable ColorScheme system) {
         return switch (theme) {
-            case AppState.THEME_DARK -> true;
+            case AppState.THEME_DARK, AppState.THEME_HIGH_CONTRAST -> true;
             case AppState.THEME_LIGHT -> false;
             default -> system == ColorScheme.DARK;
         };
@@ -71,6 +115,7 @@ final class Appearance {
         return switch (theme) {
             case AppState.THEME_DARK -> tr("theme.dark");
             case AppState.THEME_LIGHT -> tr("theme.light");
+            case AppState.THEME_HIGH_CONTRAST -> tr("theme.highContrast");
             default -> tr("theme.system");
         };
     }

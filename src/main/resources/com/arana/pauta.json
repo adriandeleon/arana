@@ -2,35 +2,11 @@
   "template": false,
   "exceptions": [
     {
-      "rule": "DOCS-03",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/documentation/#docs-03",
-      "kind": "pending",
-      "reason": "Help's links open the website's unversioned docs: the site doesn't serve a page per version yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "KBD-18",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/keyboard/#kbd-18",
-      "kind": "pending",
-      "reason": "On/off settings use check boxes, not switches that screen readers announce as toggles.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "ACC-07",
       "level": "SHOULD",
       "url": "https://pauta-project.dev/6.2.0/accessibility/#acc-07",
       "kind": "pending",
       "reason": "Releases aren't yet checked with Narrator or VoiceOver before they ship.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "ACC-09",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/accessibility/#acc-09",
-      "kind": "pending",
-      "reason": "The app doesn't switch to a high-contrast theme when Windows high-contrast mode is on.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
@@ -50,35 +26,11 @@
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
-      "rule": "ICON-13",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/icons-and-color/#icon-13",
-      "kind": "pending",
-      "reason": "The purple for PATCH and JSON booleans is a fixed pair of shades, not derived from the background.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "ICON-18",
       "level": "SHOULD",
       "url": "https://pauta-project.dev/6.2.0/icons-and-color/#icon-18",
       "kind": "pending",
       "reason": "Green, amber and red also decorate method badges, JSON values and the active environment.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "ICON-23",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/icons-and-color/#icon-23",
-      "kind": "pending",
-      "reason": "Every file in the sidebar shows the same fixed icon, whatever its type.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "MENU-18",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/menus/#menu-18",
-      "kind": "pending",
-      "reason": "Menu rows and popups don't use the family's spacing, rounded corners and shadow yet.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
@@ -103,14 +55,6 @@
       "url": "https://pauta-project.dev/6.2.0/i18n/#intl-04",
       "kind": "pending",
       "reason": "At 1024 px wide some rows are cut rather than wrapped: long request titles in the sidebar, the response's status line and Run All's title and addresses.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "PAL-08",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/templates/command-palette/#pal-08",
-      "kind": "pending",
-      "reason": "The palette's help key opens the command on the website's keybindings page, which doesn't serve a page per version yet.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     }
   ]

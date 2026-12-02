@@ -23,17 +23,10 @@ public final class AppInfo {
 
     public static final String RELEASES = REPOSITORY + "/releases";
     public static final String LICENSE = REPOSITORY + "/blob/master/LICENSE";
-    /** The user docs, which Help › Documentation opens (DOCS-06). */
-    public static final String DOCUMENTATION = HOMEPAGE + "docs/";
     /** Where Report a Problem opens its prefilled issue (DIAG-12). */
     public static final String NEW_ISSUE = REPOSITORY + "/issues/new";
     /** What the update check asks (DIAG-05). */
     public static final String LATEST_RELEASE_API = "https://api.github.com/repos/" + GITHUB_REPO + "/releases/latest";
-    /**
-     * The conformance page in the user docs (PAUTA-13), which the Pauta window and the read-me link (PWIN-07,
-     * PAUTA-15). Unversioned until the site serves versioned docs (DOCS-03).
-     */
-    public static final String PAUTA_DOCS = DOCUMENTATION + "pauta/";
 
     private static final Properties BUILD = read();
 
@@ -42,6 +35,17 @@ public final class AppInfo {
     public static final String BUILD_TIME = value("build.time");
     /** The Pauta edition, from {@code pauta.version} in the pom: its one source (ABOUT-08). */
     public static final String PAUTA_EDITION = value("pauta.version");
+
+    /**
+     * The user docs of this version (DOCS-03, DOCS-06), which Help › Documentation opens: the website's {@code
+     * /docs/v-<version>/}, so a release opens its own docs and a development build the release it works toward. An
+     * unfiltered build, which knows no version, opens the unversioned {@code /docs/}, which the site sends to its
+     * current version.
+     */
+    public static final String DOCUMENTATION = docsUrl(VERSION);
+
+    /** The conformance page in this version's docs (PAUTA-13), which the Pauta window opens (PWIN-07). */
+    public static final String PAUTA_DOCS = DOCUMENTATION + "pauta/";
 
     private AppInfo() {}
 
@@ -60,6 +64,22 @@ public final class AppInfo {
     private static String value(String key) {
         String v = BUILD.getProperty(key, "dev");
         return v.startsWith("${") ? "dev" : v;
+    }
+
+    /** {@code version} as released: without {@code -SNAPSHOT}. Pure. */
+    static String releaseVersion(String version) {
+        return version.endsWith("-SNAPSHOT") ? version.substring(0, version.length() - "-SNAPSHOT".length()) : version;
+    }
+
+    /** The docs address for {@code version} (DOCS-03): {@code /docs/v-<release version>/}, or {@code /docs/}. Pure. */
+    static String docsUrl(String version) {
+        String release = releaseVersion(version);
+        return release.isEmpty() || release.equals("dev") ? HOMEPAGE + "docs/" : HOMEPAGE + "docs/v-" + release + "/";
+    }
+
+    /** Command {@code id}'s page in this version's docs, which the palette's help key opens (PAL-08). */
+    public static String commandDocs(String id) {
+        return DOCUMENTATION + "commands/" + id + "/";
     }
 
     /** The edition's own, fixed address (ABOUT-06, PWIN-04): never {@code latest/}. */

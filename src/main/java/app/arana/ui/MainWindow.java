@@ -267,6 +267,13 @@ public final class MainWindow {
         Platform.getPreferences()
                 .colorSchemeProperty()
                 .addListener(new javafx.beans.value.WeakChangeListener<>(schemeListener));
+        // ACC-09: Windows' high-contrast mode switches to the high-contrast theme while it is on, and back.
+        contrastListener = change -> {
+            if (Appearance.WINDOWS_HIGH_CONTRAST.equals(change.getKey())) {
+                applyTheme();
+            }
+        };
+        Platform.getPreferences().addListener(new javafx.collections.WeakMapChangeListener<>(contrastListener));
         applyTheme();
         applyCodeFont();
         applyStatusBar();
@@ -276,6 +283,9 @@ public final class MainWindow {
 
     /** Re-applies a theme that follows the system; held here, listened to weakly, so a closed window goes. */
     private final javafx.beans.value.ChangeListener<javafx.application.ColorScheme> schemeListener;
+
+    /** Follows Windows' high-contrast mode (ACC-09); held here for the same reason. */
+    private final javafx.collections.MapChangeListener<String, Object> contrastListener;
 
     /** The title bar with the menus in it, or null when the window keeps the system's (WIN-03). */
     private final javafx.scene.layout.@Nullable HeaderBar headerBar;
@@ -388,7 +398,7 @@ public final class MainWindow {
 
     private List<CommandPalette.Item> themeItems() {
         List<CommandPalette.Item> out = new ArrayList<>();
-        for (String theme : List.of(AppState.THEME_SYSTEM, AppState.THEME_LIGHT, AppState.THEME_DARK)) {
+        for (String theme : AppState.THEMES) {
             out.add(new CommandPalette.Item(
                             tr("palette.kind.theme"),
                             Appearance.label(theme),
@@ -511,7 +521,7 @@ public final class MainWindow {
             p = new CommandPalette(this::commandItems, this::requestItems, this::environmentItems);
             p.setHistory(this::historyItems);
             // PAL-08: the help key opens the command's row on the website's keybindings page.
-            p.setHelp(id -> openUrl.accept(app.arana.AppInfo.HOMEPAGE + "keybindings/#" + id));
+            p.setHelp(id -> openUrl.accept(app.arana.AppInfo.commandDocs(id))); // PAL-08
             p.rebind(commands.bindings());
             root.getChildren().add(1, p); // above the window, below any overlay card
             palette = p;
@@ -2634,12 +2644,18 @@ public final class MainWindow {
 
     /** Whether the theme in effect is dark: the one chosen, or the system's when it follows the system. */
     boolean isDark() {
-        return Appearance.isDark(state.theme, Platform.getPreferences().getColorScheme());
+        return Appearance.isDark(theme(), Platform.getPreferences().getColorScheme());
+    }
+
+    /** The theme in effect: high contrast while Windows asks for it (ACC-09), else the one chosen. */
+    String theme() {
+        return Appearance.effective(state.theme, Appearance.systemHighContrast());
     }
 
     private void applyTheme() {
         boolean dark = isDark();
         Application.setUserAgentStylesheet(Appearance.userAgent(dark, state.uiZoom));
+        Appearance.highContrast(AppState.THEME_HIGH_CONTRAST.equals(theme()), scene);
         scene.getRoot().getStyleClass().removeAll("dark", "light");
         scene.getRoot().getStyleClass().add(dark ? "dark" : "light");
         if (stage.getStyle() == javafx.stage.StageStyle.EXTENDED) {
