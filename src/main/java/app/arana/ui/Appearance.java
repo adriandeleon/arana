@@ -24,8 +24,6 @@ import javafx.scene.control.DialogPane;
 import javafx.stage.Window;
 
 import app.arana.run.AppState;
-import atlantafx.base.theme.PrimerDark;
-import atlantafx.base.theme.PrimerLight;
 import org.jspecify.annotations.Nullable;
 
 import static app.arana.i18n.Catalog.tr;
@@ -33,14 +31,14 @@ import static app.arana.i18n.Catalog.tr;
 /**
  * The theme and the UI zoom, after the Pauta app template's {@code Themes} and {@code UiZoom}.
  *
- * <p>The theme is Primer Light or Dark, or follows the system's color scheme and changes with it (ICON-16): {@link
+ * <p>The theme is Caret & Ink, Editora's light or dark pair (ICON-04, ICON-05), or follows the system's color scheme and changes with it (ICON-16): {@link
  * #isDark} decides, the main window listens.
  *
  * <p>The UI zoom (WIN-12) scales the whole interface from one setting. The stylesheets are written at 100% in pixels;
- * at any other zoom every window gets a copy of Primer and of {@code arana.css} with each pixel length multiplied
+ * at any other zoom every window gets a copy of the theme and of {@code arana.css} with each pixel length multiplied
  * ({@link #scale}), the root font size among them, so every font follows and the menus' 14 and 11 px follow too
- * (MENU-16). The few sizes the code fixes are bound to {@link #factor} instead. Scaling is string work over Primer's
- * 165 KB, so {@link #prepare} runs it off the FX thread and the switch only swaps URLs.
+ * (MENU-16). The few sizes the code fixes are bound to {@link #factor} instead. Scaling is string work over the theme's
+ * 160 KB, so {@link #prepare} runs it off the FX thread and the switch only swaps URLs.
  */
 final class Appearance {
 
@@ -60,7 +58,7 @@ final class Appearance {
     /** Windows' own high-contrast preference (ACC-09). */
     static final String WINDOWS_HIGH_CONTRAST = "Windows.SPI.HighContrast";
 
-    /** The high-contrast sheet: Primer Dark's roles set to black, white and saturated states (ACC-09). */
+    /** The high-contrast sheet: Caret & Ink Dark's roles set to black, white and saturated states (ACC-09). */
     static final String HIGH_CONTRAST_CSS = "/app/arana/high-contrast.css";
 
     /** Whether Windows' high-contrast mode is on now. FX thread. */
@@ -75,7 +73,7 @@ final class Appearance {
 
     /**
      * Puts the high-contrast sheet last on {@code own}, the main window's scene, which may not be showing yet, and on
-     * every open window's scene and dialog pane, or takes it off. Its {@code .root} roles then win over Primer's and
+     * every open window's scene and dialog pane, or takes it off. Its {@code .root} roles then win over the theme's and
      * over arana.css's own.
      */
     static void highContrast(boolean on, Scene own) {
@@ -120,10 +118,20 @@ final class Appearance {
         };
     }
 
-    /** Primer, light or dark, at {@code percent}: the bundled sheet at 100%, a scaled copy otherwise. */
+    /** The Caret & Ink pair (ICON-05): Editora's two AtlantaFX themes, copied unchanged. */
+    static final String LIGHT_THEME = "/app/arana/editora-light.css";
+
+    static final String DARK_THEME = "/app/arana/editora-dark.css";
+
+    /** Caret & Ink, light or dark, at {@code percent}: the bundled sheet at 100%, a scaled copy otherwise. */
     static String userAgent(boolean dark, int percent) {
-        String base = dark ? new PrimerDark().getUserAgentStylesheet() : new PrimerLight().getUserAgentStylesheet();
-        return zoomed(base, percent, () -> PrimerDark.class.getResourceAsStream(base));
+        String resource = dark ? DARK_THEME : LIGHT_THEME;
+        String base =
+                Objects.requireNonNull(Appearance.class.getResource(resource)).toExternalForm();
+        if (AppState.clampUiZoom(percent) == AppState.DEFAULT_UI_ZOOM) {
+            return precompiled(resource, base);
+        }
+        return zoomed(base, percent, () -> Appearance.class.getResourceAsStream(resource));
     }
 
     /** {@code arana.css} at {@code percent}. */

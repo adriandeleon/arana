@@ -10,30 +10,6 @@
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
-      "rule": "ICON-04",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/icons-and-color/#icon-04",
-      "kind": "pending",
-      "reason": "The app's colors don't yet come from a theme file built on shared color tokens.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "ICON-05",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/icons-and-color/#icon-05",
-      "kind": "pending",
-      "reason": "The default themes are Primer Light and Dark, not the Caret & Ink pair.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "ICON-18",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/icons-and-color/#icon-18",
-      "kind": "pending",
-      "reason": "Green, amber and red also decorate method badges, JSON values and the active environment.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "DIAG-07",
       "level": "SHOULD",
       "url": "https://pauta-project.dev/6.2.0/diagnostics/#diag-07",

@@ -93,11 +93,13 @@ the differences few and in one place; the menu bar's macOS form (`AppMenus`) is 
 
 ## UI
 
-- The stylesheet is `src/main/resources/app/arana/arana.css`, on top of AtlantaFX. Colors come from the
+- The stylesheet is `src/main/resources/app/arana/arana.css`, on top of Caret & Ink, the family's AtlantaFX themes
+  (`editora-light.css`, `editora-dark.css`, copied from Editora unchanged: change them there first). Colors come from the
   theme's looked-up colors (`-color-*`) so light and dark both work; method badges are `method-<name>`
   (`ui/Methods`) and response highlighting `.hl-*` (`ui/Highlight`). A color no theme role covers is a `ladder()`
   of `-color-bg-default` with several stops (`-arana-purple`, `-state-key`), and `StyleContrastTest` reads every
-  token on Primer Light, Primer Dark and high contrast. A sidebar file's icon comes from `ui/FileIcons.keyFor`.
+  token on Caret & Ink Light, Dark and high contrast. Green, amber and red are for success, warning and failure
+  only (ICON-18): what only decorates uses the accent or `-arana-purple`. A sidebar file's icon comes from `ui/FileIcons.keyFor`.
 - The Inter typeface is bundled under `app/arana/fonts/inter/` and applied by a scene stylesheet; the
   monospaced text (URL, bodies, responses) uses the `.mono` class.
 - Glyphs are Ikonli's Material2 pack. An icon-only button gets its tooltip and accessible text from one

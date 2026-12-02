@@ -74,7 +74,7 @@ class ViewFxTest {
         assertEquals(1.5, FxTestSupport.call(() -> Appearance.factor().get()));
         assertTrue(
                 FxTestSupport.call(() -> Application.getUserAgentStylesheet().startsWith("data:text/css")),
-                "Primer itself is scaled: its CSS can be read from the module");
+                "the theme itself is scaled: its CSS can be read from the module");
         List<String> sheets =
                 FxTestSupport.call(() -> List.copyOf(stage.getScene().getStylesheets()));
         assertTrue(sheets.contains(Appearance.appSheet(150)), sheets.toString());
@@ -177,7 +177,7 @@ class ViewFxTest {
 
     /** ACC-09: the high-contrast theme puts its sheet last on the window's scene, and choosing another takes it off. */
     @Test
-    void theHighContrastThemeLaysItsRolesOverPrimerDark() throws Exception {
+    void theHighContrastThemeLaysItsRolesOverTheDarkTheme() throws Exception {
         String sheet = Objects.requireNonNull(Appearance.class.getResource(Appearance.HIGH_CONTRAST_CSS))
                 .toExternalForm();
         FxTestSupport.run(() -> window.setTheme(AppState.THEME_HIGH_CONTRAST));
@@ -200,6 +200,41 @@ class ViewFxTest {
             other.close();
             return has;
         }));
+    }
+
+    /**
+     * ICON-18: a chosen environment is named in the accent, none in the muted ink; on the label, where the theme's own
+     * {@code .menu-button > .label} would otherwise win.
+     */
+    @Test
+    void theChosenEnvironmentIsNamedInTheAccent() throws Exception {
+        List<javafx.scene.paint.Paint> fills = FxTestSupport.call(() -> {
+            var button =
+                    (javafx.scene.control.MenuButton) stage.getScene().getRoot().lookup(".env-button");
+            boolean was = button.getStyleClass().contains("env-active");
+            var out = new java.util.ArrayList<javafx.scene.paint.Paint>();
+            for (boolean active : List.of(false, true)) {
+                button.getStyleClass().remove("env-active");
+                if (active) {
+                    button.getStyleClass().add("env-active");
+                }
+                button.applyCss();
+                out.add(((Label) button.lookup(".label")).getTextFill());
+            }
+            button.getStyleClass().remove("env-active");
+            if (was) {
+                button.getStyleClass().add("env-active");
+            }
+            var probe = new Label();
+            probe.setStyle("-fx-text-fill: -color-accent-fg;");
+            ((javafx.scene.layout.Pane) button.getParent()).getChildren().add(probe);
+            probe.applyCss();
+            out.add(probe.getTextFill());
+            ((javafx.scene.layout.Pane) button.getParent()).getChildren().remove(probe);
+            return out;
+        });
+        assertEquals(fills.get(2), fills.get(1), "the chosen one is in the accent");
+        assertFalse(fills.get(0).equals(fills.get(1)), "none is not");
     }
 
     /** WIN-01: the status bar shows by default and its command hides it and shows it again. */

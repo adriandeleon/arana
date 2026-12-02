@@ -116,6 +116,11 @@ Arana has had no release yet; the first will be 0.1.0 (the pom says `0.1.0-SNAPS
 
 ### Changed
 
+- **The family's Caret & Ink look,** the light and dark themes Editora wears, with its teal accent, in place of
+  GitHub's Primer. High contrast now lays its colors over Caret & Ink's dark one.
+- **Green, amber and red mean only success, warning and failure.** Method badges are in two colors, the accent for
+  GET and violet for the methods that change data; the active environment is in the accent; JSON strings are in
+  the text color, numbers and XML attributes in violet; find's other matches are a neutral grey.
 - **Help opens this version's docs,** and the palette's help key opens the selected command's own page there, with
   its keys in every keymap.
 - **A high-contrast theme,** black ground and white ink, every color 7:1 or more: choose it in Settings →

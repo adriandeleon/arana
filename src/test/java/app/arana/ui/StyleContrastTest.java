@@ -19,14 +19,14 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Color and contrast rules for {@code arana.css} over the two themes Arana ships, Primer Light and Primer Dark (pure:
+ * Color and contrast rules for {@code arana.css} over the themes Arana ships, Caret & Ink Light and Dark (pure:
  * reads the CSS text and does the WCAG arithmetic; {@code Color.web} needs no toolkit). Adapted from the Pauta app
  * template's {@code StyleContrastTest}: ICON-06, ICON-07, ICON-08, ICON-09, ICON-11, ICON-12, KBD-16.
  */
 class StyleContrastTest {
 
-    /** The themes Arana ships: Primer's pair, and high contrast, Primer Dark under high-contrast.css (ACC-09). */
-    private static final List<String> THEMES = List.of("primer-light", "primer-dark", "high-contrast");
+    /** The themes Arana ships: Caret & Ink's pair, and high contrast, its dark one under high-contrast.css (ACC-09). */
+    private static final List<String> THEMES = List.of("editora-light", "editora-dark", "high-contrast");
 
     private static final List<String> ROLES = List.of("accent", "success", "warning", "danger");
     private static final Pattern RULE = Pattern.compile("([^{}]+)\\{([^{}]*)\\}");
@@ -73,7 +73,7 @@ class StyleContrastTest {
     /** A theme's {@code .root} palette with arana.css's {@code .root} tokens over it, as the scene sees them. */
     private static Map<String, String> palette(String theme) throws Exception {
         boolean high = theme.equals("high-contrast");
-        String css = read("/atlantafx/base/theme/" + (high ? "primer-dark" : theme) + ".css");
+        String css = read("/app/arana/" + (high ? "editora-dark" : theme) + ".css");
         int start = css.indexOf(".root {");
         Map<String, String> palette = tokens(css.substring(start, css.indexOf("\n}", start)));
         String app = app();
@@ -187,7 +187,7 @@ class StyleContrastTest {
     /** ICON-07: each state color is a token chained to a role, and the state rules use the token. */
     @Test
     void stateColorsAreTokens() throws Exception {
-        Map<String, String> p = palette("primer-dark");
+        Map<String, String> p = palette("editora-dark");
         assertEquals("-color-success-fg", p.get("-state-ok"));
         assertEquals("-color-accent-fg", p.get("-state-info"));
         assertEquals("-color-warning-fg", p.get("-state-warn"));
@@ -297,7 +297,7 @@ class StyleContrastTest {
     }
 
     /**
-     * ICON-13: the purple, which no Primer role covers, is a ladder of the ground with more stops than a light and a
+     * ICON-13: the purple, which no theme role covers, is a ladder of the ground with more stops than a light and a
      * dark shade, and reads at 4.5:1 or more on the default and subtle grounds of both themes.
      */
     @Test

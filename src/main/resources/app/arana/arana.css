@@ -1,4 +1,4 @@
-/* Arana — on top of AtlantaFX Primer. Component rules take every color from the theme's -color-* roles or from the
+/* Arana — on top of Caret & Ink, the family's AtlantaFX themes. Component rules take every color from the theme's -color-* roles or from the
    tokens below, which are built on them (ICON-08); a fixed color stands only in a token's definition, where the
    theme has no role: the scrim, the shadow, and colors inside a ladder() of the ground. StyleContrastTest holds it. */
 
@@ -22,16 +22,12 @@
     /* The one focus ring color (ICON-12), drawn by the :focus-visible block at the end (KBD-16). */
     -focus-ring: -color-accent-emphasis;
 
-    /* Purple for PATCH and JSON literals: Primer has no purple role, so it is the family's violet, a ladder of the
+    /* Purple for PATCH and JSON literals: the theme has no purple role, so it is the family's violet, a ladder of the
        ground (ICON-13): the darker the ground, the lighter the violet; a deep one on a light ground. 4.5:1 or more on
        the default and subtle grounds of both themes (StyleContrastTest). */
     -arana-purple: ladder(-color-bg-default, #b392f0 0%, #bc9ff3 10%, #cab5f6 20%, #dacbf9 30%, #e4d9fb 49%,
             #6538c2 50%);
 
-    /* Primer Light's success and warning fills are too light for white ink (3.2:1): its next shades down, 5:1,
-       laddered over the ground so Primer Dark keeps its own (ICON-11). */
-    -color-success-emphasis: ladder(-color-bg-default, #238636 49%, #1a7f37 50%);
-    -color-warning-emphasis: ladder(-color-bg-default, #9e6a03 49%, #9a6700 50%);
 
     /* What sits behind the palette, and its shadow: no theme role for either. */
     -arana-scrim: rgba(0, 0, 0, 0.35);
@@ -69,11 +65,12 @@
 .palette-launcher:hover {
     -fx-border-color: -color-accent-emphasis;
 }
-.env-button {
+/* On the label: the theme's .menu-button > .label sets the text fill and would win over the button's own. */
+.env-button > .label {
     -fx-text-fill: -color-fg-muted;
 }
-.env-button.env-active {
-    -fx-text-fill: -state-ok;
+.env-button.env-active > .label {
+    -fx-text-fill: -state-info;
 }
 .kbd {
     -fx-font-family: -arana-mono;
@@ -126,11 +123,13 @@
     -fx-font-weight: bold;
     -fx-min-width: 38px;
 }
-.method-get     { -fx-text-fill: -color-success-fg; }
-.method-post    { -fx-text-fill: -color-accent-fg; }
-.method-put     { -fx-text-fill: -color-warning-fg; }
+/* ICON-18: green, amber and red keep their meanings, so the methods use two hues: what reads in the accent, what
+   writes in the violet. */
+.method-get     { -fx-text-fill: -color-accent-fg; }
+.method-post    { -fx-text-fill: -arana-purple; }
+.method-put     { -fx-text-fill: -arana-purple; }
 .method-patch   { -fx-text-fill: -arana-purple; }
-.method-delete  { -fx-text-fill: -color-danger-fg; }
+.method-delete  { -fx-text-fill: -arana-purple; }
 .method-graphql { -fx-text-fill: -arana-purple; }
 .method-head, .method-options, .method-other { -fx-text-fill: -color-fg-muted; }
 .method-combo {
@@ -263,7 +262,7 @@
 }
 /* FIND-05: every match near the active one, the active one stronger. */
 .response-body .text.find-match {
-    -rtfx-background-color: -color-warning-muted;
+    -rtfx-background-color: -color-neutral-muted;
 }
 .response-body .text.find-current {
     -rtfx-background-color: -color-accent-muted;
@@ -275,14 +274,14 @@
     -fx-font-family: -arana-mono;
 }
 .response-body .text.hl-key     { -fx-fill: -color-accent-fg; }
-.response-body .text.hl-string  { -fx-fill: -color-success-fg; }
-.response-body .text.hl-number  { -fx-fill: -color-warning-fg; }
+.response-body .text.hl-string  { -fx-fill: -color-fg-default; }
+.response-body .text.hl-number  { -fx-fill: -arana-purple; }
 .response-body .text.hl-boolean,
 .response-body .text.hl-null    { -fx-fill: -arana-purple; }
 .response-body .text.hl-punct   { -fx-fill: -color-fg-muted; }
 .response-body .text.hl-error   { -fx-fill: -state-error; }
 .response-body .text.hl-tag     { -fx-fill: -color-accent-fg; }
-.response-body .text.hl-attr    { -fx-fill: -color-warning-fg; }
+.response-body .text.hl-attr    { -fx-fill: -arana-purple; }
 .response-body .text.hl-comment { -fx-fill: -color-fg-muted; }
 
 /* ---- menu bar ------------------------------------------------------------------------------------------ */

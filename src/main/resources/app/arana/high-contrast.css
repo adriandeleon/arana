@@ -1,6 +1,6 @@
-/* High contrast (ACC-09): a scene sheet over Primer Dark that sets its -color-* roles to a black ground, white ink and
+/* High contrast (ACC-09): a scene sheet over Caret & Ink Dark that sets its -color-* roles to a black ground, white ink and
    saturated states, every pair 7:1 or better (StyleContrastTest). Chosen in Settings, or followed while Windows'
-   high-contrast mode is on (Windows.SPI.HighContrast). Tokens only: Primer's rules and arana.css draw from them. From
+   high-contrast mode is on (Windows.SPI.HighContrast). Tokens only: the theme's rules and arana.css draw from them. From
    the Pauta app template's high-contrast.css. */
 .root {
     -color-fg-default: #ffffff;

@@ -21,6 +21,11 @@ Exception (GPL-2.0-only WITH Classpath-exception-2.0), used unmodified. Their ow
 third-party notices:
 https://github.com/openjdk/jfx/tree/master/modules/javafx.graphics/src/main/legal
 
+Caret & Ink — https://github.com/adriandeleon/Editora
+The light and dark themes app/arana/editora-light.css and editora-dark.css, copied
+from Editora, whose structure follows the AtlantaFX themes.
+By the author of Arana. Licensed under the MIT License.
+
 AtlantaFX — https://github.com/mkpaz/atlantafx
 io.github.mkpaz:atlantafx-base
 Copyright (c) 2022 mkpaz. Licensed under the MIT License.
