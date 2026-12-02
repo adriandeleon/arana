@@ -10,67 +10,11 @@
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
-      "rule": "PAUTA-13",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/conformance/#pauta-13",
-      "kind": "pending",
-      "reason": "There is no website yet, so there is no conformance page in the user docs.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "PAUTA-14",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/conformance/#pauta-14",
-      "kind": "pending",
-      "reason": "There is no website yet, so no conformance page is generated for it.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "PAUTA-15",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/conformance/#pauta-15",
-      "kind": "pending",
-      "reason": "The read-me's conformance badge and line link a page in the repository, not one on the website.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "REPO-01",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/repository/#repo-01",
-      "kind": "pending",
-      "reason": "The read-me has no logo, screenshot, install steps or website link yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "DOCS-01",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/documentation/#docs-01",
-      "kind": "pending",
-      "reason": "There is no user documentation yet; the app has no website.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "DOCS-02",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/documentation/#docs-02",
-      "kind": "pending",
-      "reason": "There is no website to hold the user documentation yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "DOCS-03",
       "level": "SHOULD",
       "url": "https://pauta-project.dev/6.2.0/documentation/#docs-03",
       "kind": "pending",
-      "reason": "Links into the docs don't open the docs for the running version yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "DOCS-04",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/documentation/#docs-04",
-      "kind": "pending",
-      "reason": "There is no website whose docs are generated from the app yet.",
+      "reason": "Help's links open the website's unversioned docs: the site doesn't serve a page per version yet.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
@@ -102,7 +46,7 @@
       "level": "SHOULD",
       "url": "https://pauta-project.dev/6.2.0/documentation/#docs-18",
       "kind": "pending",
-      "reason": "The read-me has no screenshot, and screenshots are taken at normal rather than double resolution.",
+      "reason": "The README's and the website's screenshots come from the real window, in light and dark, but at normal rather than double resolution.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
@@ -514,14 +458,6 @@
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
-      "rule": "PWIN-07",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/templates/pauta-window/#pwin-07",
-      "kind": "pending",
-      "reason": "The conformance docs link opens a page in the repository, not the versioned user docs.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "CONF-10",
       "level": "SHOULD",
       "url": "https://pauta-project.dev/6.2.0/templates/confirm-dialog/#conf-10",
@@ -543,14 +479,6 @@
       "url": "https://pauta-project.dev/6.2.0/templates/message-log/#mlog-05",
       "kind": "pending",
       "reason": "A message's severity is set where it is posted, not read from its key: Arana's messages have no keys yet.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
-      "rule": "REL-19",
-      "level": "MUST",
-      "url": "https://pauta-project.dev/6.2.0/release/#rel-19",
-      "kind": "pending",
-      "reason": "CI has separate Format and Build & Test checks, but they aren't yet required before a change can merge.",
       "link": "https://github.com/adriandeleon/arana/issues/1"
     }
   ]

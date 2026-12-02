@@ -85,7 +85,9 @@ Arana has had no release yet; the first will be 0.1.0 (the pom says `0.1.0-SNAPS
 - **Update check.** Once a day, a few seconds after it starts, Arana asks GitHub for the latest release and
   says in the status bar and in About when a newer one is out. Help → Check for Updates asks now, and
   Settings → Updates turns the automatic check off. Arana never downloads or installs anything itself.
-- **Help → Documentation** opens the read-me.
+- **A website with the user documentation**, [adriandeleon.github.io/arana-website](https://adriandeleon.github.io/arana-website/):
+  getting started, a page per feature area, every command and key, Settings, an FAQ and the Pauta conformance.
+  Help → Documentation opens it, and Help → Homepage the site itself.
 - **Installers, built by a release workflow.** A version tag builds a `.dmg` (Apple Silicon and Intel), an
   `.msi`, and a `.deb`, `.rpm`, `.AppImage` and `.tar.gz` (x64 and arm64), each with its own Java runtime
   and a start-up cache, launches every one before publishing, and attaches checksums, signatures and build

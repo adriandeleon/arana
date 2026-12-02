@@ -16,17 +16,24 @@ public final class AppInfo {
     /** The repository on GitHub, where pending exceptions link their issue (PAUTA-07). */
     public static final String GITHUB_REPO = "adriandeleon/arana";
 
-    public static final String HOMEPAGE = "https://github.com/" + GITHUB_REPO;
-    public static final String RELEASES = HOMEPAGE + "/releases";
-    public static final String LICENSE = HOMEPAGE + "/blob/master/LICENSE";
-    /** The user docs until Arana has a website (DOCS-01 is pending): the read-me. */
-    public static final String DOCUMENTATION = HOMEPAGE + "#readme";
+    /** The source, the releases and the issues. */
+    public static final String REPOSITORY = "https://github.com/" + GITHUB_REPO;
+    /** The website, with the user docs (DOCS-01): its own repository, adriandeleon/arana-website. */
+    public static final String HOMEPAGE = "https://adriandeleon.github.io/arana-website/";
+
+    public static final String RELEASES = REPOSITORY + "/releases";
+    public static final String LICENSE = REPOSITORY + "/blob/master/LICENSE";
+    /** The user docs, which Help › Documentation opens (DOCS-06). */
+    public static final String DOCUMENTATION = HOMEPAGE + "docs/";
     /** Where Report a Problem opens its prefilled issue (DIAG-12). */
-    public static final String NEW_ISSUE = HOMEPAGE + "/issues/new";
+    public static final String NEW_ISSUE = REPOSITORY + "/issues/new";
     /** What the update check asks (DIAG-05). */
     public static final String LATEST_RELEASE_API = "https://api.github.com/repos/" + GITHUB_REPO + "/releases/latest";
-    /** The conformance page until Arana has a website (PAUTA-13 is pending). */
-    public static final String PAUTA_DOCS = HOMEPAGE + "/blob/master/docs/pauta.md";
+    /**
+     * The conformance page in the user docs (PAUTA-13), which the Pauta window and the read-me link (PWIN-07,
+     * PAUTA-15). Unversioned until the site serves versioned docs (DOCS-03).
+     */
+    public static final String PAUTA_DOCS = DOCUMENTATION + "pauta/";
 
     private static final Properties BUILD = read();
 

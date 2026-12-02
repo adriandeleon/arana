@@ -31,7 +31,7 @@ common=(--app-image "$image" --name Arana --app-version "$version" --dest "$dest
         --vendor "Adrián Arturo De León Saldivar"
         --description "$description"
         # The deb's Homepage, the rpm's URL and the MSI's About link.
-        --about-url "https://github.com/adriandeleon/arana"
+        --about-url "https://adriandeleon.github.io/arana-website/"
         --copyright "Copyright $(date +%Y) Adrián Arturo De León Saldivar"
         --icon "$icon")
 

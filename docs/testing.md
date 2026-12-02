@@ -69,4 +69,8 @@ possible headless: `Choosers.answer` answers a file chooser by its title, and `F
   through `arana http` against `samples/demo/server.py`; the pure suite also runs on macOS and Windows.
   The surefire and JaCoCo reports are uploaded as artifacts.
 
+**Format** and **Build & Test** are required status checks on `master` (REL-19), bound to GitHub Actions
+so no other app can report them: a pull request merges only when both pass. `release.yml` also runs the
+whole workflow on a tag before it builds anything.
+
 Dependabot proposes Maven and GitHub Actions updates weekly.

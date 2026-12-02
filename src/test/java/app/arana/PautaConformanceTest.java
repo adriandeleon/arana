@@ -348,8 +348,9 @@ class PautaConformanceTest {
     // ---- the conformance page and AGENTS.md (PAUTA-13, PAUTA-14, PAUTA-17) ----
 
     /**
-     * {@code docs/pauta.md}, the page the README's badge links until Arana has a website, is generated from
-     * {@code pauta.json} (PAUTA-14): it cannot list a different set. {@code -Dpauta.write=true} rewrites it.
+     * {@code docs/pauta.md}, the conformance in the repository, is generated from {@code pauta.json}: it cannot list
+     * a different set. {@code -Dpauta.write=true} rewrites it. The website's page, which the README's badge links
+     * (PAUTA-13, PAUTA-14), is generated from the same file by the website's {@code scripts/gen-from-app.mjs}.
      */
     @Test
     void theConformancePageIsGeneratedFromPautaJson() throws Exception {

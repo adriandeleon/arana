@@ -18,7 +18,7 @@ project:
     request opens as a form and only the lines you change are rewritten; send, run a whole file with
     its tests, switch environments and keep a history, all from the keyboard.
   links:
-    homepage: https://github.com/adriandeleon/arana
+    homepage: https://adriandeleon.github.io/arana-website/
     bugTracker: https://github.com/adriandeleon/arana/issues
     license: https://github.com/adriandeleon/arana/blob/master/LICENSE
   authors:

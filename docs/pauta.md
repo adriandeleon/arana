@@ -2,9 +2,9 @@
 
 <!-- Generated from src/main/resources/com/arana/pauta.json by PautaConformanceTest (mvn test -Dpauta.write=true). Do not edit by hand. -->
 
-Arana works toward [Pauta 6.2.0](https://pauta-project.dev/6.2.0/), the adl desktop apps guidelines. Its conformance is **Partial**: Arana does not meet every MUST yet: 7 are pending.
+Arana works toward [Pauta 6.2.0](https://pauta-project.dev/6.2.0/), the adl desktop apps guidelines. Its conformance is **Partial**: Arana does not meet every MUST yet: 1 is pending.
 
-69 pending.
+60 pending.
 
 Every rule Arana does not meet yet is listed below, as the app's Pauta window lists it (Help → Pauta Conformance). The pending ones are tracked in their linked issue.
 
@@ -13,12 +13,6 @@ Every rule Arana does not meet yet is listed below, as the app's Pauta window li
 | Rule | Level | What is different | Link |
 |---|---|---|---|
 | [ABOUT-01](https://pauta-project.dev/6.2.0/templates/about/#about-01) | MUST | On macOS, About isn't in the application menu yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [DOCS-01](https://pauta-project.dev/6.2.0/documentation/#docs-01) | MUST | There is no user documentation yet; the app has no website. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [DOCS-02](https://pauta-project.dev/6.2.0/documentation/#docs-02) | MUST | There is no website to hold the user documentation yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [PAUTA-13](https://pauta-project.dev/6.2.0/conformance/#pauta-13) | MUST | There is no website yet, so there is no conformance page in the user docs. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [PAUTA-15](https://pauta-project.dev/6.2.0/conformance/#pauta-15) | MUST | The read-me's conformance badge and line link a page in the repository, not one on the website. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [REL-19](https://pauta-project.dev/6.2.0/release/#rel-19) | MUST | CI has separate Format and Build & Test checks, but they aren't yet required before a change can merge. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [REPO-01](https://pauta-project.dev/6.2.0/repository/#repo-01) | MUST | The read-me has no logo, screenshot, install steps or website link yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [ABOUT-10](https://pauta-project.dev/6.2.0/templates/about/#about-10) | SHOULD | About says when a newer version is available and links its page, but doesn't highlight the line yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [ACC-02](https://pauta-project.dev/6.2.0/accessibility/#acc-02) | SHOULD | The request title you rename by double-click isn't exposed to screen readers as a control. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [ACC-06](https://pauta-project.dev/6.2.0/accessibility/#acc-06) | SHOULD | There are no commands yet to move focus to the next or previous area of the window. | [#1](https://github.com/adriandeleon/arana/issues/1) |
@@ -34,12 +28,11 @@ Every rule Arana does not meet yet is listed below, as the app's Pauta window li
 | [CONF-12](https://pauta-project.dev/6.2.0/templates/confirm-dialog/#conf-12) | SHOULD | Confirmation questions can't be tested without a screen yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [DIAG-07](https://pauta-project.dev/6.2.0/diagnostics/#diag-07) | SHOULD | There is no Doctor page to check that Node.js and the rest of the setup are working. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [DIAG-08](https://pauta-project.dev/6.2.0/diagnostics/#diag-08) | SHOULD | Unsaved edits aren't snapshotted, so nothing is offered back after a crash. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [DOCS-03](https://pauta-project.dev/6.2.0/documentation/#docs-03) | SHOULD | Links into the docs don't open the docs for the running version yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [DOCS-04](https://pauta-project.dev/6.2.0/documentation/#docs-04) | SHOULD | There is no website whose docs are generated from the app yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
+| [DOCS-03](https://pauta-project.dev/6.2.0/documentation/#docs-03) | SHOULD | Help's links open the website's unversioned docs: the site doesn't serve a page per version yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [DOCS-08](https://pauta-project.dev/6.2.0/documentation/#docs-08) | SHOULD | Help's keyboard reference lists only the commands available right now, not every key. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [DOCS-13](https://pauta-project.dev/6.2.0/documentation/#docs-13) | SHOULD | Design choices, such as the vendored text viewer, have no written decision records yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [DOCS-15](https://pauta-project.dev/6.2.0/documentation/#docs-15) | SHOULD | Two code comments are misplaced and document nothing. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [DOCS-18](https://pauta-project.dev/6.2.0/documentation/#docs-18) | SHOULD | The read-me has no screenshot, and screenshots are taken at normal rather than double resolution. | [#1](https://github.com/adriandeleon/arana/issues/1) |
+| [DOCS-18](https://pauta-project.dev/6.2.0/documentation/#docs-18) | SHOULD | The README's and the website's screenshots come from the real window, in light and dark, but at normal rather than double resolution. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [ICON-04](https://pauta-project.dev/6.2.0/icons-and-color/#icon-04) | SHOULD | The app's colors don't yet come from a theme file built on shared color tokens. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [ICON-05](https://pauta-project.dev/6.2.0/icons-and-color/#icon-05) | SHOULD | The default themes are Primer Light and Dark, not the Caret & Ink pair. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [ICON-13](https://pauta-project.dev/6.2.0/icons-and-color/#icon-13) | SHOULD | The purple for PATCH and JSON booleans is a fixed pair of shades, not derived from the background. | [#1](https://github.com/adriandeleon/arana/issues/1) |
@@ -58,13 +51,11 @@ Every rule Arana does not meet yet is listed below, as the app's Pauta window li
 | [PAL-08](https://pauta-project.dev/6.2.0/templates/command-palette/#pal-08) | SHOULD | There is no help key in the palette to open a command's documentation. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [PAL-09](https://pauta-project.dev/6.2.0/templates/command-palette/#pal-09) | SHOULD | A keymap switch updates the palette's opener chip and its rows the next time it opens, but the palette has no rebind method of its own yet. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [PAL-10](https://pauta-project.dev/6.2.0/templates/command-palette/#pal-10) | SHOULD | The palette is a little wider and taller than standard, and its prompt is fixed English text. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [PAUTA-14](https://pauta-project.dev/6.2.0/conformance/#pauta-14) | SHOULD | There is no website yet, so no conformance page is generated for it. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [PERF-09](https://pauta-project.dev/6.2.0/performance/#perf-09) | SHOULD | Typing in a query param rebuilds the whole URL on each keystroke, which does more work than needed. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [PERF-16](https://pauta-project.dev/6.2.0/performance/#perf-16) | SHOULD | Settings are read only after the window toolkit starts, so start-up waits for them. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [PERF-17](https://pauta-project.dev/6.2.0/performance/#perf-17) | SHOULD | Stylesheets aren't precompiled yet, so start-up spends time parsing them. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [PERF-19](https://pauta-project.dev/6.2.0/performance/#perf-19) | SHOULD | Start-up time isn't measured yet, so slowdowns can go unnoticed. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [PERF-20](https://pauta-project.dev/6.2.0/performance/#perf-20) | SHOULD | There is no way yet to sample what the interface is doing when the app stalls. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [PWIN-07](https://pauta-project.dev/6.2.0/templates/pauta-window/#pwin-07) | SHOULD | The conformance docs link opens a page in the repository, not the versioned user docs. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [QOPEN-02](https://pauta-project.dev/6.2.0/templates/quick-open/#qopen-02) | SHOULD | Pickers like Go to Request show no title above the field naming what you're choosing. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [QOPEN-03](https://pauta-project.dev/6.2.0/templates/quick-open/#qopen-03) | SHOULD | A picker's list is re-read on every keystroke, so it can shift while you type. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 | [QOPEN-04](https://pauta-project.dev/6.2.0/templates/quick-open/#qopen-04) | SHOULD | Pickers always select the first row, even when there is a current choice like the active environment. | [#1](https://github.com/adriandeleon/arana/issues/1) |

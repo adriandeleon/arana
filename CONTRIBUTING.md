@@ -52,6 +52,6 @@ writes: `packaging/icons/arana.{png,ico,icns}` for installers and the window ico
    guides in `docs/` it touches. A behavior change with no docs change is not done.
 3. Before UI structure changes (new windows, menus, toolbars, panes), open an issue to agree on it first.
 4. `./mvnw spotless:apply` and `./mvnw verify` pass locally.
-5. CI runs **Format** and **Build & Test**; both must pass.
+5. CI runs **Format** and **Build & Test**; both are required checks on `master`, so both must pass.
 
 By contributing you agree that your contributions are licensed under the [MIT License](LICENSE).
