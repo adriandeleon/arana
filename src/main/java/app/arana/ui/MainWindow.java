@@ -130,6 +130,10 @@ public final class MainWindow {
     private long openGeneration;
     /** Counts Reloads, so only the newest one's reads are applied. */
     private long reloadGeneration;
+    /** The zoom whose sheets are being built off the FX thread; {@code zoomGeneration} drops a superseded one. */
+    private @Nullable Integer zoomPending;
+
+    private long zoomGeneration;
     /** A quit has started and is asking or checking the files: another quit request waits for its answer. */
     private boolean quitAsked;
 
@@ -364,16 +368,35 @@ public final class MainWindow {
      */
     void zoom(int percent) {
         int next = AppState.clampUiZoom(percent);
-        if (next == state.uiZoom) {
+        if (next == zoomGoal()) {
             return;
         }
+        // The latest choice wins: one still being built is dropped when it lands (gotchas: Io.then).
+        zoomPending = next;
+        long generation = ++zoomGeneration;
         Io.then(
                 () -> {
                     Appearance.prepare(next);
                     return next;
                 },
-                this::applyZoom,
-                e -> say("status.zoomFailed", e.getMessage()));
+                p -> {
+                    if (generation == zoomGeneration) {
+                        zoomPending = null;
+                        applyZoom(p);
+                    }
+                },
+                e -> {
+                    if (generation == zoomGeneration) {
+                        zoomPending = null;
+                        say("status.zoomFailed", e.getMessage());
+                    }
+                });
+    }
+
+    /** The zoom being built if there is one, else the one shown: what the next step in or out starts from. */
+    int zoomGoal() {
+        Integer pending = zoomPending;
+        return pending != null ? pending : state.uiZoom;
     }
 
     /** Switches to {@code percent} now; {@link #zoom} builds the sheets first. FX thread. */
@@ -999,8 +1022,8 @@ public final class MainWindow {
                 rule(Rule.OWN_SHORTCUTS));
         c.add("settings.theme", "Settings", () -> palette().pick(tr("theme.pick"), themeItems()));
         // WIN-12: the UI zoom. Ctrl+= and Ctrl+- stay free for a zoom of the response text (WIN-09).
-        c.add("view.uiZoomIn", "View", () -> zoom(Appearance.in(state.uiZoom)), rule(Rule.UI_ZOOM_IN));
-        c.add("view.uiZoomOut", "View", () -> zoom(Appearance.out(state.uiZoom)), rule(Rule.UI_ZOOM_OUT));
+        c.add("view.uiZoomIn", "View", () -> zoom(Appearance.in(zoomGoal())), rule(Rule.UI_ZOOM_IN));
+        c.add("view.uiZoomOut", "View", () -> zoom(Appearance.out(zoomGoal())), rule(Rule.UI_ZOOM_OUT));
         c.add("view.uiZoomReset", "View", () -> zoom(AppState.DEFAULT_UI_ZOOM), rule(Rule.UI_ZOOM_RESET));
         c.add("settings.uiZoom", "Settings", () -> palette().pick(tr("zoom.pick"), zoomItems()));
         // WIN-09: the text's own zoom, the code font size every editor and the response body use, from the keyboard.

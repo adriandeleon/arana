@@ -211,6 +211,8 @@ It shares its engine, environments and response history with Editora.
 
 ### Fixed
 
+- **The last zoom you choose is the one you get.** Choosing a zoom and going straight back, or zooming in twice
+  quickly, no longer ends at a step in between.
 - **A row you select shows its text at once.** In the sidebar, the command palette, history, Run All, the
   message log and Settings, a newly selected row could show its highlight with no text for about half a
   second, and screenshots taken at that moment showed it empty.
