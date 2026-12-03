@@ -6,7 +6,7 @@
 
     <groupId>app.arana</groupId>
     <artifactId>arana</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.1.0</version>
     <name>Arana</name>
     <description>A keyboard-first desktop HTTP client for .http files, compatible with Editora</description>
 

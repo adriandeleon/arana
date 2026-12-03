@@ -363,7 +363,9 @@ final class SettingsWindow {
             }
         });
         zoom.valueProperty().addListener((obs, o, n) -> {
-            if (n != null && n != state.uiZoom) {
+            // The window ignores a choice it is already showing or building, so going back while a zoom is
+            // still being built is never lost.
+            if (n != null) {
                 hooks.zoomChanged(n);
             }
         });

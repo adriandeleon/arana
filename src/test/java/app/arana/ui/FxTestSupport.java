@@ -89,6 +89,18 @@ final class FxTestSupport {
     }
 
     /**
+     * Waits until the work queued on {@code Io} so far has run and handed its answers to the FX thread: the {@code Io}
+     * thread runs in order and the FX thread takes its answers in order, so a marker queued now lands after them.
+     */
+    static void settleIo() throws Exception {
+        var landed = new CountDownLatch(1);
+        app.arana.run.Io.then(() -> Boolean.TRUE, done -> landed.countDown(), e -> landed.countDown());
+        if (!landed.await(10, TimeUnit.SECONDS)) {
+            throw new AssertionError("timed out waiting for the Io thread");
+        }
+    }
+
+    /**
      * Answers the modal dialog that is open (one a command opened through {@link #later}) by pressing its button
      * named {@code button}, after {@code before} has done its part (typing, ticking) on the dialog's pane.
      */

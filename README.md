@@ -49,8 +49,6 @@ a `.dmg` for Apple Silicon and Intel Macs, an `.msi` for Windows, and a `.deb`, 
 build provenance (`gh attestation verify <file> --repo adriandeleon/arana`). On Windows, `arana-cli` beside
 `Arana.exe` runs the command line in the console.
 
-Arana has no release yet: until the first one, build it from source.
-
 ## Build
 
 Needs JDK 25; the Maven Wrapper fetches Maven, and everything else is in the checkout (the engine is a pinned

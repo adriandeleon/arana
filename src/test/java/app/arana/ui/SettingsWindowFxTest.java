@@ -289,6 +289,8 @@ class SettingsWindowFxTest {
                 FxTestSupport.run(() -> change(n));
             }
         }
+        // A new zoom applies once its sheets are built off the FX thread.
+        FxTestSupport.settleIo();
         List<String> before = values(settings);
         FxTestSupport.run(() -> state.saveTo(dir));
         AppState reread = AppState.loadDir(dir, true);

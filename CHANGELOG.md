@@ -6,9 +6,21 @@ The format is based on [Keep a Changelog 1.1](https://keepachangelog.com/en/1.1.
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Each entry opens with a bold
 one-line summary written for users.
 
-Arana has had no release yet; the first will be 0.1.0 (the pom says `0.1.0-SNAPSHOT`).
-
 ## [Unreleased]
+
+## [0.1.0] - 2026-12-03
+
+The first release of Arana, a keyboard-first desktop HTTP client for `.http` files. It opens each request as a
+form, sends it, and writes back only the lines you change, so comments, scripts and spacing stay as they were.
+It shares its engine, environments and response history with Editora.
+
+- **Send, cancel and Run All,** with `@assert` checks and JavaScript handlers, and GraphQL requests.
+- **Environments** from `http-client.env.json` and `http-client.private.env.json`, chosen per file and edited
+  in the app.
+- **Every action is a command** in one palette, with the CUA, Emacs, IntelliJ, VS Code and Sublime Text keymaps.
+- **`arana http`** runs the same files from a terminal or CI, with a JUnit report.
+- **Six languages,** light, dark and high-contrast themes, and a Doctor, Debug Log and Report a Problem for
+  when something goes wrong.
 
 ### Added
 
@@ -199,6 +211,8 @@ Arana has had no release yet; the first will be 0.1.0 (the pom says `0.1.0-SNAPS
 
 ### Fixed
 
+- **The last zoom you choose is the one you get.** Choosing a zoom and going straight back, or zooming in twice
+  quickly, no longer ends at a step in between.
 - **A row you select shows its text at once.** In the sidebar, the command palette, history, Run All, the
   message log and Settings, a newly selected row could show its highlight with no text for about half a
   second, and screenshots taken at that moment showed it empty.
@@ -242,4 +256,5 @@ Arana has had no release yet; the first will be 0.1.0 (the pom says `0.1.0-SNAPS
 - **Polling for file changes.** The 1.5-second poll and the rescan when the window gains focus are replaced
   by a file watcher that does nothing while nothing changes.
 
-[Unreleased]: https://github.com/adriandeleon/arana/commits/master
+[Unreleased]: https://github.com/adriandeleon/arana/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/adriandeleon/arana/releases/tag/v0.1.0

@@ -7,7 +7,7 @@ Things that cost real time and do not announce themselves.
 - **The FX thread does no I/O.** No file, network, parsing or JSON work there: `Io.run` or `Io.then`
   instead. A slip does not fail a test; it shows up as a window that stutters on a large file.
 - **`Io.then` runs its callback later, maybe after the world moved on.** Check a generation counter inside
-  the callback (`openGeneration`, `reloadGeneration`, `renderGeneration`, `Runner`'s `envGeneration`) and
+  the callback (`openGeneration`, `reloadGeneration`, `renderGeneration`, `zoomGeneration`, `Runner`'s `envGeneration`) and
   drop a stale answer; a slow scan of an earlier folder must never be shown over a later one. A Reload's
   answer is also dropped when the user typed after asking.
 - **`Io` is a single thread.** Work queued there runs in order, which the saves rely on; a long task there

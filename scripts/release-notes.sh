@@ -6,6 +6,11 @@
 # `## v1.2.3`) and ends at the next "## " heading. Fails when there is none, so a release cannot go
 # out with an empty changelog; --allow-missing (dry runs) falls back to the Unreleased section.
 #
+# JReleaser cuts a release body over 10,000 characters mid-list. When the notes would be longer, they
+# take the section's summary instead (its text before the first "### " heading) and link the whole
+# section in CHANGELOG.md at the tag; a long section with no summary fails (a dry run warns), so a
+# release is never cut.
+#
 # Usage: release-notes.sh <version> <out-file> [--allow-missing]
 set -euo pipefail
 
@@ -37,11 +42,30 @@ if [ -z "${body//[[:space:]]/}" ]; then
     body="$(section Unreleased)"
 fi
 
-mkdir -p "$(dirname "$out")"
-{
+notes() {
     cat "$root/.github/release-notes-header.md"
     echo "## Changes"
     echo
-    printf '%s\n' "$body"
-} > "$out"
+    printf '%s\n' "$1"
+}
+
+limit=10000
+if [ "$(notes "$body" | wc -m)" -gt "$limit" ]; then
+    summary="$(printf '%s\n' "$body" | awk '/^### /{exit} {print}')"
+    if [ -z "${summary//[[:space:]]/}" ]; then
+        if [ "$allow_missing" != "--allow-missing" ]; then
+            echo "::error::the notes for $version are over $limit characters; start its CHANGELOG.md section with a short summary before its first ### heading"
+            exit 1
+        fi
+        echo "::warning::the notes are over $limit characters and the section has no summary; the release page would cut them"
+    else
+        repo="${GITHUB_REPOSITORY:-adriandeleon/arana}"
+        body="$(printf '%s\n\nEvery change is listed in [CHANGELOG.md](https://github.com/%s/blob/v%s/CHANGELOG.md).' \
+            "$summary" "$repo" "$version")"
+        echo "the $version section is too long for the release page; using its summary"
+    fi
+fi
+
+mkdir -p "$(dirname "$out")"
+notes "$body" > "$out"
 echo "release notes for $version written to $out"

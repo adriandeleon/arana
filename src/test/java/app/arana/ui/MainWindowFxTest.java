@@ -33,13 +33,14 @@ class MainWindowFxTest {
 
     private static Stage stage;
     private static MainWindow window;
+    private static AppState state;
 
     @BeforeAll
     static void open() throws Exception {
         FxTestSupport.boot();
         FxTestSupport.run(() -> {
             Fonts.install();
-            var state = new AppState();
+            state = new AppState();
             state.shareHistoryWithEditora = false; // a test never touches Editora's real history
             stage = new Stage();
             window = new MainWindow(stage, state);
@@ -162,5 +163,27 @@ class MainWindowFxTest {
         Stage settings = FxTestSupport.call(() -> window.settingsWindow().stage());
         assertTrue(FxTestSupport.call(settings::isShowing));
         FxTestSupport.run(settings::close);
+    }
+
+    /** The latest zoom wins: a step back while a zoom is still being built, or two steps in a row, is never lost. */
+    @Test
+    void theLatestZoomWins() throws Exception {
+        try {
+            FxTestSupport.run(() -> {
+                window.zoom(80);
+                window.zoom(AppState.DEFAULT_UI_ZOOM);
+            });
+            FxTestSupport.settleIo();
+            assertEquals(AppState.DEFAULT_UI_ZOOM, FxTestSupport.call(() -> state.uiZoom));
+            FxTestSupport.run(() -> {
+                window.commands().run("view.uiZoomIn");
+                window.commands().run("view.uiZoomIn");
+            });
+            FxTestSupport.settleIo();
+            assertEquals(120, FxTestSupport.call(() -> state.uiZoom));
+        } finally {
+            FxTestSupport.run(() -> window.zoom(AppState.DEFAULT_UI_ZOOM));
+            FxTestSupport.settleIo();
+        }
     }
 }
