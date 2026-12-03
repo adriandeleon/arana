@@ -168,7 +168,8 @@
 }
 .status-pill.ok           { -fx-background-color: -state-ok-fill;    -fx-text-fill: -state-ok; }
 .status-pill.redirect     { -fx-background-color: -state-info-fill;  -fx-text-fill: -state-info; }
-.status-pill.client-error { -fx-background-color: -state-warn-fill;  -fx-text-fill: -state-warn; }
+.status-pill.client-error,
+.status-pill.warning      { -fx-background-color: -state-warn-fill;  -fx-text-fill: -state-warn; }
 .status-pill.server-error,
 .status-pill.failed       { -fx-background-color: -state-error-fill; -fx-text-fill: -state-error; }
 
@@ -245,6 +246,13 @@
 .run-all-list .list-cell:filled:selected .label.success { -fx-text-fill: -state-ok; }
 .run-all-list .list-cell:filled:selected .label.danger  { -fx-text-fill: -state-error; }
 .run-all-list .list-cell:filled:selected .label.text-muted { -fx-text-fill: -color-fg-muted; }
+/* A row's title and address are one paragraph, so they wrap together in a narrow window (INTL-04). */
+.run-all-list .run-all-name    { -fx-fill: -color-fg-default; }
+.run-all-list .run-all-address {
+    -fx-fill: -color-fg-muted;
+    -fx-font-family: -arana-mono;
+    -fx-font-size: 12.5px;
+}
 
 /* ---- response body (RichTextFX) ----------------------------------------------------------------------- */
 .response-body {

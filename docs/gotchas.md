@@ -80,6 +80,12 @@ Things that cost real time and do not announce themselves.
   `Cells.styleNow` at the end). Selecting a cell makes JavaFX call `updateItem` again from the layout pass,
   after that pulse's CSS (JDK-8145588); labels made there have no skin, so the selected row is drawn
   empty until another pulse comes, and a snapshot taken first shows it empty. `SelectedRowFxTest` checks it.
+- **A wrapping label in a cell is cut unless the cell measures it.** The list sizes a cell at the widest
+  cell's preferred width, so the cell sets `setPrefWidth(0)` to be as wide as the list. Then its height:
+  a dense list's fixed cell size, a tree cell's indent and arrow, and a table row that asks its cells for a
+  height without a width each give a wrapped label one line too few. The cell overrides
+  `computePrefHeight` with the width its graphic really gets (`Sidebar.Cell`, Run All's `ExchangeCell`,
+  `Wrapping.wrapCells`). `NarrowWindowFxTest` catches a label drawn with an ellipsis.
 
 ## The tour
 

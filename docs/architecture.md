@@ -25,7 +25,7 @@ engine, `mvn install` a snapshot in `../editora-http` and pass `-Deditora-http.v
 | `keys` | Keymaps and bindings (KBD-09, KBD-11, KBD-21) | `KeyStroke` (one key in CUA or Emacs notation), `Keymap` (a bundled `keymaps/<id>.json`: `cua`, `emacs`, `intellij`, `vscode`, `sublime`; its `.mac.json` on macOS), `Keybindings` (the keymap, then the user's own bindings on top; a chord may run several commands, the first that can wins) |
 | `i18n` | The message catalog (KBD-03, INTL-01) | `Catalog` (`app/arana/i18n/messages.properties` and its five translations: every string the UI shows) |
 | `instance` | One Arana per config folder (CLI-07) | `SingleInstance` (a Unix-domain socket in the config folder; `AranaApp.init` listens, `Main` hands a second launch's folders over and exits unless `--new-instance`) |
-| `run` | Running and remembering | `Runner` (sends through the engine as Editora does: env lookup, one chaining session per file, the secret and script questions), `History` (per-file history in Editora's files, on its own thread), `Io` (the one background thread for file work, and `Io.then` back to the FX thread), `AppState` (Arana's own settings and window state), `ConfigBackup` (Export and Import Configuration: a timestamped `.zip` of the config folder, read back with size, path and version checks, applied by part) |
+| `run` | Running and remembering | `Runner` (sends through the engine as Editora does: env lookup, one chaining session per file, the secret and script questions), `History` (per-file history in Editora's files, on its own thread), `Io` (the one background thread for file work, and `Io.then` back to the FX thread), `Doctor` (DIAG-07: Node.js, Java, JavaFX and the folders Arana reads and writes, each OK, a warning or failed with its fix; it starts `node`, so it runs off the FX thread), `AppState` (Arana's own settings and window state), `ConfigBackup` (Export and Import Configuration: a timestamped `.zip` of the config folder, read back with size, path and version checks, applied by part) |
 | `report` | Report a Problem, pure of JavaFX | `ProblemReport` (the report and the prefilled `bug_report.yml` link, with the report left out past 7,500 characters), `Redactor` (home paths, user and host names, e-mail, credentials, tokens, IPs), `ReportCommand` (`--report`), `Browser` (opens a link without the toolkit) |
 | `update` | The update check, pure of JavaFX | `UpdateService` (GitHub's `releases/latest`, blocking, run off the FX thread), `UpdateCheck` (parsing, version order, once a day) |
 | `ui` | Everything JavaFX | see below |
@@ -79,8 +79,13 @@ engine, `mvn install` a snapshot in `../editora-http` and pass `-Deditora-http.v
 - Diagnostics: every message goes through `MainWindow.echo`, which styles the status bar's echo area by
   severity and adds it to `MessageLog` (bounded, in memory). `MessageLogView` is its card above the status bar,
   shown through `OverlayHost` (an in-scene card, never a `Popup`). `DebugLogWindow` is modeless;
-  `ReportProblemWindow` shows the redacted report. `UpdateCoordinator` runs the check once a session, five
+  `ReportProblemWindow` shows the redacted report; `DoctorWindow` shows the Doctor's rows, run on a thread of
+  its own. `UpdateCoordinator` runs the check once a session, five
   seconds after the first frame, and tells the status bar and About what it found.
+- Narrow windows (INTL-04): rows wrap rather than cut. A list or tree cell that wraps is as wide as its list
+  (`setPrefWidth(0)`) and measures its height at the width its graphic really gets; `Wrapping` holds the
+  table cell that does the same and the tip that ends a bar of buttons or moves under it when it no longer fits.
+  `NarrowWindowFxTest` opens the window 1024 px wide in German and fails on any label drawn with an ellipsis.
 - Start-up builds only what the first window shows (PERF-14): the palette (`MainWindow.palette()`), the
   Message Log card, each request tab's content (on first selection) and the response's result, running and
   Run All views (on first show) come when first used.

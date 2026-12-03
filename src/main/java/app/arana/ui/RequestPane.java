@@ -159,10 +159,19 @@ public final class RequestPane extends VBox {
         title.setAccessibleHelp(tr("command.request.rename"));
         titleEditor.getStyleClass().add("title-editor");
         titleEditor.setVisible(false);
+        // Hidden, the editor takes no room: the header's width goes to the title and the file (INTL-04).
+        titleEditor.managedProperty().bind(titleEditor.visibleProperty());
         titleSlot.setAlignment(Pos.CENTER_LEFT);
         location.getStyleClass().addAll(Styles.TEXT_MUTED, Styles.TEXT_SMALL, "mono");
         dirtyMark.getStyleClass().add("dirty-mark");
         dirtyMark.setTooltip(new Tooltip(tr("request.notSaved")));
+        // INTL-04: the title and the file's path wrap in a narrow window rather than being cut.
+        title.setWrapText(true);
+        title.setMinWidth(0);
+        location.setWrapText(true);
+        location.setMinWidth(0);
+        titleSlot.setMinWidth(0);
+        dirtyMark.setMinWidth(Region.USE_PREF_SIZE);
         var header = new HBox(10, titleSlot, location, dirtyMark);
         header.setAlignment(Pos.CENTER_LEFT);
         header.setPadding(new Insets(12, 12, 0, 12));
@@ -746,6 +755,7 @@ public final class RequestPane extends VBox {
         body.getStyleClass().addAll("mono", "code-area");
         body.setAccessibleText(tr("request.body"));
         body.setPromptText(tr("request.bodyPrompt"));
+        body.wrapTextProperty().bind(body.textProperty().isEmpty()); // INTL-04: the prompt wraps, code doesn't
 
         var type = contentType;
         type.getStyleClass().addAll(Styles.FLAT, Styles.SMALL);
@@ -766,7 +776,6 @@ public final class RequestPane extends VBox {
         HBox.setHgrow(spacer, Priority.ALWAYS);
         var hint = new Label(tr("request.bodyTip"));
         hint.getStyleClass().addAll(Styles.TEXT_MUTED, Styles.TEXT_SMALL);
-        hint.setMinWidth(0);
         for (var b : List.of(type, format, file)) {
             b.setMinWidth(Region.USE_PREF_SIZE);
         }
@@ -774,7 +783,7 @@ public final class RequestPane extends VBox {
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.setPadding(new Insets(6, 8, 0, 8));
         VBox.setVgrow(body, Priority.ALWAYS);
-        var box = new VBox(6, bar, bodyFind, body);
+        var box = new VBox(6, Wrapping.tipAtEndOrBelow(bar, hint), bodyFind, body); // INTL-04
         box.setPadding(new Insets(0, 8, 8, 8));
         plainBody = box;
         graphQlBody = buildGraphQlBody();
@@ -787,9 +796,13 @@ public final class RequestPane extends VBox {
         query.getStyleClass().addAll("mono", "code-area");
         query.setAccessibleText(tr("request.query"));
         query.setPromptText(tr("request.queryPrompt"));
+        query.wrapTextProperty().bind(query.textProperty().isEmpty()); // INTL-04: the prompt wraps, code doesn't
         variables.getStyleClass().addAll("mono", "code-area");
         variables.setAccessibleText(tr("request.variables"));
         variables.setPromptText(tr("request.variablesPrompt"));
+        variables
+                .wrapTextProperty()
+                .bind(variables.textProperty().isEmpty()); // INTL-04: the prompt wraps, code doesn't
 
         var queryLabel = new Label(tr("request.queryLabel"));
         queryLabel.setLabelFor(query);

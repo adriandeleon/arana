@@ -7,10 +7,12 @@ import java.util.function.BiConsumer;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
 import javafx.scene.control.TreeCell;
 import javafx.scene.control.TreeItem;
 import javafx.scene.control.TreeView;
+import javafx.scene.control.skin.TreeCellSkin;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -50,6 +52,7 @@ public final class Sidebar extends VBox {
         getStyleClass().add("sidebar");
         header.getStyleClass().addAll(Styles.TEXT_CAPTION, Styles.TEXT_MUTED, "sidebar-header");
         header.setPadding(new Insets(12, 12, 6, 14));
+        header.setWrapText(true); // INTL-04
         tree.setShowRoot(false);
         tree.getStyleClass().addAll(Styles.DENSE, Tweaks.EDGE_TO_EDGE, "request-tree");
         tree.setCellFactory(tv -> new Cell());
@@ -232,6 +235,35 @@ public final class Sidebar extends VBox {
     }
 
     private final class Cell extends TreeCell<Entry> {
+        /**
+         * INTL-04: the row is as wide as the tree and its name wraps, so a long title or path makes the row taller
+         * rather than running past the sidebar's edge.
+         */
+        Cell() {
+            setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+            setPrefWidth(0);
+        }
+
+        /**
+         * The row's height for the width its graphic really gets: the skin asks the graphic for its height at the
+         * cell's whole width, but lays it out after the level's indent and the disclosure arrow, so a wrapped name
+         * would lose its last line.
+         */
+        @Override
+        protected double computePrefHeight(double width) {
+            double pref = super.computePrefHeight(width);
+            javafx.scene.Node graphic = getGraphic();
+            TreeView<Entry> tv = getTreeView();
+            if (graphic == null || tv == null || width <= 0 || !(getSkin() instanceof TreeCellSkin<?> skin)) {
+                return pref;
+            }
+            int level = tv.getTreeItemLevel(getTreeItem()) - (tv.isShowRoot() ? 0 : 1);
+            javafx.scene.Node arrow = getDisclosureNode();
+            double disclosure = Math.max(18, arrow == null ? 0 : arrow.prefWidth(-1)); // the skin's default is 18
+            double room = width - snappedLeftInset() - snappedRightInset() - skin.getIndent() * level - disclosure;
+            return Math.max(pref, snappedTopInset() + graphic.prefHeight(room) + snappedBottomInset());
+        }
+
         @Override
         protected void updateItem(Entry entry, boolean empty) {
             super.updateItem(entry, empty);
@@ -247,6 +279,7 @@ public final class Sidebar extends VBox {
                 label.getStyleClass().add("file-label");
                 var dirty = new Label(entry.doc().isDirty() ? "●" : "");
                 dirty.getStyleClass().add("dirty-mark");
+                wraps(label, icon, dirty);
                 var row = new HBox(6, icon, label, dirty);
                 row.setAlignment(Pos.CENTER_LEFT);
                 row.setAccessibleText(entry.doc().isDirty() ? tr("sidebar.unsaved", name) : name); // ACC-01
@@ -259,13 +292,22 @@ public final class Sidebar extends VBox {
                 }
                 var badge = Methods.badge(l.request().method());
                 var title = new Label(Sections.title(l));
-                title.setMinWidth(0);
-                var spacer = new Region();
-                HBox.setHgrow(spacer, Priority.ALWAYS);
-                var row = new HBox(8, badge, title, spacer);
+                wraps(title, badge);
+                var row = new HBox(8, badge, title);
                 row.setAlignment(Pos.CENTER_LEFT);
                 row.setAccessibleText(l.request().method() + " " + title.getText()); // ACC-01
                 Cells.show(this, row);
+            }
+        }
+    }
+
+    /** A name that wraps when the row is narrower than it, beside marks that keep their width (INTL-04). */
+    private static void wraps(Label label, javafx.scene.Node... beside) {
+        label.setWrapText(true);
+        label.setMinWidth(0);
+        for (var keep : beside) {
+            if (keep instanceof Region r) {
+                r.setMinWidth(Region.USE_PREF_SIZE);
             }
         }
     }

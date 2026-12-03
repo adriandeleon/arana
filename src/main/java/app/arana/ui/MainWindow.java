@@ -689,6 +689,9 @@ public final class MainWindow {
                 () -> closeOtherWindows(),
                 () -> commands.run("help.reportProblem"),
                 () -> shot(dir, "7f-report"),
+                () -> closeOtherWindows(),
+                () -> commands.run("help.doctor"),
+                () -> shot(dir, "7g-doctor"),
                 () -> {
                     for (var w : javafx.stage.Window.getWindows().stream().toList()) {
                         if (w != stage && w instanceof Stage s) {
@@ -1065,6 +1068,15 @@ public final class MainWindow {
             }
         });
         c.add("help.debugLog", "Help", () -> debugLog().show());
+        // DIAG-07: the Doctor checks Node.js, Java and the folders Arana reads and writes, off the FX thread.
+        c.add("help.doctor", "Help", () -> {
+            String nodePath = state.nodePath;
+            java.nio.file.Path config = app.arana.run.AppState.configDir();
+            java.nio.file.Path historyDir = history.folder();
+            java.nio.file.Path folder = workspace == null ? null : workspace.root();
+            new DoctorWindow(() -> app.arana.run.Doctor.run(nodePath, config, historyDir, folder), openUrl, stage)
+                    .show();
+        });
         // FIND-04: Find opens the bar over the text in hand, or steps to the next match when it is open.
         c.add("find.show", "Edit", this::find, rule(Rule.TEXT));
         c.add("find.next", "Edit", () -> step(true), rule(Rule.FIND_OPEN));

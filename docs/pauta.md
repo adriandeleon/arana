@@ -2,9 +2,9 @@
 
 <!-- Generated from src/main/resources/com/arana/pauta.json by PautaConformanceTest (mvn test -Dpauta.write=true). Do not edit by hand. -->
 
-Arana is built to [Pauta 6.2.0](https://pauta-project.dev/6.2.0/), the adl desktop apps guidelines. Its conformance is **Core**: Arana meets every MUST of this edition; 3 SHOULDs are pending.
+Arana is built to [Pauta 6.2.0](https://pauta-project.dev/6.2.0/), the adl desktop apps guidelines. Its conformance is **Core**: Arana meets every MUST of this edition; 1 SHOULD is pending.
 
-3 pending · 1 deviation.
+1 pending · 1 deviation.
 
 Every rule Arana does not meet yet is listed below, as the app's Pauta window lists it (Help → Pauta Conformance). The pending ones are tracked in their linked issue.
 
@@ -13,8 +13,6 @@ Every rule Arana does not meet yet is listed below, as the app's Pauta window li
 | Rule | Level | What is different | Link |
 |---|---|---|---|
 | [ACC-07](https://pauta-project.dev/6.2.0/accessibility/#acc-07) | SHOULD | Releases aren't yet checked with Narrator or VoiceOver before they ship. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [DIAG-07](https://pauta-project.dev/6.2.0/diagnostics/#diag-07) | SHOULD | There is no Doctor page to check that Node.js and the rest of the setup are working. | [#1](https://github.com/adriandeleon/arana/issues/1) |
-| [INTL-04](https://pauta-project.dev/6.2.0/i18n/#intl-04) | SHOULD | At 1024 px wide some rows are cut rather than wrapped: long request titles in the sidebar, the response's status line and Run All's title and addresses. | [#1](https://github.com/adriandeleon/arana/issues/1) |
 
 ## Deviation
 

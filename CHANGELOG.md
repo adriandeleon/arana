@@ -86,6 +86,9 @@ Arana has had no release yet; the first will be 0.1.0 (the pom says `0.1.0-SNAPS
   version, your settings and the end of the log, takes out home paths, user names, e-mail addresses,
   credentials and tokens, and lets you edit it before it opens a prefilled GitHub issue. Nothing is uploaded:
   you submit the issue. `--report` writes the report to `arana-problem-report.txt` in the current folder.
+- **A Doctor that checks your setup.** Run Doctor from the command palette, or Open the Doctor in Settings →
+  Requests & scripts. It shows a row each for Node.js, Java, JavaFX, the config and history folders and the open
+  folder: OK, a warning or failed, and for a problem, what to do about it and where to get what is missing.
 - **Update check.** Once a day, a few seconds after it starts, Arana asks GitHub for the latest release and
   says in the status bar and in About when a newer one is out. Help → Check for Updates asks now, and
   Settings → Updates turns the automatic check off. Arana never downloads or installs anything itself.
@@ -116,6 +119,10 @@ Arana has had no release yet; the first will be 0.1.0 (the pom says `0.1.0-SNAPS
 
 ### Changed
 
+- **Long names and paths wrap rather than being cut in a narrow window,** in every language at 1024 px wide:
+  the sidebar's request titles and file names, the request's title and file, the response's status line, Run
+  All's title and rows, the Body tab's tip, the shortcuts table's command names and the Debug Log's file. A row
+  grows a line taller instead, and a tip that no longer fits beside its buttons moves under them.
 - **The family's Caret & Ink look,** the light and dark themes Editora wears, with its teal accent, in place of
   GitHub's Primer. High contrast now lays its colors over Caret & Ink's dark one.
 - **Green, amber and red mean only success, warning and failure.** Method badges are in two colors, the accent for

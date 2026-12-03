@@ -73,7 +73,6 @@ final class DebugLogWindow {
                         ? ""
                         : tr("debugLog.keptIn", file.toString().replace(System.getProperty("user.home"), "~")));
         where.getStyleClass().addAll(Styles.TEXT_SMALL, Styles.TEXT_MUTED);
-        where.setMinWidth(0); // the path gives way first; the buttons never shrink
         var spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
         buttons.getChildren().addAll(spacer, where);
@@ -82,7 +81,8 @@ final class DebugLogWindow {
 
         findBar.setPadding(new Insets(8, 8, 0, 8));
         var root = new BorderPane(text);
-        root.setBottom(new VBox(findBar, buttons));
+        // The path ends the row of buttons when it fits, and wraps on a line under them when not (INTL-04).
+        root.setBottom(new VBox(findBar, Wrapping.tipAtEndOrBelow(buttons, where)));
         var scene = new Scene(root, 860, 500);
         if (owner.getScene() != null) {
             scene.getStylesheets().addAll(owner.getScene().getStylesheets());

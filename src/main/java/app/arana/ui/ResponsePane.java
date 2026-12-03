@@ -10,6 +10,7 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
@@ -26,6 +27,8 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.text.Text;
+import javafx.scene.text.TextFlow;
 
 import atlantafx.base.theme.Styles;
 import com.editora.http.HttpClientService;
@@ -116,9 +119,16 @@ public final class ResponsePane extends StackPane {
         status.setMinWidth(Region.USE_PREF_SIZE);
         stats.getStyleClass().addAll(Styles.TEXT_MUTED, "mono");
         when.getStyleClass().addAll(Styles.TEXT_MUTED, Styles.TEXT_SMALL);
-        var spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-        var bar = new HBox(10, status, stats, spacer, when, copyCurl, saveBody);
+        // INTL-04: in a narrow window the line wraps rather than cuts: the stats break onto a second line, while the
+        // pill, the time and the buttons keep their width.
+        stats.setWrapText(true);
+        stats.setMinWidth(0);
+        stats.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(stats, Priority.ALWAYS);
+        for (var keep : List.of(when, copyCurl, saveBody)) {
+            keep.setMinWidth(Region.USE_PREF_SIZE);
+        }
+        var bar = new HBox(10, status, stats, when, copyCurl, saveBody);
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.setPadding(new Insets(12, 12, 4, 12));
 
@@ -165,10 +175,12 @@ public final class ResponsePane extends StackPane {
         runningView.setAlignment(Pos.CENTER);
 
         runAllTitle.getStyleClass().add(Styles.TITLE_4);
+        runAllTitle.setWrapText(true); // INTL-04
         runAllList.setCellFactory(lv -> new ExchangeCell());
         runAllList.getStyleClass().addAll(Styles.DENSE, "run-all-list");
         VBox.setVgrow(runAllList, Priority.ALWAYS);
         var back = new Label(tr("response.runAllHint"));
+        back.setWrapText(true); // INTL-04
         back.getStyleClass().addAll(Styles.TEXT_MUTED, Styles.TEXT_SMALL);
         runAllView = new VBox(8, runAllTitle, back, runAllList);
         runAllView.setPadding(new Insets(12));
@@ -426,7 +438,9 @@ public final class ResponsePane extends StackPane {
                                             ? "redirect"
                                             : r.status() < 500 ? "client-error" : "server-error");
         }
-        stats.setText(r.elapsedMs() + " ms  ·  " + HttpResponseFormat.humanSize(r.sizeBytes())
+        // Each value keeps its unit when the line wraps (INTL-04): a no-break space joins them.
+        stats.setText(r.elapsedMs() + "\u00a0ms  ·  "
+                + HttpResponseFormat.humanSize(r.sizeBytes()).replace(' ', '\u00a0')
                 + (r.protocol() == null || r.protocol().isBlank() ? "" : "  ·  " + r.protocol()));
         when.setText(at == null ? note : (note.isEmpty() ? "" : note + " ") + at.format(TIME));
 
@@ -564,6 +578,27 @@ public final class ResponsePane extends StackPane {
     }
 
     private final class ExchangeCell extends ListCell<HttpExchange> {
+        /**
+         * INTL-04: the row is as wide as the list and its title and address wrap, so it grows taller rather than
+         * wider; the list never scrolls sideways and nothing is cut.
+         */
+        ExchangeCell() {
+            setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+            setPrefWidth(0);
+        }
+
+        /** As tall as the wrapped row: the dense list's fixed cell size would cut its second line. */
+        @Override
+        protected double computePrefHeight(double width) {
+            double pref = super.computePrefHeight(width);
+            Node graphic = getGraphic();
+            if (graphic == null || width <= 0) {
+                return pref;
+            }
+            double room = width - snappedLeftInset() - snappedRightInset();
+            return Math.max(pref, snappedTopInset() + graphic.prefHeight(room) + snappedBottomInset());
+        }
+
         @Override
         protected void updateItem(HttpExchange ex, boolean empty) {
             super.updateItem(ex, empty);
@@ -578,19 +613,25 @@ public final class ResponsePane extends StackPane {
             var code = new Label(r.failed() ? "ERR" : String.valueOf(r.status()));
             code.getStyleClass().add("mono");
             int i = getIndex();
-            var name = new Label(i >= 0 && i < runAllTitles.size() ? runAllTitles.get(i) : ex.label());
-            name.setMinWidth(Region.USE_PREF_SIZE);
-            var path = new Label(ex.method() + " " + ex.url());
-            path.getStyleClass().addAll(Styles.TEXT_MUTED, Styles.TEXT_SMALL, "mono");
-            path.setMinWidth(0);
-            var spacer = new Region();
-            HBox.setHgrow(spacer, Priority.ALWAYS);
+            // The title and the address are one paragraph: one line when there is room, wrapped when not (INTL-04).
+            var name = new Text(i >= 0 && i < runAllTitles.size() ? runAllTitles.get(i) : ex.label());
+            name.getStyleClass().add("run-all-name");
+            var path = new Text(ex.method() + " " + ex.url());
+            path.getStyleClass().add("run-all-address");
+            var what = new TextFlow(name, new Text("   "), path);
+            what.getStyleClass().add("run-all-what");
+            what.setMinWidth(0);
+            what.setMaxWidth(Double.MAX_VALUE);
+            HBox.setHgrow(what, Priority.ALWAYS);
             HttpTests t = r.tests();
             var tl = new Label(t == null || t.isEmpty() ? "" : tr("runAll.tests", t.passed(), t.passed() + t.failed()));
             tl.getStyleClass().addAll(Styles.TEXT_MUTED, Styles.TEXT_SMALL);
             var ms = new Label(r.elapsedMs() + " ms");
             ms.getStyleClass().addAll(Styles.TEXT_MUTED, Styles.TEXT_SMALL, "mono");
-            var row = new HBox(10, mark, code, name, path, spacer, tl, ms);
+            for (var keep : List.of(mark, code, tl, ms)) {
+                keep.setMinWidth(Region.USE_PREF_SIZE);
+            }
+            var row = new HBox(10, mark, code, what, tl, ms);
             row.setAlignment(Pos.CENTER_LEFT);
             Cells.show(this, row);
         }

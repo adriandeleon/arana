@@ -463,7 +463,7 @@ final class SettingsWindow {
             // A path that is not a program is marked and not kept (SET-04); the check reads the disk, off the FX
             // thread.
             app.arana.run.Io.then(
-                    () -> typed.isEmpty() || isProgram(typed),
+                    () -> typed.isEmpty() || app.arana.run.Doctor.isProgram(typed),
                     ok -> {
                         if (asked != nodeCheck[0]) {
                             return; // a newer check is on its way (PERF-03)
@@ -512,6 +512,17 @@ final class SettingsWindow {
                 new VBox(4, line, found, nodeProblem),
                 "node.choose",
                 "javascript js handler script runtime path program");
+        // DIAG-07: the Doctor opens from here as well as from the palette.
+        var doctor = new Button(tr("settings.doctor.open"));
+        doctor.setOnAction(e -> commands.run("help.doctor"));
+        Icons.command(doctor, commands, "help.doctor");
+        row(
+                Page.REQUESTS,
+                tr("settings.doctor.title"),
+                tr("settings.doctor.desc"),
+                doctor,
+                "help.doctor",
+                "doctor diagnose check setup environment node java folder permission");
 
         var timeout = new Spinner<Integer>(
                 AppState.MIN_SCRIPT_TIMEOUT, AppState.MAX_SCRIPT_TIMEOUT, state.scriptTimeoutSeconds, 1);
@@ -644,6 +655,7 @@ final class SettingsWindow {
         var cmd = new TableColumn<Binding, String>(tr("settings.keyboard.command"));
         cmd.setCellValueFactory(new PropertyValueFactory<>("command"));
         cmd.setPrefWidth(300);
+        Wrapping.wrapCells(cmd); // INTL-04: a long command name wraps rather than being cut
         var cat = new TableColumn<Binding, String>(tr("settings.keyboard.category"));
         cat.setCellValueFactory(new PropertyValueFactory<>("category"));
         cat.setPrefWidth(110);
@@ -899,17 +911,6 @@ final class SettingsWindow {
     }
 
     // ----------------------------------------------------------------------------------------- helpers
-
-    /** A program to run: a path to an executable file, or a name found on the PATH. Blocking: off the FX thread. */
-    private static boolean isProgram(String typed) {
-        if (typed.contains("/") || typed.contains("\\")) {
-            java.nio.file.Path p = java.nio.file.Path.of(typed);
-            return java.nio.file.Files.isRegularFile(p) && java.nio.file.Files.isExecutable(p);
-        }
-        return !com.editora.http.support.ProcessRunner.resolveExecutable(List.of(typed))
-                .getFirst()
-                .equals(typed);
-    }
 
     /**
      * Marks an editable spinner whose text is not a number in {@code [min, max]} (SET-04): the field turns red and

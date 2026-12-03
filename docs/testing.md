@@ -55,6 +55,8 @@ The surefire configuration runs the tests on the class path (`useModulePath=fals
 | `KeymapTest` | KBD-09, KBD-11, KBD-21: the keymaps parse; CUA and its macOS variant bind the same commands; the user's bindings win and the displaced one is reported; Esc keeps both its commands; Emacs two-key chords |
 | `WorkflowFxTest` | The app end to end through its commands: sending, Run All, cancelling, environments, editing requests, files, settings, help, the secrets prompt, and quitting with a file changed on disk |
 | `TourFxTest` | The smoke tour runs to its end and leaves its screenshots |
+| `NarrowWindowFxTest` | INTL-04: at 1024 px wide in German, no label in the sidebar, the request, the response, Run All, every Settings page, the Debug Log or the Doctor is drawn with an ellipsis or past its area's edge |
+| `DoctorTest` | DIAG-07: a missing or broken Node.js, an old Java and an unreadable folder each fail or warn with what to do and where to get it |
 | `HighlightTest` | JSON and XML highlighting covers the whole text, unterminated input included |
 | `PautaConformanceTest` | `pauta.json` against the edition's `rules.json` (`src/test/resources/pauta-rules.json`); the conformance computed from it; the README's badge and "Working toward" line; `docs/pauta.md` generated from it; `AGENTS.md`'s Pauta section names the edition and links its `llms.txt` files |
 

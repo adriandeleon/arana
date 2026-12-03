@@ -10,28 +10,12 @@
       "link": "https://github.com/adriandeleon/arana/issues/1"
     },
     {
-      "rule": "DIAG-07",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/diagnostics/#diag-07",
-      "kind": "pending",
-      "reason": "There is no Doctor page to check that Node.js and the rest of the setup are working.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
-    },
-    {
       "rule": "DIAG-08",
       "level": "SHOULD",
       "url": "https://pauta-project.dev/6.2.0/diagnostics/#diag-08",
       "kind": "deviation",
       "reason": "Arana saves every edit to its file within about a second, so there is no unsaved work to snapshot and offer back after a crash.",
       "link": "https://github.com/adriandeleon/arana/blob/master/docs/decisions/0001-save-as-you-type-instead-of-crash-snapshots.md"
-    },
-    {
-      "rule": "INTL-04",
-      "level": "SHOULD",
-      "url": "https://pauta-project.dev/6.2.0/i18n/#intl-04",
-      "kind": "pending",
-      "reason": "At 1024 px wide some rows are cut rather than wrapped: long request titles in the sidebar, the response's status line and Run All's title and addresses.",
-      "link": "https://github.com/adriandeleon/arana/issues/1"
     }
   ]
 }
