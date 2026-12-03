@@ -50,9 +50,9 @@
   <content_rating type="oars-1.1"/>
 
   <!-- Add each release here by hand (newest first) when you cut it, or software centres list the
-       previous one as the latest. 0.1.0's date is set when it is tagged (docs/release.md). -->
+       previous one as the latest. Its date is the day it is tagged (docs/release.md). -->
   <releases>
-    <release version="0.1.0" date="2026-12-01">
+    <release version="0.1.0" date="2026-12-03">
       <description>
         <p>First release.</p>
       </description>

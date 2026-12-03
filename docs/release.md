@@ -16,7 +16,9 @@ after the Pauta app template's release pipeline.
 3. **Write the changelog**: rename `## [Unreleased]` in `CHANGELOG.md` to `## [X.Y.Z] - YYYY-MM-DD`
    (and start a new empty Unreleased section). The release notes are that section, after the install
    instructions in `.github/release-notes-header.md`; a tag with no section fails before publishing
-   (REL-04).
+   (REL-04). GitHub's release page takes about 10,000 characters: a longer section opens with a short
+   summary before its first `###` heading, and the notes are that summary and a link to the whole section
+   (`scripts/release-notes.sh`), or the tag fails rather than publish notes cut mid-list.
 4. **Add a `<release>`** for the version, with its date, to
    `packaging/linux/io.github.adriandeleon.Arana.metainfo.xml` (0.1.0's is there; set its date).
 5. **Listen with a screen reader** on Windows and on macOS, from the dry run's builds (Pauta ACC-07):
