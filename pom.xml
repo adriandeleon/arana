@@ -40,7 +40,7 @@
         <main.class>app.arana.Main</main.class>
 
         <!-- Packaging (the dist profile; docs/building-and-packaging.md). -->
-        <jpackage.plugin.version>1.8.0</jpackage.plugin.version>
+        <jpackage.plugin.version>1.9.0</jpackage.plugin.version>
         <moditect.version>1.3.0.Final</moditect.version>
         <!-- The RichTextFX fork's own dependencies, automatic modules moditect gives a descriptor for jlink. -->
         <reactfx.version>2.0-M5</reactfx.version>
